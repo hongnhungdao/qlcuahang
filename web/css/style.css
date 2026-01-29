@@ -1,0 +1,31 @@
+.btn-forgot {
+    border-radius: 12px;
+    padding: 14px 0; /* Độ cao bằng nút Sign In */
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #ddd;
+    background-color: white;
+    color: #666;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.btn-forgot:hover {
+    background-color: #f8f9fa;
+    border-color: #33cccc;
+    color: #33cccc;
+    text-align: center;
+}
+
+/* Đảm bảo nút đăng ký luôn nằm giữa */
+.btn-register-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #0056b3;
+    text-decoration: none;
+    font-weight: 600;
+}
