@@ -10,7 +10,6 @@
     <style>
         body { background-color: #f4f7f6; font-family: 'Quicksand', sans-serif; }
         
-        /* Làm rộng ô bộ lọc và thêm chút đổ bóng cho sang */
         .filter-sidebar {
             background: white; border: 1px solid #eee; border-radius: 12px;
             padding: 25px; height: fit-content; box-shadow: 0 2px 10px rgba(0,0,0,0.03);

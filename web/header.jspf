@@ -8,10 +8,10 @@
     .logo-name-top { font-size: 0.8rem; margin: 0; font-weight: bold; color: #0056b3; }
     .logo-name-bottom { font-size: 1.5rem; margin: 0; font-weight: 900; color: #2e7d32; }
 
-    /* --- Căn chỉnh Thanh tìm kiếm Hài hòa --- */
+
     .search-wrapper { flex-grow: 1; max-width: 650px; margin: 0 40px; }
     
-    /* Khung viền xanh bọc ngoài tạo sự liền mạch */
+ 
     .search-container { 
         display: flex; 
         width: 100%; 
@@ -19,7 +19,7 @@
         border-radius: 8px; 
         overflow: hidden; 
         background: white;
-        height: 45px; /* Chiều cao cố định để thanh tìm kiếm trông vững chãi */
+        height: 45px;
     }
 
     .search-input-group { 
@@ -48,7 +48,7 @@
     }
     .camera-icon:hover { color: #33cccc; }
 
-    /* Nút đỏ có chữ "Tìm kiếm" căn chỉnh hài hòa */
+ 
     .btn-search-red { 
         background-color: #ff3333; 
         color: white; 
@@ -59,9 +59,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px; /* Khoảng cách giữa icon kính lúp và chữ Tìm kiếm */
+        gap: 8px;
         transition: 0.3s;
-        white-space: nowrap; /* Giữ chữ trên một hàng */
+        white-space: nowrap; 
     }
     .btn-search-red:hover { background-color: #cc0000; }
 
