@@ -140,7 +140,11 @@
                     <label class="form-label small">PASSWORD</label>
                     <input type="password" name="password" class="form-control" placeholder="••••••••" required>
                 </div>
-                
+                <c:if test="${not empty mess}">
+                    <div style="color: #ff3333; font-weight: 600; text-align: center; margin-bottom: 10px;">
+                        ${mess}
+                    </div>
+                </c:if>
                 <button type="submit" class="btn btn-primary btn-signin">Đăng Nhập</button>
 
                 <a href="forgot-password.jsp" class="forgot-link">Quên mật khẩu?</a>

@@ -10,6 +10,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @WebServlet(name = "HomeServlet", urlPatterns = {"/home"})
 public class HomeServlet extends HttpServlet {
@@ -18,15 +19,22 @@ public class HomeServlet extends HttpServlet {
             throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         
+        // --- PHẦN BẢO MẬT: Phải kiểm tra đúng tên "account" ---
+        HttpSession session = request.getSession();
+        if (session.getAttribute("account") == null) { 
+            // SỬA: Đổi "e" thành "account" để khớp với LoginServlet
+            response.sendRedirect("login"); 
+            return;
+        }
+        // ------------------------------------------------------------------------------
+        
         ProductDAO dao = new ProductDAO();
         
-        // 1. Lấy dữ liệu từ DAO
+        // 1. Lấy dữ liệu sản phẩm và danh mục từ database
         List<Product> productList = dao.getAllProducts();
         List<Category> categoryList = dao.getAllCategories();
-        System.out.println(">>> DEBUG: So luong san pham lay duoc: " + (productList != null ? productList.size() : "NULL"));
-        System.out.println(">>> DEBUG: So luong danh muc lay duoc: " + (categoryList != null ? categoryList.size() : "NULL"));
         
-        // 2. Đẩy dữ liệu sang trang JSP
+        // 2. Đẩy dữ liệu sang trang home.jsp
         request.setAttribute("productList", productList);
         request.setAttribute("categoryList", categoryList);
         

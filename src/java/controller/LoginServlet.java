@@ -5,36 +5,38 @@ import model.Employee;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
-@WebServlet("/login")
+@WebServlet(name = "LoginServlet", urlPatterns = {"/login"})
 public class LoginServlet extends HttpServlet {
 
-    // THÊM HÀM NÀY: Xử lý khi người dùng vào link trực tiếp bằng trình duyệt
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.getRequestDispatcher("login.jsp").forward(request, response);
     }
 
-    // GIỮ NGUYÊN HÀM NÀY: Xử lý khi nhấn nút SIGN IN trên Form
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) 
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
-        String user = request.getParameter("username");
+        // 1. Lấy dữ liệu từ ô input trong login.jsp
+        String user = request.getParameter("username"); 
         String pass = request.getParameter("password");
-        
+
         EmployeeDAO dao = new EmployeeDAO();
-        Employee emp = dao.login(user, pass);
-        
-        if (emp != null) {
-            HttpSession session = request.getSession();
-            session.setAttribute("employeeAccount", emp);
-            response.sendRedirect("admin/products"); 
-        } else {
-            request.setAttribute("errorMessage", "Invalid login details!");
+        Employee e = dao.login(user, pass);
+
+        if (e == null) {
+            request.setAttribute("mess", "Sai tài khoản hoặc mật khẩu!");
             request.getRequestDispatcher("login.jsp").forward(request, response);
+        } else {
+            HttpSession session = request.getSession();
+            session.setAttribute("account", e);
+            
+            response.sendRedirect("home"); 
         }
     }
 }

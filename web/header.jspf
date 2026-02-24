@@ -104,9 +104,9 @@
     </form>
 </div>
 
-        <div class="user-info">
-            <span class="small">Xin chào <b>${sessionScope.account.user}</b></span>
-        </div>
+        <div class="user-greeting">
+                Xin chào, <b>${sessionScope.account.fullName}</b>
+            </div>
     </div>
 </header>
 
