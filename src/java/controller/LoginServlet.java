@@ -22,6 +22,7 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
         // 1. Lấy dữ liệu từ ô input trong login.jsp
         String user = request.getParameter("username"); 
         String pass = request.getParameter("password");

@@ -125,8 +125,9 @@
 <ul class="admin-nav-bar">
     <li class="admin-nav-item"><i class="fa-solid fa-user-gear"></i> 1. Tài khoản
         <ul class="submenu">
-            <li><a href="changepass"><i class="fa-solid fa-key mr-2"></i> Thay đổi mật khẩu</a></li>
-            <li><a href="admin/employees"><i class="fa-solid fa-user-pen mr-2"></i> Cập nhật nhân viên</a></li>
+            <li><a href="register"> Đăng ký tài khoản</a></li>
+            <li><a href="changepass">Thay đổi mật khẩu</a></li>
+            <li><a href="manager-employee"> Cập nhật nhân viên</a></li>
         </ul>
     </li>
     <li class="admin-nav-item"><i class="fa-solid fa-pills"></i> 2. Thuốc & danh mục

@@ -5,15 +5,17 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DB {
-    private static final String URL = "jdbc:mysql://localhost:3306/qlcuahang?useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC";
+    // Thêm tham số serverTimezone và allowPublicKeyRetrieval để tránh lỗi kết nối trên một số bản MySQL mới
+    private static final String URL = "jdbc:mysql://localhost:3306/qlcuahang?useUnicode=yes&characterEncoding=UTF-8&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true";
     private static final String USER = "root"; 
-    private static final String PASS = ""; 
+    private static final String PASS = ""; // Đảm bảo mật khẩu này khớp với cấu hình Laragon/XAMPP của bạn
 
     static {
         try {
+            // Sử dụng driver mới nhất của MySQL
             Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
-            System.out.println("Lỗi: Không tìm thấy Driver MySQL!");
+            System.err.println("Lỗi: Không tìm thấy Driver MySQL! Hãy kiểm tra thư viện .jar trong project.");
             e.printStackTrace();
         }
     }
