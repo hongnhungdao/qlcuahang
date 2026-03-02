@@ -24,7 +24,8 @@
     </style>
 </head>
 <body>
-    <%@include file="header.jspf" %>
+    <%-- SỬA: Trỏ đúng vào folder common --%>
+    <%@include file="../common/header.jspf" %>
 
     <div class="container">
         <div class="update-container">
@@ -32,10 +33,11 @@
                 <i class="fa-solid fa-user-pen"></i> CHỈNH SỬA THÔNG TIN
             </h4>
 
-            <form action="update-employee-action" method="POST">
+            <%-- SỬA: Gửi action update về EmployeeServlet --%>
+            <form action="${pageContext.request.contextPath}/employee?action=update" method="POST">
                 <div class="mb-3">
                     <label class="form-label">MÃ NHÂN VIÊN</label>
-                    <input type="text" name="id" class="form-control input-readonly" value="${emp.employeeId}" readonly>
+                    <input type="text" name="username" class="form-control" value="${emp.username}" required>
                 </div>
 
                 <div class="mb-3">
@@ -63,12 +65,14 @@
 
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn-update shadow-sm">LƯU THAY ĐỔI</button>
-                    <a href="manager-employee" class="btn btn-light fw-bold text-muted" style="border-radius: 12px;">Hủy bỏ</a>
+                    <%-- SỬA: Quay về danh sách nhân viên --%>
+                    <a href="${pageContext.request.contextPath}/employee?action=list" class="btn btn-light fw-bold text-muted" style="border-radius: 12px;">Hủy bỏ</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <%@include file="footer.jspf" %>
+    <%-- SỬA: Trỏ đúng vào folder common --%>
+    <%@include file="../common/footer.jspf" %>
 </body>
 </html>

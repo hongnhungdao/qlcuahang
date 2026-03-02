@@ -5,11 +5,14 @@
 <head>
     <title>Đăng ký nhân viên - Vương Hương</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <%-- SỬA: Thêm contextPath để load đúng file CSS từ thư mục gốc --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/bootstrap.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         body { 
-            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('img/ANH.jpg') no-repeat center center fixed; 
+            /* SỬA: Thêm contextPath cho ảnh nền */
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('${pageContext.request.contextPath}/img/ANH.jpg') no-repeat center center fixed; 
             background-size: cover; font-family: 'Quicksand', sans-serif; 
             display: flex; align-items: center; justify-content: center; 
             min-height: 100vh; margin: 0; 
@@ -33,7 +36,8 @@
 <body>
     <div class="register-card">
         <h4 class="title-register">ĐĂNG KÝ NHÂN VIÊN</h4>
-        <form action="register" method="POST">
+        <%-- SỬA: Trỏ action về EmployeeServlet với tham số insert --%>
+        <form action="${pageContext.request.contextPath}/employee?action=insert" method="POST">
             <div class="form-group">
                 <label class="form-label">MÃ NHÂN VIÊN</label>
                 <input type="text" name="id" class="form-control" value="${nextID}" readonly style="background-color: #f8f9fa; padding-right: 12px;">
@@ -68,7 +72,8 @@
                 <p style="color: #ff3333; font-size: 0.8rem; text-align: center; font-weight: 600; margin-top: 10px;">${error}</p>
             </c:if>
             <button type="submit" class="btn-register">Xác nhận đăng ký</button>
-            <a href="home" class="back-link">Quay lại Trang chủ</a>
+            <%-- SỬA: Dùng contextPath để quay về trang chủ chính xác --%>
+            <a href="${pageContext.request.contextPath}/home" class="back-link">Quay lại Trang chủ</a>
         </form>
     </div>
     <script>

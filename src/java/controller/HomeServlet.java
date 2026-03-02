@@ -19,26 +19,32 @@ public class HomeServlet extends HttpServlet {
             throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         
-        // --- PHẦN BẢO MẬT: Phải kiểm tra đúng tên "account" ---
         HttpSession session = request.getSession();
         if (session.getAttribute("account") == null) { 
-            // SỬA: Đổi "e" thành "account" để khớp với LoginServlet
-            response.sendRedirect("login"); 
+            response.sendRedirect("auth?action=login"); 
             return;
         }
-        // ------------------------------------------------------------------------------
+        
+        // 1. Lấy đồng thời cả hai giá trị bộ lọc từ Request
+        String priceRange = request.getParameter("priceRange");
+        String categoryId = request.getParameter("cid"); 
         
         ProductDAO dao = new ProductDAO();
-        
-        // 1. Lấy dữ liệu sản phẩm và danh mục từ database
-        List<Product> productList = dao.getAllProducts();
+
+        // 2. Sử dụng hàm lọc kép để lấy sản phẩm thỏa mãn CẢ HAI điều kiện
+        // Nếu chọn danh mục GAN và giá dưới 100k, kết quả sẽ trả về đúng sản phẩm giao thoa
+        List<Product> productList = dao.getProductsByFilter(categoryId, priceRange);
+
+        // 3. Luôn lấy danh sách danh mục để hiển thị ở menu bên trái
         List<Category> categoryList = dao.getAllCategories();
         
-        // 2. Đẩy dữ liệu sang trang home.jsp
+        // 4. Gửi dữ liệu và trạng thái hiện tại về JSP để giữ màu sắc nút bấm
         request.setAttribute("productList", productList);
         request.setAttribute("categoryList", categoryList);
+        request.setAttribute("activeCID", categoryId); // Giữ trạng thái danh mục đang chọn
+        request.setAttribute("activePrice", priceRange); // Giữ trạng thái khoảng giá đang chọn
         
-        request.getRequestDispatcher("/home.jsp").forward(request, response);
+        request.getRequestDispatcher("home.jsp").forward(request, response);
     }
 
     @Override

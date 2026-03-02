@@ -1,0 +1,135 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<style>
+    /* Ép toàn bộ header sử dụng font Quicksand */
+    header, .admin-nav-bar { font-family: 'Quicksand', sans-serif; }
+
+    .main-header { background-color: #33cccc; color: white; padding: 12px 0; }
+    .header-container { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+    .logo-box { display: flex; align-items: center; text-decoration: none; color: inherit; flex-shrink: 0; }
+    .hv-circle { background: white; color: #33cccc; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 12px; font-size: 1.1rem; }
+    
+    .logo-name-top { font-size: 0.85rem; margin: 0; font-weight: bold; color: #0056b3; line-height: 1; }
+    .logo-name-bottom { font-size: 1.4rem; margin: 0; font-weight: 800; color: #2e7d32; line-height: 1.2; }
+
+    .search-wrapper { flex-grow: 1; max-width: 550px; margin: 0 30px; }
+    .search-container { display: flex; width: 100%; border: 2px solid #33cccc; border-radius: 10px; overflow: hidden; background: white; height: 42px; }
+    .search-input-group { display: flex; align-items: center; padding: 0 15px; flex-grow: 1; }
+    .search-input { border: none; width: 100%; outline: none; font-size: 0.95rem; color: #444; background: transparent; }
+    .camera-icon { color: #888; cursor: pointer; font-size: 1.1rem; margin-left: 10px; }
+    .btn-search-red { background-color: #ff3333; color: white; border: none; padding: 0 20px; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+    .btn-search-red:hover { background-color: #cc0000; }
+    .user-greeting { font-size: 0.95rem; white-space: nowrap; flex-shrink: 0; }
+    .logout-link { color: #ff3333 !important; font-weight: bold; border-top: 1px solid #eee; margin-top: 5px; }
+    
+    .admin-nav-bar { background: #ffffff; display: flex; justify-content: center; border-bottom: 3px solid #33cccc; list-style: none; padding: 0; margin: 0; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .admin-nav-item { position: relative; padding: 15px 25px; font-weight: 700; cursor: pointer; color: #333; text-transform: uppercase; font-size: 0.85rem; white-space: nowrap; transition: all 0.3s ease; }
+    .admin-nav-item:hover { color: #33cccc; background: #f0fdfa; }
+    .admin-nav-item i { margin-right: 6px; font-size: 1rem; }
+    
+    /* CẬP NHẬT: Đảm bảo menu con luôn đè lên trên */
+    .submenu { display: none; position: absolute; top: 100%; left: 0; background: white; min-width: 220px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); z-index: 9999; list-style: none; padding: 8px 0; border-radius: 0 0 8px 8px; border: 1px solid #e0e0e0; }
+    .admin-nav-item:hover .submenu { display: block; animation: fadeIn 0.3s ease; }
+    .submenu li a { display: block; padding: 10px 20px; text-decoration: none; color: #555; font-size: 0.85rem; text-transform: none; font-weight: 600; }
+    .submenu li a:hover { background: #e0f7f7; color: #33cccc; padding-left: 25px; transition: 0.2s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<header class="main-header">
+    <div class="header-container">
+        <a href="${pageContext.request.contextPath}/home" class="logo-box">
+            <div class="hv-circle">HV</div>
+            <div>
+                <p class="logo-name-top">Nhà thuốc</p>
+                <p class="logo-name-bottom">Vương Hương</p>
+            </div>
+        </a>
+
+        <div class="search-wrapper">
+            <form action="${pageContext.request.contextPath}/admin/products" method="get" class="search-container shadow-sm">
+                <input type="hidden" name="action" value="list">
+                <div class="search-input-group">
+                    <input type="text" name="keyword" class="search-input" placeholder="Tìm kiếm nhanh thuốc..." value="${param.keyword}">
+                    <i class="fa-solid fa-camera camera-icon" title="Tìm bằng hình ảnh"></i>
+                </div>
+                <button type="submit" class="btn-search-red">
+                    <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
+                </button>
+            </form>
+        </div>
+
+        <div class="user-greeting">
+            <c:choose>
+                <c:when test="${sessionScope.account != null}">
+                    Xin chào, <b>${sessionScope.account.fullName}</b>
+                </c:when>
+                <c:otherwise>
+                    Chào bạn, <a href="${pageContext.request.contextPath}/auth?action=login" style="color: white; text-decoration: underline;">Đăng nhập</a>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </div>
+</header>
+
+<ul class="admin-nav-bar">
+    <li class="admin-nav-item">
+        <a href="${pageContext.request.contextPath}/home" style="text-decoration: none; color: inherit; display: block;">
+            <i class="fa-solid fa-house"></i> 0. Trang chủ
+        </a>
+    </li>
+
+    <%-- CHỈ ADMIN MỚI THẤY MỤC TÀI KHOẢN --%>
+    <c:if test="${sessionScope.account.role == 'admin'}">
+        <li class="admin-nav-item"><i class="fa-solid fa-user-gear"></i> 1. Tài khoản
+            <ul class="submenu">
+                <li><a href="${pageContext.request.contextPath}/employee?action=add">Đăng ký nhân viên</a></li>
+                <li><a href="${pageContext.request.contextPath}/employee?action=changepass">Thay đổi mật khẩu</a></li>
+                <li><a href="${pageContext.request.contextPath}/employee?action=list">Cập nhật nhân viên</a></li>
+                <li><a href="${pageContext.request.contextPath}/auth?action=logout" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a></li>
+            </ul>
+        </li>
+    </c:if>
+
+    <li class="admin-nav-item">
+        <i class="fa-solid fa-pills"></i> 2. Thuốc & danh mục
+        <ul class="submenu">
+            <li><a href="${pageContext.request.contextPath}/admin/categories?action=list">Cập nhật danh mục thuốc</a></li>
+            <li><a href="${pageContext.request.contextPath}/admin/products?action=list">Cập nhật thông tin thuốc</a></li>
+        </ul>
+    </li>
+
+    <li class="admin-nav-item"><i class="fa-solid fa-truck-moving"></i> 3. Nhập hàng
+        <ul class="submenu">
+            <li><a href="${pageContext.request.contextPath}/admin/suppliers">Cập nhật NCC</a></li>
+            <li><a href="${pageContext.request.contextPath}/admin/nhaphangadd">Lập phiếu nhập</a></li>
+        </ul>
+    </li>
+
+    <li class="admin-nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> 4. Bán hàng
+        <ul class="submenu">
+            <li><a href="${pageContext.request.contextPath}/orders">Lập hóa đơn</a></li>
+            <li><a href="${pageContext.request.contextPath}/orderhistory">Xác nhận thanh toán</a></li>
+        </ul>
+    </li>
+
+    <li class="admin-nav-item"><i class="fa-solid fa-users"></i> 5. Khách hàng
+        <ul class="submenu">
+            <li><a href="${pageContext.request.contextPath}/admin/customers">Cập nhật khách hàng</a></li>
+            <li><a href="${pageContext.request.contextPath}/admin/membership">Tra cứu hạng thành viên</a></li>
+        </ul>
+    </li>
+
+    <li class="admin-nav-item"><i class="fa-solid fa-robot"></i> 6. Chatbot AI</li>
+
+    <li class="admin-nav-item"><i class="fa-solid fa-chart-pie"></i> 7. Thống kê
+        <ul class="submenu">
+            <li><a href="${pageContext.request.contextPath}/reports/inventory">Thống kê tồn kho</a></li>
+            <li><a href="${pageContext.request.contextPath}/reports/revenue">Thống kê doanh thu</a></li>
+            <li><a href="${pageContext.request.contextPath}/reports/expiry">Thuốc sắp hết hạn</a></li>
+        </ul>
+    </li>
+</ul>
