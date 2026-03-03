@@ -2,6 +2,7 @@ package controller;
 
 import dao.ProductDAO;
 import model.Product;
+import model.Category;
 import java.io.IOException;
 import java.util.List;
 import jakarta.servlet.ServletException;
@@ -10,7 +11,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet(name = "ProductServlet", urlPatterns = {"/admin/products"})
+@WebServlet(name = "ProductServlet", urlPatterns = {"/product-manager"})
 public class ProductServlet extends HttpServlet {
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
@@ -19,17 +20,36 @@ public class ProductServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
 
         String action = request.getParameter("action");
-        if (action == null) action = "list";
+        if (action == null) {
+            action = "list";
+        }
         ProductDAO dao = new ProductDAO();
 
         try {
             switch (action) {
                 case "list":
+                    // 1. Xử lý tìm kiếm
                     String keyword = request.getParameter("keyword");
-                    List<Product> list = (keyword != null && !keyword.isEmpty()) 
-                        ? dao.getProductsByFilter(keyword, null) : dao.getAllProducts();
+                    List<Product> list;
+                    if (keyword != null && !keyword.isEmpty()) {
+                        list = dao.searchProducts(keyword);
+                    } else {
+                        list = dao.getAllProducts();
+                    }
+                    
+                    // 2. Lấy dữ liệu cho các Dropdown riêng biệt
+                    List<Category> listC = dao.getAllCategories();
+                    List<String> listS = dao.getAllSuppliers();      // Danh sách Nhà cung cấp
+                    List<String> listBaseUnits = dao.getBaseUnits();   // Chỉ lấy từ cột DonViCoBan
+                    List<String> listLargeUnits = dao.getLargeUnits(); // Chỉ lấy từ cột DonViLon
+                    
+                    // 3. Đẩy dữ liệu sang JSP
                     request.setAttribute("productList", list);
-                    // DÙNG FORWARD ĐỂ HIỆN TRANG (Tránh Redirect Loop)
+                    request.setAttribute("listC", listC);
+                    request.setAttribute("listS", listS);
+                    request.setAttribute("listBaseUnits", listBaseUnits);
+                    request.setAttribute("listLargeUnits", listLargeUnits);
+                    
                     request.getRequestDispatcher("/admin/admin-product.jsp").forward(request, response);
                     break;
 
@@ -43,38 +63,63 @@ public class ProductServlet extends HttpServlet {
                     p.setBaseUnit(request.getParameter("baseUnit"));
                     p.setUnit(request.getParameter("unit"));
                     
-                    // Parse số an toàn
-                    String rate = request.getParameter("conversionRate");
-                    p.setConversionRate((rate != null && !rate.isEmpty()) ? Integer.parseInt(rate) : 0);
-                    String price = request.getParameter("price");
-                    p.setPrice((price != null && !price.isEmpty()) ? Double.parseDouble(price) : 0.0);
+                    // Xử lý số: Đơn giá & Tỷ lệ quy đổi
+                    try {
+                        String rateStr = request.getParameter("conversionRate");
+                        p.setConversionRate((rateStr != null && !rateStr.isEmpty()) ? Integer.parseInt(rateStr) : 0);
+                        
+                        String priceStr = request.getParameter("price");
+                        p.setPrice((priceStr != null && !priceStr.isEmpty()) ? Double.parseDouble(priceStr) : 0.0);
+                    } catch (Exception e) {
+                        p.setConversionRate(0);
+                        p.setPrice(0.0);
+                    }
 
-                    p.setDescription(request.getParameter("description"));
-                    p.setUsage(request.getParameter("usage"));
+                    // Tách riêng Thành phần và Mô tả
                     p.setIngredient(request.getParameter("ingredient"));
+                    p.setDescription(request.getParameter("description"));
+                    
+                    p.setUsage(request.getParameter("usage"));
                     p.setImage(request.getParameter("image"));
 
-                    boolean ok = "add".equals(action) ? dao.insertProduct(p) : dao.updateProduct(p);
+                    boolean ok;
+                    if ("add".equals(action)) {
+                        ok = dao.insertProduct(p);
+                    } else {
+                        ok = dao.updateProduct(p);
+                    }
                     
-                    // Lưu thông báo vào Session để Redirect không bị mất
-                    request.getSession().setAttribute("message", ok ? "Thao tác thành công!" : "Lỗi: Không thể lưu!");
+                    request.getSession().setAttribute("message", ok ? "Thao tác thành công!" : "Lỗi: Không thể lưu sản phẩm!");
                     request.getSession().setAttribute("msgType", ok ? "success" : "danger");
                     
-                    // REDIRECT dứt điểm hành động
-                    response.sendRedirect(request.getContextPath() + "/admin/products?action=list");
+                    response.sendRedirect(request.getContextPath() + "/product-manager?action=list");
                     break;
 
                 case "delete":
-                    dao.deleteProduct(request.getParameter("id"));
-                    response.sendRedirect(request.getContextPath() + "/admin/products?action=list");
+                    String idDelete = request.getParameter("id");
+                    boolean delOk = dao.deleteProduct(idDelete);
+                    
+                    request.getSession().setAttribute("message", delOk ? "Đã xóa sản phẩm!" : "Lỗi khi xóa sản phẩm!");
+                    request.getSession().setAttribute("msgType", delOk ? "success" : "warning");
+                    
+                    response.sendRedirect(request.getContextPath() + "/product-manager?action=list");
                     break;
             }
         } catch (Exception e) {
             e.printStackTrace();
-            response.sendRedirect(request.getContextPath() + "/admin/products?action=list");
+            response.sendRedirect(request.getContextPath() + "/product-manager?action=list");
         }
     }
 
-    @Override protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException { processRequest(req, resp); }
-    @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException { processRequest(req, resp); }
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException { 
+        processRequest(req, resp); 
+    }
+    
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException { 
+        processRequest(req, resp); 
+    }
 }

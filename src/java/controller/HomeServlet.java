@@ -18,33 +18,52 @@ public class HomeServlet extends HttpServlet {
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
+        request.setCharacterEncoding("UTF-8");
         
+        // 1. Kiểm tra đăng nhập
         HttpSession session = request.getSession();
         if (session.getAttribute("account") == null) { 
-            response.sendRedirect("auth?action=login"); 
+            response.sendRedirect(request.getContextPath() + "/auth?action=login"); 
             return;
         }
         
-        // 1. Lấy đồng thời cả hai giá trị bộ lọc từ Request
-        String priceRange = request.getParameter("priceRange");
+        // 2. Lấy tham số bộ lọc từ Request
         String categoryId = request.getParameter("cid"); 
+        String priceRange = request.getParameter("price"); 
+        
+        // Xử lý giá trị mặc định để tránh lỗi SQL khi lần đầu load trang
+        if (categoryId == null || categoryId.isEmpty()) {
+            categoryId = "0";
+        }
+        if (priceRange == null || priceRange.isEmpty()) {
+            priceRange = "0";
+        }
         
         ProductDAO dao = new ProductDAO();
 
-        // 2. Sử dụng hàm lọc kép để lấy sản phẩm thỏa mãn CẢ HAI điều kiện
-        // Nếu chọn danh mục GAN và giá dưới 100k, kết quả sẽ trả về đúng sản phẩm giao thoa
-        List<Product> productList = dao.getProductsByFilter(categoryId, priceRange);
+        try {
+            // 3. Lấy dữ liệu từ DAO
+            // listP: Danh sách thuốc thỏa mãn bộ lọc
+            List<Product> productList = dao.getFilteredProducts(categoryId, priceRange);
 
-        // 3. Luôn lấy danh sách danh mục để hiển thị ở menu bên trái
-        List<Category> categoryList = dao.getAllCategories();
-        
-        // 4. Gửi dữ liệu và trạng thái hiện tại về JSP để giữ màu sắc nút bấm
-        request.setAttribute("productList", productList);
-        request.setAttribute("categoryList", categoryList);
-        request.setAttribute("activeCID", categoryId); // Giữ trạng thái danh mục đang chọn
-        request.setAttribute("activePrice", priceRange); // Giữ trạng thái khoảng giá đang chọn
-        
-        request.getRequestDispatcher("home.jsp").forward(request, response);
+            // listC: Toàn bộ danh mục để đổ vào Select Box ở bộ lọc
+            List<Category> categoryList = dao.getAllCategories();
+            
+            // 4. Gửi dữ liệu sang JSP
+            request.setAttribute("listP", productList);  
+            request.setAttribute("listC", categoryList); 
+            
+            // 5. Gửi lại trạng thái để giữ dấu (selected) trên giao diện
+            request.setAttribute("selectedCid", categoryId);
+            request.setAttribute("selectedPrice", priceRange);
+            
+            // 6. Chuyển hướng sang giao diện home.jsp
+            request.getRequestDispatcher("home.jsp").forward(request, response);
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.getWriter().println("Lỗi hệ thống: " + e.getMessage());
+        }
     }
 
     @Override

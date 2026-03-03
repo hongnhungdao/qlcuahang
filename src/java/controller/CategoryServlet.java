@@ -10,31 +10,27 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet(name = "CategoryServlet", urlPatterns = {"/admin/categories"})
+@WebServlet(name = "CategoryServlet", urlPatterns = {"/category-manager"}) 
 public class CategoryServlet extends HttpServlet {
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
-        request.setCharacterEncoding("UTF-8"); // Đảm bảo không lỗi font tiếng Việt khi thêm
+        request.setCharacterEncoding("UTF-8");
 
         String action = request.getParameter("action");
-        if (action == null) {
-            action = "list";
-        }
+        if (action == null) action = "list";
 
         ProductDAO dao = new ProductDAO();
+        String contextPath = request.getContextPath();
 
         try {
             switch (action) {
                 case "list":
                     String keyword = request.getParameter("keyword");
-                    List<Category> list;
-                    if (keyword != null && !keyword.isEmpty()) {
-                        list = dao.searchCategoriesByName(keyword);
-                    } else {
-                        list = dao.getAllCategories();
-                    }
+                    List<Category> list = (keyword != null && !keyword.isEmpty()) 
+                                          ? dao.searchCategoriesByName(keyword) 
+                                          : dao.getAllCategories();
                     request.setAttribute("categoryList", list);
                     request.getRequestDispatcher("/admin/admin-category.jsp").forward(request, response);
                     break;
@@ -42,73 +38,45 @@ public class CategoryServlet extends HttpServlet {
                 case "add":
                     String id = request.getParameter("id");
                     String name = request.getParameter("name");
-                    String description = request.getParameter("description");
-
-                    Category newCat = new Category(id, name, description);
-                    boolean isAdded = dao.insertCategory(newCat); 
-
-                    if (isAdded) {
-                        // Gửi thông báo thành công vào session
-                        request.getSession().setAttribute("message", "Thêm danh mục mới thành công!");
-                        request.getSession().setAttribute("msgType", "success");
-                    } else {
-                        request.getSession().setAttribute("message", "Có lỗi xảy ra, vui lòng thử lại!");
-                        request.getSession().setAttribute("msgType", "danger");
-                    }
-
-                    response.sendRedirect("categories?action=list");
+                    String desc = request.getParameter("description");
+                    dao.insertCategory(new Category(id, name, desc));
+                    request.getSession().setAttribute("message", "Thêm thành công!");
+                    request.getSession().setAttribute("msgType", "success");
+                    response.sendRedirect(contextPath + "/category-manager?action=list");
                     break;
 
                 case "delete":
-                    String idDelete = request.getParameter("id");
-                    boolean isDeleted = dao.deleteCategory(idDelete);
-
-                    if (isDeleted) {
-                        request.getSession().setAttribute("message", "Xóa danh mục thành công!");
-                        request.getSession().setAttribute("msgType", "success");
-                    } else {
-                        request.getSession().setAttribute("message", "Không thể xóa danh mục này (có thể đang chứa thuốc)!");
-                        request.getSession().setAttribute("msgType", "danger");
-                    }
-                    response.sendRedirect("categories?action=list");
+                    String idDel = request.getParameter("id");
+                    dao.deleteCategory(idDel);
+                    request.getSession().setAttribute("message", "Xóa thành công!");
+                    request.getSession().setAttribute("msgType", "success");
+                    response.sendRedirect(contextPath + "/category-manager?action=list");
                     break;
-                    
-                 case "update":
-                    String idUpdate = request.getParameter("id");
-                    String nameUpdate = request.getParameter("name");
-                    String descUpdate = request.getParameter("description");
-
-                    Category catUpdate = new Category(idUpdate, nameUpdate, descUpdate);
-                    boolean isUpdated = dao.updateCategory(catUpdate);
-
-                    if (isUpdated) {
-                        request.getSession().setAttribute("message", "Cập nhật danh mục thành công!");
-                        request.getSession().setAttribute("msgType", "success");
-                    } else {
-                        request.getSession().setAttribute("message", "Cập nhật thất bại!");
-                        request.getSession().setAttribute("msgType", "danger");
-                    }
-                    response.sendRedirect("categories?action=list");
+                
+                case "update":
+                    String idUp = request.getParameter("id");
+                    String nameUp = request.getParameter("name");
+                    String descUp = request.getParameter("description");
+                    dao.updateCategory(new Category(idUp, nameUp, descUp));
+                    request.getSession().setAttribute("message", "Cập nhật thành công!");
+                    request.getSession().setAttribute("msgType", "success");
+                    response.sendRedirect(contextPath + "/category-manager?action=list");
                     break;
 
                 default:
-                    response.sendRedirect("categories?action=list");
+                    response.sendRedirect(contextPath + "/category-manager?action=list");
                     break;
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         processRequest(request, response);
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         processRequest(request, response);
     }
 }

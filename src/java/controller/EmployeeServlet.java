@@ -66,11 +66,16 @@ public class EmployeeServlet extends HttpServlet {
             }
         }
 
-        // 5. Xóa nhân viên
+        // 5. Xóa nhân viên 
         else if (action.equals("delete")) {
             String id = request.getParameter("id");
             dao.deleteEmployee(id);
-            response.sendRedirect("employee?action=list");
+            
+            // Nên dùng cách này để hiện thông báo xóa thành công
+            request.setAttribute("mess", "Đã xóa nhân viên mã: " + id);
+            List<Employee> list = dao.getAllEmployee();
+            request.setAttribute("listE", list);
+            request.getRequestDispatcher("admin/admin-employee.jsp").forward(request, response);
         }
         
         // 6. Hiển thị trang Sửa thông tin cơ bản
@@ -81,21 +86,32 @@ public class EmployeeServlet extends HttpServlet {
             request.getRequestDispatcher("admin/update-employee.jsp").forward(request, response);
         }
         
+
         // 7. Xử lý Cập nhật thông tin cơ bản
         else if (action.equals("update")) {        
-            String id = request.getParameter("id");
+            // Lấy đúng name="employeeId" từ JSP
+            String id = request.getParameter("employeeId"); 
             String name = request.getParameter("fullname");
             String phone = request.getParameter("phone");
-            String user = request.getParameter("username"); // Lấy username mới
+            String user = request.getParameter("username"); 
             String role = request.getParameter("role");
 
+            // Kiểm tra log console để debug (nếu ra null là do sai tên input ở JSP)
+            System.out.println("ID nhận được: " + id);
+
+            // Gọi DAO cập nhật vào CSDL
             dao.updateEmployee(id, name, phone, user, role);
 
+            // Gửi thông báo kèm mã ID
             request.setAttribute("mess", "Cập nhật thành công nhân viên mã: " + id);
+            
+            // Load lại danh sách và forward về trang quản lý
             List<Employee> list = dao.getAllEmployee();
             request.setAttribute("listE", list);
             request.getRequestDispatcher("admin/admin-employee.jsp").forward(request, response);
         }
+
+        
 
         // 8. Mở trang Thay đổi mật khẩu
         else if (action.equals("changepass")) {
@@ -119,12 +135,12 @@ public class EmployeeServlet extends HttpServlet {
         String confirm = request.getParameter("confirmPass");
 
         if (currentAcc == null) {
-            response.sendRedirect(request.getContextPath() + "/auth?action=login");
+            response.sendRedirect(request.getContextPath() + "/home");
             return;
         }
 
         if (!currentAcc.getPassword().equals(oldPass)) {
-            request.setAttribute("error", "Mật khẩu cũ của bạn không chính xác!");
+            request.setAttribute("error", "Mật khẩu cũ không chính xác!");
         } else if (!newPass.equals(confirm)) {
             request.setAttribute("error", "Mật khẩu xác nhận không khớp!");
         } else {

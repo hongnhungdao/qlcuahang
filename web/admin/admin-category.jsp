@@ -15,7 +15,6 @@
         .btn-search { border-radius: 40px !important; background-color: #33cccc !important; border: none !important; padding: 8px 25px !important; color: white; font-weight: bold; }
         .table-custom td { padding: 8px 15px !important; font-size: 0.85rem !important; font-weight: 500; color: #555; vertical-align: middle; border-bottom: 1px solid #f2f2f2; }
         .table-dark th { font-weight: 700; text-transform: uppercase; font-size: 0.85rem; padding: 12px !important; }
-        
         .btn-action-edit { background-color: #ffc107 !important; color: #000 !important; border: none !important; border-radius: 8px !important; padding: 4px 12px !important; font-weight: 700 !important; font-size: 0.75rem !important; }
         .btn-action-delete { background-color: #dc3545 !important; color: #fff !important; border: none !important; border-radius: 8px !important; padding: 4px 12px !important; font-weight: 700 !important; font-size: 0.75rem !important; }
         .alert-toast { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; border-radius: 10px; }
@@ -41,7 +40,7 @@
         </c:if>
 
         <%-- TÌM KIẾM --%>
-        <form action="${pageContext.request.contextPath}/admin/categories" method="GET">
+        <form action="${pageContext.request.contextPath}/category-manager" method="GET">
             <input type="hidden" name="action" value="list">
             <div class="search-bar shadow-sm input-group">
                 <span class="input-group-text bg-transparent border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
@@ -70,7 +69,10 @@
                                         onclick="loadCategoryData('${c.id}', '${c.name}', '${c.description}')">
                                     <i class="fa-solid fa-user-pen me-1"></i> Sửa
                                 </button>
-                                <a href="categories?action=delete&id=${c.id}" class="btn btn-action-delete" onclick="return confirm('Xóa danh mục?')"><i class="fa-solid fa-trash-can me-1"></i> Xóa</a>
+                                <%-- Sửa link Xóa --%>
+                                <a href="${pageContext.request.contextPath}/category-manager?action=delete&id=${c.id}" 
+                                   class="btn btn-action-delete" 
+                                   onclick="return confirm('Xóa danh mục?')"><i class="fa-solid fa-trash-can me-1"></i> Xóa</a>
                             </td>
                         </tr>
                     </c:forEach>
@@ -79,11 +81,11 @@
         </div>
     </div>
 
-    <%-- MODAL THÊM DANH MỤC --%>
-    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <%-- MODAL THÊM --%>
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius: 15px;">
-                <form action="${pageContext.request.contextPath}/admin/categories" method="POST">
+                <form action="${pageContext.request.contextPath}/category-manager" method="POST">
                     <input type="hidden" name="action" value="add">
                     <div class="modal-header border-0">
                         <h5 class="modal-title fw-bold text-success w-100 text-center">THÊM DANH MỤC MỚI</h5>
@@ -92,7 +94,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="fw-bold small mb-1">Mã danh mục</label>
-                            <input type="text" name="id" class="form-control" placeholder="Ví dụ: DD" required>
+                            <input type="text" name="id" class="form-control" required>
                         </div>
                         <div class="mb-3">
                             <label class="fw-bold small mb-1">Tên loại danh mục</label>
@@ -104,7 +106,6 @@
                         </div>
                     </div>
                     <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-success btn-sm fw-bold px-4 text-white">Lưu danh mục</button>
                     </div>
                 </form>
@@ -112,11 +113,11 @@
         </div>
     </div>
 
-    <%-- MODAL SỬA DANH MỤC --%>
-    <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
+    <%-- MODAL SỬA --%>
+    <div class="modal fade" id="editCategoryModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius: 15px;">
-                <form action="${pageContext.request.contextPath}/admin/categories" method="POST">
+                <form action="${pageContext.request.contextPath}/category-manager" method="POST">
                     <input type="hidden" name="action" value="update">
                     <div class="modal-header border-0">
                         <h5 class="modal-title fw-bold text-success w-100 text-center">CẬP NHẬT DANH MỤC</h5>
@@ -137,7 +138,6 @@
                         </div>
                     </div>
                     <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-success btn-sm fw-bold px-4 text-white">Lưu thay đổi</button>
                     </div>
                 </form>
@@ -147,7 +147,6 @@
 
     <%@include file="../common/footer.jspf" %>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
     <script>
         function loadCategoryData(id, name, desc) {
             document.getElementById('edit_id').value = id;

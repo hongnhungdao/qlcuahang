@@ -14,7 +14,6 @@
             padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
         }
         .form-label { font-weight: 700; color: #444; font-size: 0.9rem; }
-        .form-control:focus { border-color: #33cccc; box-shadow: 0 0 0 0.25rem rgba(51, 204, 204, 0.25); }
         .btn-update { 
             background-color: #33cccc; color: white; border: none; font-weight: 700; 
             padding: 12px; border-radius: 12px; transition: 0.3s; 
@@ -24,7 +23,6 @@
     </style>
 </head>
 <body>
-    <%-- SỬA: Trỏ đúng vào folder common --%>
     <%@include file="../common/header.jspf" %>
 
     <div class="container">
@@ -33,11 +31,14 @@
                 <i class="fa-solid fa-user-pen"></i> CHỈNH SỬA THÔNG TIN
             </h4>
 
-            <%-- SỬA: Gửi action update về EmployeeServlet --%>
-            <form action="${pageContext.request.contextPath}/employee?action=update" method="POST">
+            <%-- Action chuyển về /employee, tham số action=update đưa vào input hidden --%>
+            <form action="${pageContext.request.contextPath}/employee" method="POST">
+                <input type="hidden" name="action" value="update">
+
                 <div class="mb-3">
                     <label class="form-label">MÃ NHÂN VIÊN</label>
-                    <input type="text" name="username" class="form-control" value="${emp.username}" required>
+                    <%-- QUAN TRỌNG: name phải là employeeId --%>
+                    <input type="text" name="employeeId" class="form-control input-readonly" value="${emp.employeeId}" readonly>
                 </div>
 
                 <div class="mb-3">
@@ -52,7 +53,8 @@
 
                 <div class="mb-3">
                     <label class="form-label">TÊN ĐĂNG NHẬP (User)</label>
-                    <input type="text" class="form-control input-readonly" value="${emp.username}" readonly>
+                    <%-- QUAN TRỌNG: name phải là username --%>
+                    <input type="text" name="username" class="form-control" value="${emp.username}" required>
                 </div>
 
                 <div class="mb-4">
@@ -65,14 +67,12 @@
 
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn-update shadow-sm">LƯU THAY ĐỔI</button>
-                    <%-- SỬA: Quay về danh sách nhân viên --%>
                     <a href="${pageContext.request.contextPath}/employee?action=list" class="btn btn-light fw-bold text-muted" style="border-radius: 12px;">Hủy bỏ</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <%-- SỬA: Trỏ đúng vào folder common --%>
     <%@include file="../common/footer.jspf" %>
 </body>
 </html>

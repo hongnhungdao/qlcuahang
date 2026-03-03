@@ -18,20 +18,19 @@ public class AuthServlet extends HttpServlet {
             throws ServletException, IOException {
         
         String action = request.getParameter("action");
-        
-        // Nếu gõ /auth hoặc /auth/ thì mặc định hiển thị trang login
-        if (action == null || action.isEmpty()) {
+        if (action == null || action.trim().isEmpty()) {
             action = "login";
         }
 
         if (action.equals("login")) {
-            // ĐƯỜNG DẪN NÀY QUAN TRỌNG: login.jsp phải nằm trong thư mục auth
             request.getRequestDispatcher("auth/login.jsp").forward(request, response);
-        } else if (action.equals("forgot")) {
+        } 
+        else if (action.equals("forgot")) {
             request.getRequestDispatcher("auth/forgot-password.jsp").forward(request, response);
-        } else if (action.equals("logout")) {
+        } 
+        else if (action.equals("logout")) {
             request.getSession().invalidate();
-            response.sendRedirect(request.getContextPath() + "/auth?action=login");
+            response.sendRedirect(request.getContextPath() + "/auth");
         }
     }
 
@@ -43,17 +42,34 @@ public class AuthServlet extends HttpServlet {
         EmployeeDAO dao = new EmployeeDAO();
 
         if ("login".equals(action)) {
+            // Lấy dữ liệu từ thẻ input name="user" và name="pass"
             String user = request.getParameter("user");
             String pass = request.getParameter("pass");
+            
             Employee emp = dao.login(user, pass);
 
             if (emp != null) {
                 HttpSession session = request.getSession();
                 session.setAttribute("account", emp);
+                // Chuyển hướng sang trang chủ sau khi login thành công
                 response.sendRedirect(request.getContextPath() + "/home");
             } else {
-                request.setAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng!");
+                // Nếu sai, gửi thông báo lỗi về lại trang login
+                request.setAttribute("error", "Tên đăng nhập hoặc mật khẩu không chính xác!");
                 request.getRequestDispatcher("auth/login.jsp").forward(request, response);
+            }
+        } 
+        else if ("forgot".equals(action)) {
+            String user = request.getParameter("user");
+            String phone = request.getParameter("phone");
+            
+            if (dao.checkAccount(user, phone)) {
+                dao.changePassword(user, "123"); 
+                request.setAttribute("mess", "Mật khẩu đã được đặt lại là '123'.");
+                request.getRequestDispatcher("auth/login.jsp").forward(request, response);
+            } else {
+                request.setAttribute("error", "Thông tin không chính xác!");
+                request.getRequestDispatcher("auth/forgot-password.jsp").forward(request, response);
             }
         }
     }
