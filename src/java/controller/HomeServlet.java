@@ -27,42 +27,46 @@ public class HomeServlet extends HttpServlet {
             return;
         }
         
-        // 2. Lấy tham số bộ lọc từ Request
+        // 2. Lấy tham số từ Request (Thêm tham số keyword)
+        String keyword = request.getParameter("keyword"); 
         String categoryId = request.getParameter("cid"); 
         String priceRange = request.getParameter("price"); 
         
-        // Xử lý giá trị mặc định để tránh lỗi SQL khi lần đầu load trang
-        if (categoryId == null || categoryId.isEmpty()) {
-            categoryId = "0";
-        }
-        if (priceRange == null || priceRange.isEmpty()) {
-            priceRange = "0";
-        }
+        // Xử lý giá trị mặc định
+        if (categoryId == null || categoryId.isEmpty()) categoryId = "0";
+        if (priceRange == null || priceRange.isEmpty()) priceRange = "0";
         
         ProductDAO dao = new ProductDAO();
 
         try {
-            // 3. Lấy dữ liệu từ DAO
-            // listP: Danh sách thuốc thỏa mãn bộ lọc
-            List<Product> productList = dao.getFilteredProducts(categoryId, priceRange);
+            List<Product> productList;
 
-            // listC: Toàn bộ danh mục để đổ vào Select Box ở bộ lọc
+            // 3. Logic xử lý: Ưu tiên tìm kiếm theo từ khóa trước
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                // Nếu người dùng có gõ tìm kiếm, gọi hàm search
+                productList = dao.searchProducts(keyword);
+            } else {
+                // Nếu không tìm kiếm, thực hiện lọc theo danh mục và giá như cũ
+                productList = dao.getFilteredProducts(categoryId, priceRange);
+            }
+
+            // Lấy toàn bộ danh mục cho bộ lọc sidebar/header
             List<Category> categoryList = dao.getAllCategories();
             
             // 4. Gửi dữ liệu sang JSP
             request.setAttribute("listP", productList);  
             request.setAttribute("listC", categoryList); 
             
-            // 5. Gửi lại trạng thái để giữ dấu (selected) trên giao diện
+            // 5. Gửi lại trạng thái để giữ giao diện
             request.setAttribute("selectedCid", categoryId);
             request.setAttribute("selectedPrice", priceRange);
+            request.setAttribute("lastKeyword", keyword); // Gửi lại keyword để hiện lên ô input
             
-            // 6. Chuyển hướng sang giao diện home.jsp
             request.getRequestDispatcher("home.jsp").forward(request, response);
             
         } catch (Exception e) {
             e.printStackTrace();
-            response.getWriter().println("Lỗi hệ thống: " + e.getMessage());
+            response.sendRedirect("home.jsp");
         }
     }
 

@@ -91,12 +91,34 @@
                 </div>
             </a>
             
-            <form action="${pageContext.request.contextPath}/home" class="search-container">
-                <input type="text" name="keyword" class="search-input" placeholder="Tìm kiếm nhanh tên thuốc..." value="${param.keyword}">
+            <form id="dynamicSearchForm" action="${pageContext.request.contextPath}/home" method="GET" class="search-container">
+                <input type="hidden" name="action" id="searchAction" value="list">
+
+                <input type="text" name="keyword" class="search-input" 
+                       placeholder="Tìm kiếm nhanh tên thuốc..." value="${param.keyword}">
+
                 <button type="submit" class="btn-search-red">
                     <i class="fa fa-search"></i> Tìm kiếm
                 </button>
             </form>
+
+            <script>
+                document.getElementById('dynamicSearchForm').onsubmit = function() {
+                    const currentUrl = window.location.href;
+                    const searchAction = document.getElementById('searchAction');
+
+                    // Nếu URL chứa "product-manager" (tức là đang ở trang Admin)
+                    if (currentUrl.includes('product-manager')) {
+                        this.action = '${pageContext.request.contextPath}/product-manager';
+                        searchAction.value = 'list';
+                    } else {
+                        // Ngược lại, hướng về Home
+                        this.action = '${pageContext.request.contextPath}/home';
+                        // Tùy vào HomeServlet bạn dùng tham số gì, thường là không cần action hoặc action=search
+                        searchAction.value = ''; 
+                    }
+                };
+            </script>
             
             <div style="font-size: 0.9rem; display: flex; align-items: center; gap: 10px;">
                 <i class="fa fa-user-circle" style="font-size: 1.2rem;"></i>
