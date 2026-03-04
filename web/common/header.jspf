@@ -1,6 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
 <style>
@@ -173,29 +173,27 @@
                 <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fa fa-file-invoice-dollar"></i> 4. Bán hàng</a>
                     <ul class="dropdown-menu">
-                        <li><a href="#">Lập hóa đơn bán</a></li>
-                        <li><a href="#">Tra cứu hóa đơn</a></li>
+                       <li><a href="${pageContext.request.contextPath}/admin/orders">Lập hóa đơn</a></li>
+                       <li><a href="${pageContext.request.contextPath}/admin/orders?action=history">Lịch sử đơn hàng</a></li>
                     </ul>
                 </li>
 
                 <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fa fa-users"></i> 5. Khách hàng</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#">Quản lý khách hàng</a></li>
-                        <li><a href="#">Hạng thành viên</a></li>
+                    <ul class="dropdown-menu"> <li><a href="${pageContext.request.contextPath}/admin/customers?view=edit">Cập nhật khách hàng</a></li>
+                        <li><a href="${pageContext.request.contextPath}/admin/customers?view=rank">Hạng thành viên</a></li>
                     </ul>
                 </li>
 
                 <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fa fa-robot"></i> 6. Chatbot AI</a>
+                    <a href="#" class="nav-link"><i class="fa fa-robot"></i> 6. AI Chatbot</a>
                 </li>
 
                 <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fa fa-chart-pie"></i> 7. Thống kê</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#">Thống kê doanh thu</a></li>
-                        <li><a href="#">Thống kê tồn kho</a></li>
-                        <li><a href="#">Báo cáo thuốc sắp hết hạn</a></li>
+                    <ul class="dropdown-menu"> <li><a href="${pageContext.request.contextPath}/reports/revenue">Thống kê doanh thu</a></li>
+                        <li><a href="${pageContext.request.contextPath}/reports/inventory">Thống kê tồn kho</a></li>
+                        <li><a href="${pageContext.request.contextPath}/reports/expiry">Thuốc sắp hết hạn</a></li>
                     </ul>
                 </li>
             </ul>

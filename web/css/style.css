@@ -136,3 +136,19 @@
 .btn-action-edit:hover { opacity: 0.9; color: #000 !important; }
 .btn-action-delete:hover { opacity: 0.9; color: #fff !important; }
 
+/* Tìm đoạn này trong file header.jspf và sửa lại */
+.logo-name-bottom { 
+    font-size: 1.4rem; 
+    font-weight: 800; 
+    color: #2e7d32 !important; /* Thêm !important ở đây */
+    margin: 0; /* Đảm bảo không bị Bootstrap thêm khoảng cách */
+}
+
+.logo-name-top { 
+    font-size: 0.8rem; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+    color: #0056b3 !important; /* Thêm !important ở đây */
+    margin: 0;
+}
+
