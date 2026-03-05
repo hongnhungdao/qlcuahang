@@ -5,10 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Customer;
 import java.time.LocalDate;
-
-/**
- * Data Access Object cho Quản lý Khách hàng - Nhà thuốc Vương Hương
- */
 public class CustomerDAO {
 
     // 1. Lấy danh sách khách hàng (Ẩn khách lẻ KH000 và sắp xếp)

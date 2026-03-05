@@ -52,7 +52,7 @@ public class CustomerServlet extends HttpServlet {
         request.setAttribute("isEditMode", "edit".equals(view));
 
         // QUAN TRỌNG: Sửa đường dẫn forward vào thư mục /employee/
-        request.getRequestDispatcher("/employee/customer_list.jsp").forward(request, response);
+        request.getRequestDispatcher("/employee/customer-list.jsp").forward(request, response);
     }
 
     @Override

@@ -44,7 +44,9 @@ public class OrderServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // THIẾT LẬP ENCODING NGAY ĐẦU ĐỂ TRÁNH LỖI TIẾNG VIỆT
         request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
         saveOrder(request, response);
     }
 
@@ -58,11 +60,8 @@ public class OrderServlet extends HttpServlet {
             return;
         }
         
-        // Lấy danh sách sản phẩm (Product có thuộc tính .id)
         List<Product> list = pDao.getAllProducts();
         request.setAttribute("productList", list);
-        
-        // Chuyển hướng vào thư mục employee
         request.getRequestDispatcher("/employee/order.jsp").forward(request, response);
     }
 
@@ -80,7 +79,7 @@ public class OrderServlet extends HttpServlet {
         request.setAttribute("startDate", startDate);
         request.setAttribute("endDate", endDate);
         
-        request.getRequestDispatcher("/employee/order_history.jsp").forward(request, response);
+        request.getRequestDispatcher("/employee/order-history.jsp").forward(request, response);
     }
 
     // 3. Lấy tên khách hàng bằng AJAX
@@ -89,7 +88,6 @@ public class OrderServlet extends HttpServlet {
         String name = cDao.getCustomerNameByPhone(phone); 
         
         response.setContentType("text/plain;charset=UTF-8");
-        response.setCharacterEncoding("UTF-8");
         response.getWriter().write(name != null ? name : "");
     }
 
@@ -97,14 +95,12 @@ public class OrderServlet extends HttpServlet {
     private void showOrderDetailJSON(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String maHD = request.getParameter("maHD");
         List<OrderDetail> details = oDao.getDetailsByMaHD(maHD);
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write(new Gson().toJson(details));
     }
 
     // 5. Lưu hóa đơn
     private void saveOrder(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        request.setCharacterEncoding("UTF-8");
         HttpSession session = request.getSession();
         Employee emp = (Employee) session.getAttribute("account");
 
@@ -113,12 +109,23 @@ public class OrderServlet extends HttpServlet {
             return;
         }
 
+        // LẤY MÃ HÓA ĐƠN MỚI
         String maHD = oDao.generateNewMaHD(); 
-        Timestamp now = new Timestamp(System.currentTimeMillis());
+        
+        // KIỂM TRA MÃ HÓA ĐƠN TẠI ĐÂY (Nhìn vào tab Output/Console của NetBeans)
+        System.out.println(">>> LOG: MaHD vua tao la: " + maHD);
 
+        Timestamp now = new Timestamp(System.currentTimeMillis());
         String sdtKH = request.getParameter("sdtKH");
         String tenKH = request.getParameter("tenKH");
         String cartJson = request.getParameter("cartData");
+
+        // Kiểm tra nếu giỏ hàng rỗng
+        if (cartJson == null || cartJson.trim().isEmpty() || cartJson.equals("[]")) {
+            response.setContentType("text/html;charset=UTF-8");
+            response.getWriter().print("<script>alert('Giỏ hàng trống!'); window.history.back();</script>");
+            return;
+        }
 
         double rawTotal = 0;
         try {
@@ -131,7 +138,6 @@ public class OrderServlet extends HttpServlet {
             cDao.insertCustomer(maKH, tenKH, sdtKH);
         }
 
-        // Chuyển đổi JSON sang List Detail
         List<OrderDetail> details = new Gson().fromJson(cartJson, new TypeToken<List<OrderDetail>>(){}.getType());
 
         if (oDao.insertOrder(maHD, emp.getEmployeeId(), maKH, rawTotal, details, now)) {
@@ -142,11 +148,10 @@ public class OrderServlet extends HttpServlet {
             request.setAttribute("details", details);
             request.setAttribute("currentDate", now);
 
-            // Chuyển sang trang in trong folder employee
-            request.getRequestDispatcher("/employee/print_invoice.jsp").forward(request, response);
+            request.getRequestDispatcher("/employee/print-invoice.jsp").forward(request, response);
         } else {
             response.setContentType("text/html;charset=UTF-8");
-            response.getWriter().print("<script>alert('Lỗi lưu hóa đơn!'); window.history.back();</script>");
+            response.getWriter().print("<script>alert('Lỗi lưu hóa đơn! Kiểm tra lại tồn kho.'); window.history.back();</script>");
         }
     }
 }

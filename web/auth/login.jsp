@@ -21,9 +21,10 @@
             background: rgba(255, 255, 255, 0.95); 
             border: none; border-radius: 20px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
-            width: 100%; max-width: 400px; /* Thu nhỏ chiều rộng */
-            padding: 30px 25px; /* Giảm đệm cho khung gọn hơn */
+            width: 90%; max-width: 400px; /* Thêm width 90% để an toàn trên di động */
+            padding: 30px 25px;
             text-align: center;
+            box-sizing: border-box; /* Đảm bảo padding không làm tăng chiều rộng card */
         }
 
         .logo-box { margin-bottom: 20px; }
@@ -35,17 +36,47 @@
         .line-divider { height: 1.5px; background: #ddd; width: 100px; margin: 5px auto; }
         .txt-bottom { color: #2e7d32; font-weight: 800; font-size: 1.8rem; text-transform: uppercase; margin: 0; line-height: 1; }
 
-       
-        .form-group { margin-bottom: 12px; display: flex; align-items: center; }
-        .form-label { min-width: 90px; margin-right: 10px; text-align: right; color: #555; font-weight: 700; font-size: 0.75rem; margin-bottom: 0; }
+        .form-group { 
+            margin-bottom: 12px; 
+            display: flex; 
+            align-items: center; 
+            width: 100%; /* Ép form-group luôn nằm trong card */
+        }
         
-        .input-wrapper { position: relative; flex: 1; }
+        .form-label { 
+            min-width: 90px; 
+            margin-right: 10px; 
+            text-align: right; 
+            color: #555; 
+            font-weight: 700; 
+            font-size: 0.75rem; 
+            margin-bottom: 0; 
+        }
+        
+        .input-wrapper { 
+            position: relative; 
+            flex: 1; 
+            min-width: 0; /* Quan trọng: giúp flex item không bị tràn */
+        }
+        
         .form-control { 
-            border-radius: 8px; border: 1px solid #ddd; padding: 5px 35px 5px 10px; 
+            border-radius: 8px; border: 1px solid #ddd; 
+            padding: 5px 35px 5px 10px; 
             height: 35px; font-size: 0.85rem; background: #fdfdfd; 
+            width: 100%; /* Đảm bảo input luôn đầy wrapper */
+            box-sizing: border-box; /* Đảm bảo padding không đẩy rộng input */
         }
 
-        .toggle-password { position: absolute; right: 10px; top: 10px; cursor: pointer; color: #888; font-size: 0.85rem; }
+        .toggle-password { 
+            position: absolute; 
+            right: 10px; 
+            top: 50%; 
+            transform: translateY(-50%); 
+            cursor: pointer; 
+            color: #888; 
+            font-size: 0.85rem; 
+            z-index: 10;
+        }
 
         .btn-signin {
             background-color: #33cccc; border: none; border-radius: 10px; padding: 10px;
