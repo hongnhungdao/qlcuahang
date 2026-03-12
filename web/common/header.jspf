@@ -165,8 +165,9 @@
                 <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fa fa-truck"></i> 3. Nhập hàng</a>
                     <ul class="dropdown-menu">
-                        <li><a href="#">Cập nhật nhà cung cấp</a></li>
-                        <li><a href="#">Lập phiếu nhập</a></li>
+                        <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=list">Cập nhật nhà cung cấp</a></li>
+                        <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=prepareImport">Lập phiếu nhập</a></li>
+                        <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=history">Danh sách phiếu nhập</a></li>
                     </ul>
                 </li>
 
@@ -175,7 +176,7 @@
                     <ul class="dropdown-menu">
                        <li><a href="${pageContext.request.contextPath}/admin/orders">Lập hóa đơn</a></li>
                        <li><a href="${pageContext.request.contextPath}/admin/orders?action=history">Lịch sử đơn hàng</a></li>
-                    </ul>
+                        <li><a href="${pageContext.request.contextPath}/admin/orders?action=promotions">Chương trình khuyến mại</a></li>                    </ul>
                 </li>
 
                 <li class="nav-item">

@@ -8,7 +8,7 @@ public class Product {
     private String baseUnit;        // DonViCoBan
     private String unit;            // DonViLon
     private int conversionRate;     // TyLeQuyDoi
-    private double price;           // DonGia
+    private double price;           // GiaBan
     private String description;     // MoTa
     private String usage;           // CachDung
     private String ingredient;      // ThanhPhan

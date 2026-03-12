@@ -12,15 +12,17 @@ public class Order {
     private String customerId;   // maKH
     private String customerName; // hoTen (từ join table)
     private double totalAmount;  // tongTien
+    private String promoGift;
 
     public Order() {}
 
-    public Order(String orderId, Timestamp orderDate, String customerId, String customerName, double totalAmount) {
+    public Order(String orderId, Timestamp orderDate, String customerId, String customerName, double totalAmount, String promoGift) {
         this.orderId = orderId;
         this.orderDate = orderDate;
         this.customerId = customerId;
         this.customerName = customerName;
         this.totalAmount = totalAmount;
+        this.promoGift = promoGift;
     }
 
     // Getter và Setter
@@ -34,4 +36,7 @@ public class Order {
     public void setCustomerName(String customerName) { this.customerName = customerName; }
     public double getTotalAmount() { return totalAmount; }
     public void setTotalAmount(double totalAmount) { this.totalAmount = totalAmount; }
+    public String getpromoGift() { return promoGift; }
+    public void setpromoGift(String promoGift) { this.promoGift = promoGift; }
+    
 }

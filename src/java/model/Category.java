@@ -5,14 +5,16 @@ public class Category {
     private String name;
     // Bổ sung thêm trường mô tả công dụng chính
     private String description; 
+    private double profitMargin;
 
     public Category() {}
 
-    // Cập nhật Constructor để nhận đủ 3 tham số
-    public Category(String id, String name, String description) {
+    
+    public Category(String id, String name, String description,double profitMargin ) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.profitMargin = profitMargin;
     }
 
     // Constructor phụ cho trường hợp chỉ lấy ID và Tên (nếu cần)
@@ -30,4 +32,7 @@ public class Category {
     // Thêm Getter và Setter cho Description
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    
+    public double getProfitMargin() { return profitMargin; }
+    public void setProfitMargin(double profitMargin) { this.profitMargin = profitMargin; }
 }

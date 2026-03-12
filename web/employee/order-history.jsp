@@ -108,6 +108,8 @@
                             <tr>
                                 <th>Tên thuốc</th>
                                 <th class="text-center">Số lượng</th>
+                                <th class="text-center">Đơn vị</th>
+                                <th class="text-end">Đơn giá</th>
                                 <th class="text-end">Thành tiền</th>
                             </tr>
                         </thead>
@@ -144,17 +146,21 @@
                     let html = '', total = 0;
                     data.forEach(item => {
                         let subTotal = item.totalPrice || 0;
+                        let unitPrice = item.price || 0; // Lấy đơn giá từ Object
                         total += subTotal;
+
                         html += `<tr>
                             <td>\${item.productName}</td>
                             <td class="text-center">\${item.quantity}</td>
-                            <td class="text-end fw-bold">\${subTotal.toLocaleString('vi-VN')}</td>
+                            <td class="text-center"><span class="badge bg-info">\${item.unit || ''}</span></td>
+                            <td class="text-end">\${Math.round(unitPrice).toLocaleString('vi-VN')}</td>
+                            <td class="text-end fw-bold text-primary">\${Math.round(subTotal).toLocaleString('vi-VN')}</td>
                         </tr>`;
                     });
-                    
+
                     document.getElementById('mdBody').innerHTML = html;
-                    document.getElementById('mdTotal').innerText = total.toLocaleString('vi-VN');
-                    
+                    document.getElementById('mdTotal').innerText = Math.round(total).toLocaleString('vi-VN');
+
                     var myModal = new bootstrap.Modal(document.getElementById('modalDetail'));
                     myModal.show();
                 })

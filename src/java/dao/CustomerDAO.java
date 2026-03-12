@@ -1,3 +1,4 @@
+
 package dao;
 
 import java.sql.*;
@@ -5,12 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Customer;
 import java.time.LocalDate;
+import dao.DB; // Đảm bảo đúng package chứa lớp kết nối DB của bạn
+
 public class CustomerDAO {
 
     // 1. Lấy danh sách khách hàng (Ẩn khách lẻ KH000 và sắp xếp)
     public List<Customer> getAll() {
         List<Customer> list = new ArrayList<>();
-        // Sắp xếp theo mã khách hàng tăng dần
         String sql = "SELECT * FROM khachhang WHERE MaKH != 'KH000' ORDER BY MaKH ASC";
         try (Connection conn = DB.getConnection(); 
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -36,7 +38,7 @@ public class CustomerDAO {
 
     // 2. TỰ ĐỘNG CẬP NHẬT HẠNG (Nâng cấp logic reset năm mới)
     public void autoCheckAndUpdateRank(String maKH, double amount) {
-        if ("KH000".equals(maKH)) return; // Không tính hạng cho khách lẻ
+        if ("KH000".equals(maKH)) return; 
 
         int currentYear = LocalDate.now().getYear();
         String sqlSelect = "SELECT DiemXepHang, NamCapNhat FROM khachhang WHERE MaKH = ?";
@@ -53,7 +55,6 @@ public class CustomerDAO {
                 double currentYearPoints = rs.getDouble("DiemXepHang");
                 int lastUpdateYear = rs.getInt("NamCapNhat");
 
-                // Nếu sang năm mới: Reset điểm tích lũy năm nay
                 if (currentYear > lastUpdateYear) {
                     currentYearPoints = 0;
                 }
@@ -61,13 +62,14 @@ public class CustomerDAO {
                 double newYearPoints = currentYearPoints + amount;
                 
                 // Logic tính hạng: Vàng (>=7tr), Bạc (>=4tr), Đồng (<4tr)
+                // Lưu ý: Tên hạng phải khớp với 'targetLevel' bạn nhập ở trang khuyến mãi (Bac, Vang)
                 String newRank = "Đồng";
                 if (newYearPoints >= 7000000) newRank = "Vàng";
                 else if (newYearPoints >= 4000000) newRank = "Bạc";
 
                 try (PreparedStatement psUp = conn.prepareStatement(sqlUpdate)) {
-                    psUp.setDouble(1, amount);       // Cộng dồn tổng chi tiêu trọn đời
-                    psUp.setDouble(2, newYearPoints); // Cập nhật điểm xét hạng năm nay
+                    psUp.setDouble(1, amount);       
+                    psUp.setDouble(2, newYearPoints); 
                     psUp.setString(3, newRank);
                     psUp.setInt(4, currentYear);
                     psUp.setString(5, maKH);
@@ -79,9 +81,8 @@ public class CustomerDAO {
         }
     }
 
-    // 3. Tự động sinh mã KH (Khắc phục lỗi sắp xếp chuỗi KH9 > KH10)
+    // 3. Tự động sinh mã KH
     public String generateNewMaKH() {
-        // Lấy mã có số lớn nhất bằng cách chuyển phần đuôi sang kiểu số để so sánh
         String sql = "SELECT MaKH FROM khachhang WHERE MaKH LIKE 'KH%' AND MaKH != 'KH000' "
                    + "ORDER BY CAST(SUBSTRING(MaKH, 3) AS UNSIGNED) DESC LIMIT 1";
         
@@ -96,7 +97,7 @@ public class CustomerDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return "KH001"; // Trả về mã đầu tiên nếu bảng trống
+        return "KH001"; 
     }
 
     // 4. Tìm kiếm khách hàng qua SĐT
@@ -112,16 +113,40 @@ public class CustomerDAO {
         return null;
     }
 
+    // Lấy Tên bằng SĐT
     public String getCustomerNameByPhone(String phone) {
+        String name = null;
         String sql = "SELECT HoTen FROM khachhang WHERE SoDienThoai = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, phone);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return rs.getString("HoTen");
+                if (rs.next()) {
+                    name = rs.getString("HoTen");
+                }
             }
-        } catch (Exception e) { e.printStackTrace(); }
-        return null; 
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return name;
+    }
+
+    // --- MỚI: Lấy Hạng thành viên bằng SĐT (Để phục vụ Khuyến mãi) ---
+    public String getMemberLevelByPhone(String phone) {
+        String level = null;
+        String sql = "SELECT HangThanhVien FROM khachhang WHERE SoDienThoai = ?";
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, phone);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    level = rs.getString("HangThanhVien");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return level; // Trả về 'Bac', 'Vang' hoặc 'Đồng'
     }
 
     // 5. Thêm/Sửa/Xóa
@@ -163,7 +188,7 @@ public class CustomerDAO {
         Connection conn = null;
         try {
             conn = DB.getConnection();
-            conn.setAutoCommit(false); // Bắt đầu Transaction
+            conn.setAutoCommit(false); 
 
             double moneyToMove = 0;
             try (PreparedStatement ps = conn.prepareStatement(sqlGetMoney)) {
@@ -172,19 +197,16 @@ public class CustomerDAO {
                 if (rs.next()) moneyToMove = rs.getDouble("TongChiTieu");
             }
 
-            // 1. Chuyển doanh thu tích lũy sang khách lẻ
             try (PreparedStatement ps = conn.prepareStatement(sqlAddMoney)) {
                 ps.setDouble(1, moneyToMove);
                 ps.executeUpdate();
             }
 
-            // 2. Chuyển các hóa đơn cũ sang mã KH000 để không bị lỗi khóa ngoại
             try (PreparedStatement ps = conn.prepareStatement(sqlUpdateHD)) {
                 ps.setString(1, id);
                 ps.executeUpdate();
             }
 
-            // 3. Tiến hành xóa khách hàng
             int result = 0;
             try (PreparedStatement ps = conn.prepareStatement(sqlDeleteKH)) {
                 ps.setString(1, id);

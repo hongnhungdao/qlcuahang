@@ -20,7 +20,7 @@
 
         .invoice-card {
             background: white;
-            width: 350px; /* Độ rộng chuẩn máy in nhiệt */
+            width: 350px; /* Độ rộng chuẩn máy in nhiệt K80 */
             padding: 20px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             border: 1px solid #ddd;
@@ -28,7 +28,7 @@
 
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
         .shop-name {
             font-size: 1.2rem;
@@ -50,7 +50,7 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 0.85rem;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
         th {
             text-align: left;
@@ -62,6 +62,18 @@
             vertical-align: top;
         }
         .text-right { text-align: right; }
+        .unit-text { color: #666; font-size: 0.75rem; font-style: italic; }
+
+        /* PHẦN QUÀ TẶNG MỚI */
+        .gift-section {
+            border-top: 1px dashed #000;
+            margin-top: 5px;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            color: #1a1a1a;
+        }
+        .gift-label { font-weight: bold; font-size: 0.8rem; color: #d32f2f; }
+        .gift-content { font-weight: 700; text-transform: uppercase; }
 
         .total-section {
             border-top: 1px solid #000;
@@ -78,11 +90,12 @@
             text-align: center;
             font-size: 0.8rem;
             font-style: italic;
-            margin-top: 20px;
+            margin-top: 15px;
             color: #555;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
         }
 
-        /* Nút bấm ẩn đi khi in */
         .no-print-area {
             margin-top: 20px;
             display: flex;
@@ -112,15 +125,18 @@
     <div class="invoice-card">
         <div class="header">
             <p class="shop-name">NHÀ THUỐC VƯƠNG HƯƠNG</p>
-            <p style="font-size: 0.75rem; color: #666; margin: 5px 0;">ĐC: Số 123 Hà Nội | SĐT: 0912.345.678</p>
-            <h3 style="margin: 10px 0; font-size: 1.1rem;">HÓA ĐƠN BÁN LẺ</h3>
+            <p style="font-size: 0.75rem; color: #666; margin: 5px 0;">ĐC: Số 123 Quảng Ninh | SĐT: 0976.535.189</p>
+            <h3 style="margin: 10px 0; font-size: 1.1rem; text-decoration: underline;">HÓA ĐƠN BÁN LẺ</h3>
         </div>
 
         <div class="info-section">
             <div>Số phiếu: <strong>${maHD}</strong></div>
             <div>Ngày: <fmt:formatDate value="${currentDate}" pattern="dd/MM/yyyy HH:mm:ss"/></div>
-            <div style="margin-top: 5px;">Khách hàng: <strong>${tenKH != null ? tenKH : 'Khách lẻ'}</strong></div>
-            <div>SĐT: ${sdtKH != null ? sdtKH : 'N/A'}</div>
+            <div style="margin-top: 5px;">Khách hàng: <strong>${tenKH != null && tenKH != '' ? tenKH : 'Khách lẻ'}</strong></div>
+            <div>SĐT: ${sdtKH != null && sdtKH != '' ? sdtKH : 'N/A'}</div>
+            <div style="border-top: 1px dotted #eee; margin-top: 5px; padding-top: 5px;">
+                Nhân viên bán hàng: <strong>${sessionScope.account.fullName}</strong>
+            </div>
         </div>
 
         <table>
@@ -135,10 +151,8 @@
                 <c:forEach var="item" items="${details}">
                     <tr>
                         <td>
-                            ${item.productName} <br>
-                            <small style="color: #666;">
-                                <fmt:formatNumber value="${item.price}" pattern="#,###"/>
-                            </small>
+                            <div style="font-weight: bold;">${item.productName}</div>
+                            <div class="unit-text">ĐVT: ${item.unit} | Giá: <fmt:formatNumber value="${item.price}" pattern="#,###"/></div>
                         </td>
                         <td class="text-right">${item.quantity}</td>
                         <td class="text-right fw-bold">
@@ -149,6 +163,13 @@
             </tbody>
         </table>
 
+        <c:if test="${not empty quaTang}">
+            <div class="gift-section text-center">
+                <span class="gift-label">🎁 QUÀ TẶNG ƯU ĐÃI:</span><br>
+                <span class="gift-content">${quaTang}</span>
+            </div>
+        </c:if>
+
         <div class="total-section">
             <span style="font-size: 0.9rem;">TỔNG CỘNG THANH TOÁN:</span> <br>
             <span class="total-amount">
@@ -157,14 +178,15 @@
         </div>
 
         <div class="footer">
-            <p>Cảm ơn quý khách và hẹn gặp lại!</p>
-            <p>Vui lòng kiểm tra thuốc trước khi rời quầy.</p>
+            <p>Cảm ơn quý khách đã tin tưởng!</p>
+            <p>Hóa đơn có giá trị trong ngày.</p>
+            <p style="font-weight: bold; margin-top: 10px;">HẸN GẶP LẠI QUÝ KHÁCH!</p>
         </div>
     </div>
 
     <div class="no-print-area">
         <button class="btn btn-print" onclick="window.print()">
-            <i class="bi bi-printer"></i> In hóa đơn
+            In hóa đơn
         </button>
         <a href="${pageContext.request.contextPath}/admin/orders" class="btn btn-back">
             Quay lại bán hàng

@@ -2,6 +2,7 @@ package dao;
 
 import model.Product;
 import model.Category;
+import model.Batch;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -23,7 +24,7 @@ public class ProductDAO {
                 rs.getString("DonViCoBan"),
                 rs.getString("DonViLon"),
                 rs.getInt("TyLeQuyDoi"),
-                rs.getDouble("DonGia"),
+                rs.getDouble("GiaBan"),
                 rs.getString("MoTa"),
                 rs.getString("CachDung"),
                 rs.getString("ThanhPhan"),
@@ -59,9 +60,9 @@ public class ProductDAO {
         }
         
         if (priceRange != null && !priceRange.equals("0")) {
-            if (priceRange.equals("1")) query.append(" AND DonGia < 100000");
-            else if (priceRange.equals("2")) query.append(" AND DonGia BETWEEN 100000 AND 500000");
-            else if (priceRange.equals("3")) query.append(" AND DonGia > 500000");
+            if (priceRange.equals("1")) query.append(" AND GiaBan < 100000");
+            else if (priceRange.equals("2")) query.append(" AND GiaBan BETWEEN 100000 AND 500000");
+            else if (priceRange.equals("3")) query.append(" AND GiaBan > 500000");
         }
 
         try (Connection conn = DB.getConnection();
@@ -99,7 +100,7 @@ public class ProductDAO {
     }
 
     public boolean insertProduct(Product p) {
-        String query = "INSERT INTO Thuoc (MaThuoc, MaDM, MaNCC, TenThuoc, DonViCoBan, DonViLon, TyLeQuyDoi, DonGia, MoTa, CachDung, ThanhPhan, HinhAnh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO Thuoc (MaThuoc, MaDM, MaNCC, TenThuoc, DonViCoBan, DonViLon, TyLeQuyDoi, GiaBan, MoTa, CachDung, ThanhPhan, HinhAnh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, p.getId());
@@ -122,7 +123,7 @@ public class ProductDAO {
     }
 
     public boolean updateProduct(Product p) {
-        String query = "UPDATE Thuoc SET MaDM=?, MaNCC=?, TenThuoc=?, DonViCoBan=?, DonViLon=?, TyLeQuyDoi=?, DonGia=?, MoTa=?, CachDung=?, ThanhPhan=?, HinhAnh=? WHERE MaThuoc=?";
+        String query = "UPDATE Thuoc SET MaDM=?, MaNCC=?, TenThuoc=?, DonViCoBan=?, DonViLon=?, TyLeQuyDoi=?, GiaBan=?, MoTa=?, CachDung=?, ThanhPhan=?, HinhAnh=? WHERE MaThuoc=?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, p.getCategoryId());
@@ -170,7 +171,8 @@ public class ProductDAO {
                 list.add(new Category(
                         rs.getString("MaDM"),
                         rs.getString("TenLoai"),
-                        rs.getString("CongDungChinh")
+                        rs.getString("CongDungChinh"),
+                        rs.getDouble("TiLeLoiNhuan")
                 ));
             }
         } catch (Exception e) {
@@ -190,7 +192,8 @@ public class ProductDAO {
                     list.add(new Category(
                             rs.getString("MaDM"),
                             rs.getString("TenLoai"),
-                            rs.getString("CongDungChinh")
+                            rs.getString("CongDungChinh"),
+                            rs.getDouble("TiLeLoiNhuan")
                     ));
                 }
             }
@@ -290,6 +293,53 @@ public List<String> getLargeUnits() {
         while (rs.next()) { list.add(rs.getString(1)); }
     } catch (Exception e) { e.printStackTrace(); }
     return list;
+}
+
+    public List<Product> getSimpleList() {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT MaThuoc, TenThuoc, DonViLon, MaNCC FROM thuoc"; 
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Product t = new Product();
+                t.setId(rs.getString("MaThuoc"));
+                t.setName(rs.getString("TenThuoc"));
+                t.setUnit(rs.getString("DonViLon"));
+                t.setSupplierId(rs.getString("MaNCC"));
+                list.add(t);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+    
+    public List<Batch> getAvailableBatches(String productId, int quantityNeeded) {
+    List<Batch> selectedBatches = new ArrayList<>();
+    // Sắp xếp HSD tăng dần (ASC) để lấy hạn gần nhất trước
+    String sql = "SELECT * FROM lothuoc WHERE MaThuoc = ? AND SoLuongTon > 0 ORDER BY HSD ASC";
+    
+    try (Connection conn = new DB().getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, productId);
+        ResultSet rs = ps.executeQuery();
+        
+        int remaining = quantityNeeded;
+        while (rs.next() && remaining > 0) {
+            int stock = rs.getInt("SoLuongTon");
+            int take = Math.min(stock, remaining); // Lấy tối đa số lượng cần hoặc số lượng đang có
+            
+            Batch b = new Batch();
+            b.setBatchId(rs.getString("MaLo"));
+            b.setQuantityToSell(take); 
+            // ... set các thông tin khác
+            
+            selectedBatches.add(b);
+            remaining -= take;
+        }
+    } catch (Exception e) { e.printStackTrace(); }
+    return selectedBatches; // Trả về danh sách các lô cần xuất kho
 }
 
 
