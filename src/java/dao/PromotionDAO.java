@@ -75,4 +75,76 @@ public class PromotionDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return gift;
     }
+    //5. Tìm chương trình khuyến mãi
+    public List<Promotion> searchPromotions(String name, String level) {
+        List<Promotion> list = new ArrayList<>();
+        // Sử dụng LIKE để tìm kiếm tương đối và 1=1 để dễ dàng nối chuỗi SQL
+        StringBuilder sql = new StringBuilder("SELECT * FROM KhuyenMai WHERE 1=1 ");
+
+        if (name != null && !name.isEmpty()) {
+            sql.append("AND TenChuongTrinh LIKE ? ");
+        }
+        if (level != null && !level.isEmpty()) {
+            sql.append("AND HangThanhVien = ? ");
+        }
+        sql.append("ORDER BY NgayBatDau DESC");
+
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            int paramIndex = 1;
+            if (name != null && !name.isEmpty()) {
+                ps.setString(paramIndex++, "%" + name + "%");
+            }
+            if (level != null && !level.isEmpty()) {
+                ps.setString(paramIndex++, level);
+            }
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Promotion p = new Promotion();
+                p.setPromoId(rs.getInt("MaKhuyenMai"));
+                p.setPromoName(rs.getString("TenChuongTrinh"));
+                p.setTargetLevel(rs.getString("HangThanhVien"));
+                p.setStartDate(rs.getDate("NgayBatDau"));
+                p.setEndDate(rs.getDate("NgayKetThuc"));
+                p.setGiftDescription(rs.getString("MoTaQuaTang"));
+                p.setCreator(rs.getString("NguoiTao"));
+                list.add(p);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+    public List<Promotion> getPromotionsByDate(String startDate, String endDate) {
+        List<Promotion> list = new ArrayList<>();
+        // SQL: Lấy các chương trình có hiệu lực nằm trong khoảng người dùng chọn
+        String sql = "SELECT * FROM KhuyenMai WHERE NgayBatDau >= ? AND NgayKetThuc <= ? ORDER BY NgayBatDau DESC";
+
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, startDate);
+            ps.setString(2, endDate);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Promotion p = new Promotion();
+                p.setPromoId(rs.getInt("MaKhuyenMai"));
+                p.setPromoName(rs.getString("TenChuongTrinh"));
+                p.setTargetLevel(rs.getString("HangThanhVien"));
+                p.setStartDate(rs.getDate("NgayBatDau"));
+                p.setEndDate(rs.getDate("NgayKetThuc"));
+                p.setGiftDescription(rs.getString("MoTaQuaTang"));
+                p.setCreator(rs.getString("NguoiTao"));
+                // Lưu ý: setActive dựa trên logic Class của bạn (isActive() / setActive())
+                p.setActive(rs.getBoolean("TrangThai")); 
+                list.add(p);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 }

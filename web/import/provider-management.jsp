@@ -1,14 +1,22 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
-    <title>Quản lý Nhà Cung Cấp</title>
+    <title>Quản lý Nhà Cung Cấp - Hệ thống Kho</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
-        body { background-color: #f8f9fa; }
-        .main-container { margin-top: 25px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
-        .table thead { background-color: #0d6efd; color: white; }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .main-container { margin-top: 30px; margin-bottom: 50px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.08); }
+        .table thead { background-color: #0d6efd; color: white; vertical-align: middle; }
+        .table tbody td { vertical-align: middle; }
+        .btn-action { width: 32px; height: 32px; padding: 0; line-height: 32px; border-radius: 8px; }
+        .search-box { border-radius: 20px 0 0 20px; border-right: none; }
+        .search-btn { border-radius: 0 20px 20px 0; }
+        .modal-content { border-radius: 15px; border: none; }
+        .modal-header { border-radius: 15px 15px 0 0; }
     </style>
 </head>
 <body>
@@ -16,110 +24,150 @@
 
     <div class="container main-container">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="text-primary fw-bold">QUẢN LÝ NHÀ CUNG CẤP</h2>
-            <button class="btn btn-success" onclick="openAddModal()">+ Thêm Nhà Cung Cấp</button>
+            <div>
+                <h2 class="text-primary fw-bold mb-0 text-uppercase">
+                    <i class="fas fa-truck-moving me-2"></i>Quản lý Nhà Cung Cấp
+                </h2>
+                <small class="text-muted">Danh sách các đối tác cung ứng dược phẩm/hàng hóa</small>
+            </div>
+            <button class="btn btn-success fw-bold px-4 shadow-sm" onclick="openAddModal()">
+                <i class="fas fa-plus-circle me-1"></i> Thêm Nhà Cung Cấp
+            </button>
         </div>
 
-        <form action="ProviderServlet" method="get" class="row g-2 mb-4">
-            <input type="hidden" name="action" value="list">
-            <div class="col-md-5">
-                <input type="text" name="search" class="form-control" placeholder="Tìm theo tên hoặc mã nhà cung cấp..." value="${param.search}">
+        <c:if test="${not empty message}">
+            <div class="alert alert-${messageType == 'success' ? 'success' : 'danger'} alert-dismissible fade show" role="alert">
+                <i class="fas ${messageType == 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
-            </div>
-            <div class="col-md-2">
-                <a href="ProviderServlet" class="btn btn-outline-secondary w-100">Làm mới</a>
-            </div>
-        </form>
+        </c:if>
 
-        <table class="table table-hover border">
-            <thead>
-                <tr class="text-center">
-                    <th>Mã NCC</th>
-                    <th>Tên Nhà Cung Cấp</th>
-                    <th>Địa Chỉ</th>
-                    <th>Số Điện Thoại</th>
-                    <th>Email</th>
-                    <th>Thao Tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                <c:forEach var="p" items="${providers}">
-                    <tr>
-                        <td class="text-center fw-bold">${p.id}</td>
-                        <td>${p.name}</td>
-                        <td>${p.address}</td>
-                        <td class="text-center">${p.phone}</td>
-                        <td>${p.email}</td>
-                        <td class="text-center">
-                            <button class="btn btn-warning btn-sm" 
-                                    onclick="openEditModal('${p.id}', '${p.name}', '${p.address}', '${p.phone}', '${p.email}')">Sửa</button>
-                            <a href="ProviderServlet?action=delete&id=${p.id}" 
-                               class="btn btn-danger btn-sm" 
-                               onclick="return confirm('Bạn có chắc chắn muốn xóa nhà cung cấp này?')">Xóa</a>
-                        </td>
+        <div class="row mb-4 justify-content-center">
+            <div class="col-md-8">
+                <form action="ProviderServlet" method="get" class="input-group">
+                    <input type="hidden" name="action" value="list">
+                    <input type="text" name="search" class="form-control search-box ps-4" 
+                           placeholder="Tìm kiếm theo tên, mã hoặc số điện thoại..." value="${param.search}">
+                    <button type="submit" class="btn btn-primary search-btn px-4">
+                        <i class="fas fa-search me-1"></i> Tìm kiếm
+                    </button>
+                    <a href="ProviderServlet" class="btn btn-outline-secondary ms-2 rounded-pill px-3" title="Làm mới">
+                        <i class="fas fa-sync-alt"></i>
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover border">
+                <thead>
+                    <tr class="text-center">
+                        <th width="10%">Mã NCC</th>
+                        <th width="25%">Tên Nhà Cung Cấp</th>
+                        <th width="30%">Địa Chỉ</th>
+                        <th width="15%">Liên hệ</th>
+                        <th width="20%">Thao Tác</th>
                     </tr>
-                </c:forEach>
-                <c:if test="${empty providers}">
-                    <tr>
-                        <td colspan="6" class="text-center text-muted">Không tìm thấy nhà cung cấp nào.</td>
-                    </tr>
-                </c:if>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <c:forEach var="p" items="${providers}">
+                        <tr>
+                            <td class="text-center"><span class="badge bg-light text-dark border fw-bold">${p.id}</span></td>
+                            <td><strong class="text-dark">${p.name}</strong></td>
+                            <td><small class="text-muted"><i class="fas fa-map-marker-alt me-1 text-danger"></i>${p.address}</small></td>
+                            <td>
+                                <div><i class="fas fa-phone-alt me-2 text-success" style="font-size: 0.8rem;"></i>${p.phone}</div>
+                                <div class="small text-muted"><i class="fas fa-envelope me-2" style="font-size: 0.8rem;"></i>${p.email}</div>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-warning btn-sm me-1 px-3" 
+                                        onclick="openEditModal('${p.id}', '${p.name}', '${p.address}', '${p.phone}', '${p.email}')">
+                                    <i class="fas fa-edit me-1"></i> Sửa
+                                </button>
+                                <a href="ProviderServlet?action=delete&id=${p.id}" 
+                                   class="btn btn-outline-danger btn-sm px-3" 
+                                   onclick="return confirm('Bạn có chắc chắn muốn xóa nhà cung cấp [${p.name}] không?')">
+                                    <i class="fas fa-trash-alt me-1"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    <c:if test="${empty providers}">
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-box-open fa-3x d-block mb-3"></i>
+                                Không tìm thấy dữ liệu nhà cung cấp phù hợp.
+                            </td>
+                        </tr>
+                    </c:if>
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="modal fade" id="providerModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form action="ProviderServlet" method="post" class="modal-content">
+    <div class="modal fade" id="providerModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="ProviderServlet" method="post" class="modal-content shadow">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="modalTitle">Thêm Nhà Cung Cấp</h5>
+                    <h5 class="modal-title fw-bold" id="modalTitle">
+                        <i class="fas fa-plus-circle me-2"></i>Thêm Nhà Cung Cấp
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-4">
                     <input type="hidden" name="action" id="formAction" value="add">
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Mã Nhà Cung Cấp (Tự nhập)</label>
-                        <input type="text" name="id" id="fieldId" class="form-control" required>
-                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Mã Nhà Cung Cấp</label>
+                            <input type="text" name="id" id="fieldId" class="form-control" 
+                                   placeholder="Ví dụ: NCC001" required maxlength="20">
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Tên Nhà Cung Cấp</label>
-                        <input type="text" name="name" id="fieldName" class="form-control" required>
-                    </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Tên Nhà Cung Cấp</label>
+                            <input type="text" name="name" id="fieldName" class="form-control" 
+                                   placeholder="Nhập tên công ty/đại lý..." required>
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Địa Chỉ</label>
-                        <input type="text" name="address" id="fieldAddress" class="form-control">
-                    </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Địa Chỉ</label>
+                            <textarea name="address" id="fieldAddress" class="form-control" rows="2" placeholder="Số nhà, đường, tỉnh/thành..."></textarea>
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Số Điện Thoại</label>
-                        <input type="text" name="phone" id="fieldPhone" class="form-control">
-                    </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Số Điện Thoại</label>
+                            <input type="tel" name="phone" id="fieldPhone" class="form-control" 
+                                   placeholder="09xxx..." pattern="[0-9]{10,11}">
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Email</label>
-                        <input type="email" name="email" id="fieldEmail" class="form-control">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email</label>
+                            <input type="email" name="email" id="fieldEmail" class="form-control" 
+                                   placeholder="example@gmail.com">
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu dữ liệu</button>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" id="btnSubmit" class="btn btn-primary px-4 fw-bold">Lưu thông tin</button>
                 </div>
             </form>
         </div>
     </div>
+
     <%@include file="../common/footer.jspf" %>
-                
+
     <script>
-        var myModal = new bootstrap.Modal(document.getElementById('providerModal'));
+        const modalEl = document.getElementById('providerModal');
+        const myModal = new bootstrap.Modal(modalEl);
 
         function openAddModal() {
-            document.getElementById('modalTitle').innerText = "Thêm Nhà Cung Cấp";
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Thêm Nhà Cung Cấp';
             document.getElementById('formAction').value = "add";
+            document.getElementById('btnSubmit').className = "btn btn-primary px-4 fw-bold";
+            
             document.getElementById('fieldId').value = "";
             document.getElementById('fieldId').readOnly = false;
             document.getElementById('fieldName').value = "";
@@ -130,10 +178,12 @@
         }
 
         function openEditModal(id, name, address, phone, email) {
-            document.getElementById('modalTitle').innerText = "Cập Nhật Nhà Cung Cấp";
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Cập Nhật Nhà Cung Cấp';
             document.getElementById('formAction').value = "update";
+            document.getElementById('btnSubmit').className = "btn btn-warning px-4 fw-bold";
+            
             document.getElementById('fieldId').value = id;
-            document.getElementById('fieldId').readOnly = true; // Khóa mã khi sửa
+            document.getElementById('fieldId').readOnly = true;
             document.getElementById('fieldName').value = name;
             document.getElementById('fieldAddress').value = address;
             document.getElementById('fieldPhone').value = phone;
@@ -141,6 +191,5 @@
             myModal.show();
         }
     </script>
-
 </body>
 </html>

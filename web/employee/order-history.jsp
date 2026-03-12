@@ -2,19 +2,22 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tra cứu hóa đơn - Vương Hương</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <style>
+        :root { --primary-color: #33cccc; }
         .clickable-id { cursor: pointer; color: #0d6efd; font-weight: bold; transition: 0.2s; }
-        .clickable-id:hover { text-decoration: underline; color: #0a58ca; }
-        .modal-header { background-color: #33cccc; color: white; }
-        .table-responsive { min-height: 300px; }
+        .clickable-id:hover { text-decoration: underline; color: #0a58ca; background-color: rgba(13, 110, 253, 0.05); border-radius: 4px; padding: 2px 4px; }
+        .modal-header { background-color: var(--primary-color); color: white; }
+        .table-responsive { min-height: 350px; }
+        .table thead th { background-color: #f8f9fa; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
+        .badge-unit { font-weight: 500; font-size: 0.75rem; }
     </style>
 </head>
 <body class="bg-light">
@@ -24,10 +27,11 @@
     
     <div class="container mt-4 mb-5">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3 border-bottom">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h5 class="fw-bold text-primary mb-0">
-                    <i class="bi bi-search"></i> TRA CỨU LỊCH SỬ ĐƠN HÀNG
+                    <i class="bi bi-clock-history"></i> LỊCH SỬ ĐƠN HÀNG
                 </h5>
+                <span class="badge bg-secondary text-white">${history.size()} hóa đơn</span>
             </div>
             <div class="card-body">
                 <%-- Form lọc dữ liệu --%>
@@ -42,21 +46,21 @@
                         <input type="date" name="endDate" class="form-control" value="${endDate}">
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-filter"></i> Lọc
+                        <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                            <i class="bi bi-filter"></i> Lọc dữ liệu
                         </button>
                     </div>
                 </form>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Mã Hóa Đơn</th>
-                                <th>Thời Gian</th>
-                                <th>Khách Hàng</th>
-                                <th class="text-end">Tổng Tiền</th>
-                                <th class="text-center">Thao Tác</th>
+                    <table class="table table-hover align-middle border">
+                        <thead>
+                            <tr class="text-secondary">
+                                <th width="15%">Mã Hóa Đơn</th>
+                                <th width="20%">Thời Gian</th>
+                                <th width="25%">Khách Hàng</th>
+                                <th width="20%" class="text-end">Tổng Tiền</th>
+                                <th width="20%" class="text-center">Thao Tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -64,27 +68,44 @@
                                 <tr>
                                     <td>
                                         <span class="clickable-id" onclick="loadDetail('${o.orderId}')">
-                                            ${o.orderId}
+                                            <i class="bi bi-eye me-1"></i>${o.orderId}
                                         </span>
                                     </td>
                                     <td>
-                                        <fmt:formatDate value="${o.orderDate}" pattern="dd/MM/yyyy HH:mm:ss"/>
+                                        <div class="small fw-bold text-dark">
+                                            <fmt:formatDate value="${o.orderDate}" pattern="dd/MM/yyyy"/>
+                                        </div>
+                                        <div class="small text-muted">
+                                            <fmt:formatDate value="${o.orderDate}" pattern="HH:mm:ss"/>
+                                        </div>
                                     </td>
-                                    <td>${o.customerName}</td>
+                                    <td>
+                                        <i class="bi bi-person-circle text-secondary me-1"></i>
+                                        <c:out value="${o.customerName}" default="Khách vãng lai"/>
+                                    </td>
                                     <td class="text-end fw-bold text-danger">
-                                        <fmt:formatNumber value="${o.totalAmount}" pattern="#,###"/> VND
+                                        <fmt:formatNumber value="${o.totalAmount}" pattern="#,###"/> <small>VND</small>
                                     </td>
                                     <td class="text-center">
-                                        <a href="${pageContext.request.contextPath}/admin/orders?action=export&maHD=${o.orderId}" 
-                                           target="_blank" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-file-earmark-pdf"></i> Xuất PDF
-                                        </a>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadDetail('${o.orderId}')">
+                                                <i class="bi bi-info-circle"></i>
+                                            </button>
+                                            <a href="${pageContext.request.contextPath}/admin/orders?action=export&maHD=${o.orderId}" 
+                                               target="_blank" class="btn btn-sm btn-outline-danger" title="Xuất PDF">
+                                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                             </c:forEach>
+                            
                             <c:if test="${empty history}">
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Không tìm thấy hóa đơn nào trong khoảng thời gian này.</td>
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="bi bi-inbox h1 d-block"></i>
+                                        Không tìm thấy hóa đơn nào trong khoảng thời gian được chọn.
+                                    </td>
                                 </tr>
                             </c:if>
                         </tbody>
@@ -96,28 +117,42 @@
 
     <%-- Modal chi tiết đơn hàng --%>
     <div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content border-0 shadow">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold">CHI TIẾT ĐƠN HÀNG: <span id="mdMaHD"></span></h5>
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-receipt"></i> CHI TIẾT ĐƠN HÀNG: <span id="mdMaHD" class="text-warning"></span>
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <table class="table table-bordered align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Tên thuốc</th>
-                                <th class="text-center">Số lượng</th>
-                                <th class="text-center">Đơn vị</th>
-                                <th class="text-end">Đơn giá</th>
-                                <th class="text-end">Thành tiền</th>
-                            </tr>
-                        </thead>
-                        <tbody id="mdBody"></tbody>
-                    </table>
-                    <div class="text-end mt-3">
-                        <span class="h5 fw-bold text-danger">TỔNG CỘNG: <span id="mdTotal">0</span> VND</span>
+                    <div class="table-responsive" style="min-height: auto;">
+                        <table class="table table-sm table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr class="text-center small">
+                                    <th>Tên thuốc / Sản phẩm</th>
+                                    <th width="12%">SL</th>
+                                    <th width="15%">Đơn vị</th>
+                                    <th width="20%">Đơn giá</th>
+                                    <th width="20%">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mdBody">
+                                </tbody>
+                        </table>
                     </div>
+                    <div class="d-flex justify-content-end align-items-center mt-3 border-top pt-3">
+                        <div class="text-end">
+                            <p class="mb-0 text-secondary small">Tổng thanh toán:</p>
+                            <span class="h4 fw-bold text-danger"><span id="mdTotal">0</span> <small>VND</small></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <a href="#" id="btnModalPrint" target="_blank" class="btn btn-danger">
+                        <i class="bi bi-printer"></i> In hóa đơn
+                    </a>
                 </div>
             </div>
         </div>
@@ -130,42 +165,65 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
+        const modalEl = document.getElementById('modalDetail');
+        const bootstrapModal = new bootstrap.Modal(modalEl);
+
         function loadDetail(maHD) {
+            // Hiển thị trạng thái đang tải
             document.getElementById('mdMaHD').innerText = maHD;
-            document.getElementById('mdBody').innerHTML = '<tr><td colspan="3" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div> Đang tải...</td></tr>';
+            document.getElementById('mdBody').innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center py-4">
+                        <div class="spinner-border spinner-border-sm text-primary"></div> 
+                        <span class="ms-2">Đang tải chi tiết sản phẩm...</span>
+                    </td>
+                </tr>`;
             
-            // Sử dụng contextPath để đảm bảo đường dẫn luôn đúng
-            const url = '${pageContext.request.contextPath}/admin/orders?action=detail&maHD=' + maHD;
+            // Cập nhật link in cho modal
+            document.getElementById('btnModalPrint').href = `${pageContext.request.contextPath}/admin/orders?action=export&maHD=` + maHD;
+            
+            const url = `${pageContext.request.contextPath}/admin/orders?action=detail&maHD=` + maHD;
             
             fetch(url)
                 .then(response => {
-                    if (!response.ok) throw new Error('Không thể kết nối đến máy chủ');
+                    if (!response.ok) throw new Error('Không thể kết nối đến máy chủ (Lỗi ' + response.status + ')');
                     return response.json();
                 })
                 .then(data => {
+                    if (!data || data.length === 0) {
+                        document.getElementById('mdBody').innerHTML = '<tr><td colspan="5" class="text-center text-muted">Không có dữ liệu chi tiết.</td></tr>';
+                        return;
+                    }
+
                     let html = '', total = 0;
                     data.forEach(item => {
-                        let subTotal = item.totalPrice || 0;
-                        let unitPrice = item.price || 0; // Lấy đơn giá từ Object
+                        const subTotal = item.totalPrice || 0;
+                        const unitPrice = item.price || 0;
+                        const qty = item.quantity || 0;
+                        const unitName = item.unit || '---';
                         total += subTotal;
 
-                        html += `<tr>
-                            <td>\${item.productName}</td>
-                            <td class="text-center">\${item.quantity}</td>
-                            <td class="text-center"><span class="badge bg-info">\${item.unit || ''}</span></td>
-                            <td class="text-end">\${Math.round(unitPrice).toLocaleString('vi-VN')}</td>
-                            <td class="text-end fw-bold text-primary">\${Math.round(subTotal).toLocaleString('vi-VN')}</td>
-                        </tr>`;
+                        html += `
+                            <tr>
+                                <td class="fw-medium">\${item.productName}</td>
+                                <td class="text-center">\${qty}</td>
+                                <td class="text-center">
+                                    <span class="badge border text-dark badge-unit bg-light">\${unitName}</span>
+                                </td>
+                                <td class="text-end">\${Math.round(unitPrice).toLocaleString('vi-VN')}</td>
+                                <td class="text-end fw-bold text-primary">\${Math.round(subTotal).toLocaleString('vi-VN')}</td>
+                            </tr>`;
                     });
 
                     document.getElementById('mdBody').innerHTML = html;
                     document.getElementById('mdTotal').innerText = Math.round(total).toLocaleString('vi-VN');
-
-                    var myModal = new bootstrap.Modal(document.getElementById('modalDetail'));
-                    myModal.show();
+                    
+                    // Hiển thị Modal
+                    bootstrapModal.show();
                 })
                 .catch(error => {
-                    alert('Lỗi: ' + error.message);
+                    console.error('Error:', error);
+                    alert('Lỗi hệ thống: ' + error.message);
                 });
         }
     </script>

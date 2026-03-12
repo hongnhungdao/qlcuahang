@@ -8,6 +8,7 @@ public class Import {
     private Timestamp importDate;   // ngaynhap
     private double totalAmount;    // tongtien
     private String supplierName;   // tenncc (lấy từ JOIN)
+    private String creator;
     
     // Một phiếu nhập chứa nhiều chi tiết thuốc
     private List<ImportDetail> details;
@@ -29,4 +30,7 @@ public class Import {
 
     public List<ImportDetail> getDetails() { return details; }
     public void setDetails(List<ImportDetail> details) { this.details = details; }
+    
+    public String getCreator() {return creator;}
+    public void setCreator(String creator) {this.creator = creator;}
 }

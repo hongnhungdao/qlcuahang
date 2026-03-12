@@ -22,9 +22,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("/ProviderServlet")
 public class ProviderServlet extends HttpServlet {
-    private ProviderDAO providerDAO = new ProviderDAO();
-    private ImportDAO importDAO = new ImportDAO();
-    private ProductDAO productDAO = new ProductDAO();
+    private final ProviderDAO providerDAO = new ProviderDAO();
+    private final ImportDAO importDAO = new ImportDAO();
+    private final ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -35,33 +35,43 @@ public class ProviderServlet extends HttpServlet {
 
         switch (action) {
             case "history":
+                
+                // Lấy lịch sử nhập kho
                 request.setAttribute("importHistory", importDAO.getAllImports());
                 request.getRequestDispatcher("/import/list-import-stock.jsp").forward(request, response);
                 break;
 
-            case "viewDetail": // NHUNG ƠI, PHẢI ĐỂ Ở ĐÂY MỚI CHẠY ĐƯỢC NÈ
+            case "viewDetail":
+                // Xem chi tiết một phiếu nhập (Giữ nguyên logic quan trọng của bạn)
                 String id = request.getParameter("id");
-                Import master = importDAO.getImportById(id);
+                Import importMaster = importDAO.getImportById(id);
                 List<ImportDetail> details = importDAO.getDetailsByImportId(id);
                 
-                request.setAttribute("importMaster", master);
+                request.setAttribute("importMaster", importMaster);
                 request.setAttribute("importDetails", details);
                 request.getRequestDispatcher("/import/view-import-detail.jsp").forward(request, response);
                 break;
 
             case "prepareImport":
+                // Chuẩn bị dữ liệu cho trang tạo phiếu nhập mới
                 request.setAttribute("providers", providerDAO.getAllProviders(""));
-                request.setAttribute("products", productDAO.getSimpleList());
+                // Lấy danh sách thuốc (Dùng getSimpleList hoặc getAllProducts tùy DAO của bạn)
+                request.setAttribute("products", productDAO.getAllProducts()); 
                 request.getRequestDispatcher("/import/import-stock.jsp").forward(request, response);
                 break;
 
             case "delete":
+                // Xóa nhà cung cấp
                 providerDAO.delete(request.getParameter("id"));
                 response.sendRedirect("ProviderServlet?action=list");
                 break;
+            case "listImport": // Cả 2 action này đều dùng chung 1 logic hiển thị/lọc
+                listImport(request, response);
+                break;  
 
             case "list":
             default:
+                // Tìm kiếm và hiển thị danh sách nhà cung cấp
                 String search = request.getParameter("search");
                 request.setAttribute("providers", providerDAO.getAllProviders(search));
                 request.getRequestDispatcher("/import/provider-management.jsp").forward(request, response);
@@ -77,12 +87,14 @@ public class ProviderServlet extends HttpServlet {
         String action = request.getParameter("action");
 
         if ("saveImport".equals(action)) {
+            // XỬ LÝ LƯU PHIẾU NHẬP (DỮ LIỆU JSON)
             try {
                 String importId = request.getParameter("importId");
                 String providerId = request.getParameter("finalMaNCC");
                 String jsonData = request.getParameter("importListData");
 
                 if (jsonData != null && !jsonData.isEmpty()) {
+                    // Định dạng ngày tháng để khớp với Model ImportDetail
                     Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
                     Type listType = new TypeToken<ArrayList<ImportDetail>>(){}.getType();
                     List<ImportDetail> details = gson.fromJson(jsonData, listType);
@@ -92,16 +104,22 @@ public class ProviderServlet extends HttpServlet {
                         totalAmount += d.getTotalPrice();
                     }
 
+                    // Gọi DAO lưu vào database (Hàm này xử lý Transaction bên trong)
                     boolean success = importDAO.saveImport(importId, providerId, totalAmount, details);
+                    
                     if (success) {
                         response.sendRedirect("ProviderServlet?action=history");
                     } else {
                         response.sendRedirect("ProviderServlet?action=prepareImport&status=error");
                     }
                 }
-            } catch (Exception e) { e.printStackTrace(); }
+            } catch (Exception e) { 
+                e.printStackTrace(); 
+                response.sendRedirect("ProviderServlet?action=prepareImport&status=exception");
+            }
 
         } else if ("add".equals(action)) {
+            // Thêm mới nhà cung cấp
             Provider p = new Provider(
                 request.getParameter("id"), request.getParameter("name"),
                 request.getParameter("address"), request.getParameter("phone"),
@@ -111,6 +129,7 @@ public class ProviderServlet extends HttpServlet {
             response.sendRedirect("ProviderServlet?action=list");
 
         } else if ("update".equals(action)) {
+            // Cập nhật nhà cung cấp
             Provider p = new Provider(
                 request.getParameter("id"), request.getParameter("name"),
                 request.getParameter("address"), request.getParameter("phone"),
@@ -119,5 +138,25 @@ public class ProviderServlet extends HttpServlet {
             providerDAO.update(p);
             response.sendRedirect("ProviderServlet?action=list");
         }
+    }
+    
+    private void listImport(HttpServletRequest request, HttpServletResponse response) 
+        throws ServletException, IOException {
+    
+        String fromDate = request.getParameter("fromDate");
+        String toDate = request.getParameter("toDate");
+        List<Import> list;
+
+        // Kiểm tra nếu có tham số ngày tháng thì gọi hàm lọc, ngược lại lấy tất cả
+        if (fromDate != null && !fromDate.isEmpty() && toDate != null && !toDate.isEmpty()) {
+            // Bạn cần đảm bảo ImportDAO đã có hàm getImportsByDate
+            list = importDAO.getImportsByDate(fromDate, toDate);
+        } else {
+            list = importDAO.getAllImports();
+        }
+
+        request.setAttribute("importHistory", list);
+        // Forward về đúng trang danh sách nhập kho
+        request.getRequestDispatcher("/import/list-import-stock.jsp").forward(request, response);
     }
 }

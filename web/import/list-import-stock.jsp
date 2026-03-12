@@ -3,74 +3,184 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
-    <title>Lịch sử nhập hàng</title>
+    <title>Lịch sử nhập kho - Hệ thống Quản lý</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
-        .page-header { background: white; padding: 20px; border-bottom: 1px solid #dee2e6; margin-bottom: 30px; }
-        .card { border: none; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        .table thead { background-color: #f1f3f5; color: #495057; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
-        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; background-color: #d1e7dd; color: #0f5132; }
-        .ma-phieu { color: #0d6efd; font-weight: 700; font-family: monospace; }
-        .text-price { color: #dc3545; font-weight: bold; }
+        :root {
+            --primary-color: #4e73df;
+            --success-color: #1cc88a;
+            --bg-light: #f8f9fc;
+        }
+
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Header đơn giản giống Lịch sử đơn hàng */
+        .page-header { background: #fff; padding: 25px 0; border-bottom: 1px solid #e3e6f0; margin-bottom: 30px; }
+        
+        /* Thẻ thống kê tối giản */
+        .stat-card-simple {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        }
+        .stat-card-success { border-left-color: var(--success-color); }
+        
+        .stat-label { font-size: 0.7rem; font-weight: 700; color: var(--primary-color); text-transform: uppercase; margin-bottom: 5px; }
+        .stat-value { font-size: 1.25rem; font-weight: 700; color: #5a5c69; }
+
+        /* Bộ lọc Filter Section */
+        .filter-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #e3e6f0;
+        }
+
+        /* Giữ nguyên cấu trúc Bảng & Tìm kiếm nhanh */
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            border: none;
+        }
+        .card-header-custom {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0;
+        }
+        .import-id { 
+            color: var(--primary-color); 
+            font-weight: 700; 
+            font-family: 'Courier New', monospace; 
+            background: #eaecf4; 
+            padding: 3px 8px; 
+            border-radius: 4px;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: #e6f9f0;
+            color: #1cc88a;
+        }
+
+        @media print { .no-print { display: none !important; } }
     </style>
 </head>
 <body>
-<%@include file="../common/header.jspf" %>
+   <%@include file="../common/header.jspf" %>
 
-<div class="page-header">
+<div class="page-header no-print">
     <div class="container d-flex justify-content-between align-items-center">
         <div>
-            <h4 class="fw-bold mb-0"><i class="fas fa-history me-2 text-success"></i>LỊCH SỬ NHẬP KHO</h4>
-            <small class="text-muted">Quản trị hệ thống nhập thuốc</small>
+            <h4 class="fw-bold text-gray-800 mb-0">LỊCH SỬ NHẬP KHO</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="#">Kho hàng</a></li>
+                    <li class="breadcrumb-item active">Lịch sử nhập</li>
+                </ol>
+            </nav>
         </div>
-        <a href="ProviderServlet?action=prepareImport" class="btn btn-success fw-bold">
+        <a href="ProviderServlet?action=prepareImport" class="btn btn-primary btn-sm fw-bold px-3">
             <i class="fas fa-plus me-1"></i> LẬP PHIẾU MỚI
         </a>
     </div>
 </div>
 
 <div class="container mb-5">
-    <div class="card p-4">
+<!--    <div class="row mb-4 g-3">
+        <div class="col-md-4">
+            <div class="stat-card-simple">
+                <div class="stat-label">TỔNG SỐ PHIẾU NHẬP</div>
+                <div class="stat-value">${importHistory.size()} Phiếu</div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="stat-card-simple stat-card-success">
+                <div class="stat-label" style="color: var(--success-color);">TỔNG GIÁ TRỊ NHẬP KHO</div>
+                <div class="stat-value">
+                    <c:set var="totalVal" value="0" />
+                    <c:forEach var="item" items="${importHistory}">
+                        <c:set var="totalVal" value="${totalVal + item.totalAmount}" />
+                    </c:forEach>
+                    <fmt:formatNumber value="${totalVal}" type="number" /> <small>VNĐ</small>
+                </div>
+            </div>
+        </div>
+    </div>-->
+
+    <div class="filter-box no-print">
+        <form action="ProviderServlet" method="GET" class="row align-items-end g-2">
+            <input type="hidden" name="action" value="listImport">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Từ ngày:</label>
+                <input type="date" class="form-control form-control-sm" name="fromDate" value="${param.fromDate}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Đến ngày:</label>
+                <input type="date" class="form-control form-control-sm" name="toDate" value="${param.toDate}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-secondary btn-sm w-100 fw-bold">
+                    <i class="fas fa-filter me-1"></i> LỌC KẾT QUẢ
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold text-primary">Danh sách lô hàng đã nhập</h6>
+            <div class="input-group no-print" style="max-width: 250px;">
+                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search fa-sm text-muted"></i></span>
+                <input type="text" id="tableSearch" class="form-control form-control-sm border-start-0" placeholder="Tìm nhanh...">
+            </div>
+        </div>
+        
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
+            <table class="table table-hover align-middle mb-0" id="importTable">
+                <thead class="table-light">
                     <tr>
-                        <th class="ps-3">Mã Phiếu</th>
+                        <th class="ps-4">Mã Phiếu</th>
                         <th>Nhà cung cấp</th>
-                        <th>Ngày nhập</th>
-                        <th>Người thực hiện</th>
+                        <th>Thời gian</th>
                         <th class="text-end">Tổng tiền</th>
                         <th class="text-center">Trạng thái</th>
-                        <th class="text-center">Thao tác</th>
+                        <th class="text-center no-print">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     <c:forEach var="p" items="${importHistory}">
                         <tr>
-                            <td class="ps-3"><span class="ma-phieu">${p.id}</span></td>
-                            <td><div class="fw-bold">${p.supplierName}</div></td>
-                            <td><fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy HH:mm"/></td>
-                            <td><span class="badge bg-light text-dark border">Admin</span></td> 
-                            <td class="text-end fw-bold text-price">
-                                <fmt:formatNumber value="${p.totalAmount}" type="number" groupingUsed="true"/> đ
+                            <td class="ps-4"><span class="import-id">${p.id}</span></td>
+                            <td>
+                                <div class="fw-bold text-dark">${p.supplierName}</div>
+                            </td>
+                            <td class="small">
+                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy HH:mm"/>
+                            </td>
+                            <td class="text-end fw-bold text-danger">
+                                <fmt:formatNumber value="${p.totalAmount}" type="number" /> ₫
                             </td>
                             <td class="text-center">
-                                <span class="status-badge"><i class="fas fa-check-circle me-1"></i> Hoàn thành</span>
+                                <span class="status-badge">Đã nhập kho</span>
                             </td>
-                            <td class="text-center">
-                                <a href="ProviderServlet?action=viewDetail&id=${p.id}" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-eye me-1"></i> Chi tiết
+                            <td class="text-center no-print">
+                                <a href="ProviderServlet?action=viewDetail&id=${p.id}" class="btn btn-sm btn-light border text-primary fw-bold">
+                                    Chi tiết
                                 </a>
                             </td>
                         </tr>
                     </c:forEach>
                     <c:if test="${empty importHistory}">
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="fas fa-box-open fa-3x mb-3 d-block"></i> Chưa có dữ liệu phiếu nhập.
-                            </td>
+                            <td colspan="6" class="text-center py-4 text-muted">Không có dữ liệu hiển thị</td>
                         </tr>
                     </c:if>
                 </tbody>
@@ -79,6 +189,17 @@
     </div>
 </div>
 
-<%@include file="../common/footer.jspf" %>
+   <%@include file="../common/footer.jspf" %>
+
+<script>
+    // Giữ nguyên logic tìm kiếm nhanh
+    document.getElementById('tableSearch').addEventListener('keyup', function() {
+        let value = this.value.toLowerCase().trim();
+        let rows = document.querySelectorAll('#importTable tbody tr');
+        rows.forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
+        });
+    });
+</script>
 </body>
 </html>

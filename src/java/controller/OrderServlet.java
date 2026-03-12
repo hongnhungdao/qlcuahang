@@ -16,10 +16,10 @@ import jakarta.servlet.http.*;
 @WebServlet(name = "OrderServlet", urlPatterns = {"/admin/orders"})
 public class OrderServlet extends HttpServlet {
 
-    private final OrderDAO oDao = new OrderDAO();
-    private final ProductDAO pDao = new ProductDAO();
-    private final CustomerDAO cDao = new CustomerDAO();
-    private final PromotionDAO promoDao = new PromotionDAO();
+    private final OrderDAO orderDAO = new OrderDAO();
+    private final ProductDAO productDAO = new ProductDAO();
+    private final CustomerDAO customerDAO = new CustomerDAO();
+    private final PromotionDAO promotionDAO = new PromotionDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -65,17 +65,28 @@ public class OrderServlet extends HttpServlet {
         }
     }
 
-    // ================== QUẢN LÝ KHUYẾN MÃI ==================
+    // ================== QUẢN LÝ KHUYẾN MÃI (PROMOTION) ==================
 
+    // CHỈ GIỮ LẠI 1 HÀM NÀY DUY NHẤT ĐỂ LỌC THEO NGÀY
     private void showPromotionPage(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
-        List<Promotion> list = promoDao.getAllPromotions();
+        String startDateStr = request.getParameter("startDate");
+        String endDateStr = request.getParameter("endDate");
+
+        List<Promotion> list;
+        if (startDateStr != null && !startDateStr.isEmpty() && endDateStr != null && !endDateStr.isEmpty()) {
+            list = promotionDAO.getPromotionsByDate(startDateStr, endDateStr);
+        } else {
+            list = promotionDAO.getAllPromotions();
+        }
+
         request.setAttribute("promoList", list);
         request.getRequestDispatcher("/employee/promotion.jsp").forward(request, response);
     }
 
     private void savePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
+            request.setCharacterEncoding("UTF-8");
             String name = request.getParameter("promoName");
             String level = request.getParameter("targetLevel");
             Date start = Date.valueOf(request.getParameter("startDate"));
@@ -90,9 +101,9 @@ public class OrderServlet extends HttpServlet {
             p.setStartDate(start);
             p.setEndDate(end);
             p.setGiftDescription(gift);
-            p.setCreator(emp != null ? emp.getFullName() : "Unknown");
+            p.setCreator(emp != null ? emp.getFullName() : "Admin");
 
-            promoDao.addPromotion(p);
+            promotionDAO.addPromotion(p);
             response.sendRedirect("orders?action=promotions");
         } catch (Exception e) {
             e.printStackTrace();
@@ -101,31 +112,33 @@ public class OrderServlet extends HttpServlet {
     }
 
     private void deletePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        int id = Integer.parseInt(request.getParameter("id"));
-        promoDao.deletePromotion(id);
+        try {
+            int id = Integer.parseInt(request.getParameter("id"));
+            promotionDAO.deletePromotion(id);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         response.sendRedirect("orders?action=promotions");
     }
 
     private void getCustomerInfoAndPromo(HttpServletRequest request, HttpServletResponse response) throws IOException {
         request.setCharacterEncoding("UTF-8");
-        response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
         String phone = request.getParameter("phone");
-        String name = cDao.getCustomerNameByPhone(phone); 
-        String level = cDao.getMemberLevelByPhone(phone);
-        System.out.println("DEBUG: Phone: " + phone + " | Level: [" + level + "]"); // Xem level là gì
-        String gift = (level != null) ? promoDao.getGiftByMemberLevel(level) : "";
-        System.out.println("DEBUG: Gift tìm thấy: [" + gift + "]");
+        String name = customerDAO.getCustomerNameByPhone(phone); 
+        String level = customerDAO.getMemberLevelByPhone(phone);
+        
+        String gift = (level != null) ? promotionDAO.getGiftByMemberLevel(level) : "";
 
         java.util.Map<String, String> data = new java.util.HashMap<>();
         data.put("custName", name != null ? name : "");
         data.put("gift", gift != null ? gift : "");
 
-        response.getWriter().write(new com.google.gson.Gson().toJson(data));
+        response.getWriter().write(new Gson().toJson(data));
     }
 
-    // ================== QUẢN LÝ HÓA ĐƠN ==================
+    // ================== QUẢN LÝ HÓA ĐƠN (ORDER) ==================
 
     private void showOrderPage(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
@@ -135,7 +148,7 @@ public class OrderServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
-        List<Product> list = pDao.getAllProducts();
+        List<Product> list = productDAO.getAllProducts();
         request.setAttribute("productList", list);
         request.getRequestDispatcher("/employee/order.jsp").forward(request, response);
     }
@@ -147,14 +160,14 @@ public class OrderServlet extends HttpServlet {
         if (startDate == null || startDate.isEmpty()) startDate = java.time.LocalDate.now().toString();
         if (endDate == null || endDate.isEmpty()) endDate = java.time.LocalDate.now().toString();
 
-        List<Order> history = oDao.getOrderHistory(startDate, endDate);
+        List<Order> history = orderDAO.getOrderHistory(startDate, endDate);
         request.setAttribute("history", history);
         request.getRequestDispatcher("/employee/order-history.jsp").forward(request, response);
     }
 
     private void showOrderDetailJSON(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        String maHD = request.getParameter("maHD");
-        List<OrderDetail> details = oDao.getDetailsByMaHD(maHD);
+        String orderId = request.getParameter("orderId"); 
+        List<OrderDetail> details = orderDAO.getDetailsByMaHD(orderId);
         response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write(new Gson().toJson(details));
     }
@@ -162,53 +175,54 @@ public class OrderServlet extends HttpServlet {
     private void saveOrder(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
         Employee emp = (Employee) session.getAttribute("account");
+        
         if (emp == null) {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
 
-        String maHD = oDao.generateNewMaHD(); 
-        Timestamp now = new Timestamp(System.currentTimeMillis());
-        String sdtKH = request.getParameter("sdtKH");
-        String tenKH = request.getParameter("tenKH");
+        String invoiceId = request.getParameter("invoiceId");
+        String customerPhone = request.getParameter("customerPhone");
+        String customerName = request.getParameter("customerName");
+        String paymentMethod = request.getParameter("paymentMethod");
         String cartJson = request.getParameter("cartData");
+        String promoGift = request.getParameter("promoGiftInput"); 
         
-        // --- BỔ SUNG: Lấy nội dung quà tặng từ input ẩn ---
-        String quaTang = request.getParameter("promoGiftInput"); 
+        double totalAmount = 0;
+        try { 
+            totalAmount = Double.parseDouble(request.getParameter("totalAmount")); 
+        } catch (Exception e) {
+            totalAmount = 0;
+        }
 
-        if (cartJson == null || cartJson.trim().isEmpty() || cartJson.equals("[]")) {
-            response.setContentType("text/html;charset=UTF-8");
+        if (cartJson == null || cartJson.isEmpty() || cartJson.equals("[]")) {
             response.getWriter().print("<script>alert('Giỏ hàng trống!'); window.history.back();</script>");
             return;
         }
 
-        double rawTotal = 0;
-        try { rawTotal = Double.parseDouble(request.getParameter("totalAmount")); } catch (Exception e) {}
-
-        String maKH = cDao.getMaKHByPhone(sdtKH);
-        if (maKH == null || maKH.isEmpty()) {
-            maKH = cDao.generateNewMaKH();
-            cDao.insertCustomer(maKH, tenKH, sdtKH);
+        String customerId = customerDAO.getMaKHByPhone(customerPhone);
+        if (customerId == null || customerId.isEmpty()) {
+            customerId = customerDAO.generateNewMaKH();
+            customerDAO.insertCustomer(customerId, customerName, customerPhone);
         }
 
         List<OrderDetail> details = new Gson().fromJson(cartJson, new TypeToken<List<OrderDetail>>(){}.getType());
+        Timestamp now = new Timestamp(System.currentTimeMillis());
 
-        // --- CẬP NHẬT: Thêm tham số quaTang vào hàm insertOrder ---
-        // Lưu ý: Bạn cần sửa hàm insertOrder trong OrderDAO để nhận thêm tham số này
-        if (oDao.insertOrder(maHD, emp.getEmployeeId(), maKH, rawTotal, details, now, quaTang)) {
-            request.setAttribute("maHD", maHD);
-            request.setAttribute("tenKH", tenKH);
-            request.setAttribute("sdtKH", sdtKH);
-            request.setAttribute("total", rawTotal);
+        boolean success = orderDAO.insertOrder(invoiceId, emp.getEmployeeId(), customerId, totalAmount, details, now, promoGift);
+
+        if (success) {
+            request.setAttribute("orderId", invoiceId);
+            request.setAttribute("customerName", customerName);
+            request.setAttribute("phone", customerPhone);
+            request.setAttribute("total", totalAmount);
             request.setAttribute("details", details);
+            request.setAttribute("paymentMethod", paymentMethod);
             request.setAttribute("currentDate", now);
-            // Gửi quà tặng sang trang in hóa đơn
-            request.setAttribute("quaTang", quaTang); 
-            
+            request.setAttribute("promoGift", promoGift);
             request.getRequestDispatcher("/employee/print-invoice.jsp").forward(request, response);
         } else {
-            response.setContentType("text/html;charset=UTF-8");
-            response.getWriter().print("<script>alert('Lỗi lưu hóa đơn!'); window.history.back();</script>");
+            response.getWriter().print("<script>alert('Lỗi lưu Database!'); window.history.back();</script>");
         }
     }
 }

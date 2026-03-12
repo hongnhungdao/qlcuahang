@@ -1,4 +1,3 @@
-
 package controller;
 
 import dao.CustomerDAO;
@@ -8,6 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import model.Customer;
 import java.time.LocalDate;
+import java.util.List;
 
 @WebServlet("/admin/customers")
 public class CustomerServlet extends HttpServlet {
@@ -15,13 +15,13 @@ public class CustomerServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
-        CustomerDAO dao = new CustomerDAO();
+        CustomerDAO customerDAO = new CustomerDAO();
         String action = request.getParameter("action");
 
-        // --- 1. XỬ LÝ AJAX LẤY TÊN KHÁCH HÀNG ---
+        // --- 1. XỬ LÝ AJAX LẤY TÊN KHÁCH HÀNG (Logic giữ nguyên) ---
         if ("getNameByPhone".equals(action)) {
             String phone = request.getParameter("phone");
-            String name = dao.getCustomerNameByPhone(phone);
+            String name = customerDAO.getCustomerNameByPhone(phone);
 
             // Thiết lập encoding để không lỗi font tiếng Việt khi trả về AJAX
             response.setContentType("text/plain;charset=UTF-8");
@@ -35,24 +35,26 @@ public class CustomerServlet extends HttpServlet {
             return; // Dừng tại đây, không chạy xuống phần forward JSP
         }
 
-        // --- 2. XỬ LÝ XÓA ---
+        // --- 2. XỬ LÝ XÓA (Logic giữ nguyên) ---
         if ("delete".equals(action)) {
             String id = request.getParameter("id");
             if (id != null && !id.isEmpty()) {
-                dao.delete(id);
+                customerDAO.delete(id);
             }
             // Quay lại view=edit để tiếp tục quản lý
             response.sendRedirect(request.getContextPath() + "/admin/customers?view=edit");
             return;
         }
 
-        // --- 3. CHUẨN BỊ DỮ LIỆU HIỂN THỊ ---
+        // --- 3. CHUẨN BỊ DỮ LIỆU HIỂN THỊ (Logic giữ nguyên) ---
         String view = request.getParameter("view");
-        request.setAttribute("customers", dao.getAll());
-        request.setAttribute("nextMaKH", dao.generateNewMaKH());
+        
+        // Anh hóa tên Attribute để dùng trong JSP
+        request.setAttribute("customers", customerDAO.getAll());
+        request.setAttribute("nextCustomerId", customerDAO.generateNewMaKH()); // Đổi ma -> Id
         request.setAttribute("isEditMode", "edit".equals(view));
 
-        // QUAN TRỌNG: Sửa đường dẫn forward vào thư mục /employee/
+        // Forward vào thư mục /employee/ theo đúng file gốc của bạn
         request.getRequestDispatcher("/employee/customer-list.jsp").forward(request, response);
     }
 
@@ -61,22 +63,25 @@ public class CustomerServlet extends HttpServlet {
             throws ServletException, IOException {
         // Đảm bảo nhận dữ liệu tiếng Việt từ Form
         request.setCharacterEncoding("UTF-8");
-        CustomerDAO dao = new CustomerDAO();
+        CustomerDAO customerDAO = new CustomerDAO();
         
-        String ma = request.getParameter("maKH");
-        String ten = request.getParameter("hoTen");
-        String sdt = request.getParameter("sdt");
+        // Lấy dữ liệu từ form (Sửa tên parameter cho khớp với JSP nếu bạn đã đổi bên JSP)
+        String customerId = request.getParameter("customerId"); // gốc là maKH
+        String fullName = request.getParameter("fullName");     // gốc là hoTen
+        String phone = request.getParameter("phone");           // gốc là sdt
         String action = request.getParameter("action");
 
         if ("add".equals(action)) {
-            dao.insertCustomer(ma, ten, sdt);
+            // Giữ nguyên logic gọi hàm insert
+            customerDAO.insertCustomer(customerId, fullName, phone);
         } else if ("update".equals(action)) {
+            // Logic tạo Object Customer và gọi hàm update
             Customer c = new Customer();
-            c.setCustomerId(ma);
-            c.setFullName(ten);
-            c.setPhone(sdt);
-            // Bạn nên bổ sung hàm update(Customer c) trong CustomerDAO để nhận object
-            dao.update(c); 
+            c.setCustomerId(customerId);
+            c.setFullName(fullName);
+            c.setPhone(phone);
+            
+            customerDAO.update(c); 
         }
         
         // Sau khi Thêm/Sửa, tự động quay lại trang quản lý (view=edit)

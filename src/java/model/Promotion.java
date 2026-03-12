@@ -9,7 +9,7 @@ public class Promotion {
     private Date startDate;        // NgayBatDau
     private Date endDate;          // NgayKetThuc
     private String giftDescription; // MoTaQuaTang
-    private boolean Active;      // TrangThai
+    private boolean active;      // TrangThai
     private String creator;        // NguoiTao
 
     public Promotion() {}
@@ -62,12 +62,12 @@ public class Promotion {
         this.giftDescription = giftDescription;
     }
 
-    public boolean Active() {
-        return Active;
+    public boolean isActive() {
+        return active;
     }
 
     public void setActive(boolean Active) {
-        this.Active = Active;
+        this.active = active;
     }
 
     public String getCreator() {

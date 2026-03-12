@@ -1,27 +1,32 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%-- Thiết lập ngôn ngữ tiếng Việt để định dạng tiền tệ chuẩn --%>
+<fmt:setLocale value="vi_VN"/>
+
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>In Hóa Đơn - Nhà thuốc Vương Hương</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In Hóa Đơn - ${maHD}</title>
     <style>
-        /* Thiết kế giao diện hóa đơn khổ K80 */
+        /* Thiết kế giao diện hóa đơn khổ K80 (80mm) */
         body {
             background-color: #f0f2f5;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 20px;
             margin: 0;
+            color: #333;
         }
 
         .invoice-card {
             background: white;
-            width: 350px; /* Độ rộng chuẩn máy in nhiệt K80 */
-            padding: 20px;
+            width: 300px; /* Độ rộng tối ưu cho máy in K80 sau khi trừ lề */
+            padding: 15px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             border: 1px solid #ddd;
         }
@@ -30,20 +35,22 @@
             text-align: center;
             margin-bottom: 15px;
         }
+        
         .shop-name {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: 800;
             color: #2e7d32;
             margin: 0;
             text-transform: uppercase;
+            line-height: 1.2;
         }
 
         .info-section {
             font-size: 0.85rem;
-            margin-bottom: 15px;
-            border-bottom: 1px dashed #ccc;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #444;
             padding-bottom: 10px;
-            line-height: 1.6;
+            line-height: 1.5;
         }
 
         table {
@@ -52,71 +59,98 @@
             font-size: 0.85rem;
             margin-bottom: 10px;
         }
+        
         th {
             text-align: left;
-            border-bottom: 1px solid #000;
+            border-bottom: 1px solid #333;
             padding: 5px 0;
+            font-weight: bold;
         }
+        
         td {
-            padding: 8px 0;
+            padding: 6px 0;
             vertical-align: top;
+            border-bottom: 1px solid #f5f5f5;
         }
+        
         .text-right { text-align: right; }
-        .unit-text { color: #666; font-size: 0.75rem; font-style: italic; }
+        .fw-bold { font-weight: bold; }
+        .unit-text { color: #555; font-size: 0.75rem; font-style: italic; }
 
-        /* PHẦN QUÀ TẶNG MỚI */
+        /* PHẦN QUÀ TẶNG */
         .gift-section {
-            border-top: 1px dashed #000;
-            margin-top: 5px;
-            padding: 8px 0;
-            font-size: 0.9rem;
-            color: #1a1a1a;
+            border: 1px dashed #d32f2f;
+            margin: 10px 0;
+            padding: 8px;
+            text-align: center;
+            background-color: #fff8f8;
         }
-        .gift-label { font-weight: bold; font-size: 0.8rem; color: #d32f2f; }
-        .gift-content { font-weight: 700; text-transform: uppercase; }
+        .gift-label { font-weight: bold; font-size: 0.75rem; color: #d32f2f; }
+        .gift-content { font-weight: 700; text-transform: uppercase; font-size: 0.85rem; display: block; }
 
         .total-section {
-            border-top: 1px solid #000;
-            padding-top: 10px;
+            border-top: 2px solid #333;
+            padding-top: 8px;
             text-align: right;
         }
+        
+        .total-label { font-size: 0.85rem; font-weight: bold; }
         .total-amount {
-            font-size: 1.1rem;
-            font-weight: bold;
+            font-size: 1.2rem;
+            font-weight: 800;
             color: #d32f2f;
         }
 
         .footer {
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-style: italic;
             margin-top: 15px;
-            color: #555;
-            border-top: 1px dashed #ccc;
+            color: #444;
+            border-top: 1px dashed #999;
             padding-top: 10px;
         }
 
+        /* Nút điều khiển */
         .no-print-area {
-            margin-top: 20px;
+            margin-top: 25px;
             display: flex;
-            gap: 10px;
+            gap: 15px;
         }
         .btn {
-            padding: 10px 20px;
-            border-radius: 5px;
+            padding: 12px 25px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
             border: none;
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
         }
-        .btn-print { background: #33cccc; color: white; }
-        .btn-back { background: #6c757d; color: white; }
+        .btn:hover { opacity: 0.9; }
+        .btn-print { background: #00bcd4; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .btn-back { background: #757575; color: white; }
 
+        /* Cấu hình khi IN */
         @media print {
-            body { background: white; padding: 0; }
-            .invoice-card { box-shadow: none; border: none; width: 100%; padding: 0; }
-            .no-print-area { display: none; }
+            @page {
+                margin: 0; /* Loại bỏ lề mặc định của trình duyệt */
+            }
+            body { 
+                background: white; 
+                padding: 0; 
+                margin: 0;
+            }
+            .invoice-card { 
+                box-shadow: none; 
+                border: none; 
+                width: 100%; 
+                max-width: 80mm; /* Khổ giấy máy in nhiệt */
+                padding: 10px;
+            }
+            .no-print-area { display: none !important; }
+            .shop-name { color: black; }
+            .total-amount { color: black; }
         }
     </style>
 </head>
@@ -125,34 +159,45 @@
     <div class="invoice-card">
         <div class="header">
             <p class="shop-name">NHÀ THUỐC VƯƠNG HƯƠNG</p>
-            <p style="font-size: 0.75rem; color: #666; margin: 5px 0;">ĐC: Số 123 Quảng Ninh | SĐT: 0976.535.189</p>
-            <h3 style="margin: 10px 0; font-size: 1.1rem; text-decoration: underline;">HÓA ĐƠN BÁN LẺ</h3>
+            <p style="font-size: 0.7rem; margin: 3px 0;">ĐC: Số 123 Quảng Ninh</p>
+            <p style="font-size: 0.7rem; margin: 3px 0;">SĐT: 0976.535.189</p>
+            <h3 style="margin: 12px 0 5px 0; font-size: 1.1rem; text-transform: uppercase;">Hóa Đơn Bán Lẻ</h3>
         </div>
 
         <div class="info-section">
-            <div>Số phiếu: <strong>${maHD}</strong></div>
-            <div>Ngày: <fmt:formatDate value="${currentDate}" pattern="dd/MM/yyyy HH:mm:ss"/></div>
-            <div style="margin-top: 5px;">Khách hàng: <strong>${tenKH != null && tenKH != '' ? tenKH : 'Khách lẻ'}</strong></div>
-            <div>SĐT: ${sdtKH != null && sdtKH != '' ? sdtKH : 'N/A'}</div>
-            <div style="border-top: 1px dotted #eee; margin-top: 5px; padding-top: 5px;">
-                Nhân viên bán hàng: <strong>${sessionScope.account.fullName}</strong>
+            <table style="margin-bottom: 0; font-size: 0.8rem;">
+                <tr>
+                    <td>Số phiếu: <strong>${maHD}</strong></td>
+                    <td class="text-right">
+                        <fmt:formatDate value="${currentDate}" pattern="dd/MM/yy HH:mm"/>
+                    </td>
+                </tr>
+            </table>
+            <div>Khách hàng: <strong>${not empty tenKH ? tenKH : 'Khách lẻ'}</strong></div>
+            <c:if test="${not empty sdtKH}">
+                <div>SĐT: ${sdtKH}</div>
+            </c:if>
+            <div style="border-top: 1px dotted #ccc; margin-top: 5px; padding-top: 5px; font-style: italic;">
+                Thu ngân: ${sessionScope.account.fullName}
             </div>
         </div>
 
         <table>
             <thead>
                 <tr>
-                    <th>Sản phẩm</th>
-                    <th class="text-right">SL</th>
-                    <th class="text-right">T.Tiền</th>
+                    <th>Tên thuốc</th>
+                    <th class="text-right" style="width: 30px;">SL</th>
+                    <th class="text-right" style="width: 80px;">T.Tiền</th>
                 </tr>
             </thead>
             <tbody>
                 <c:forEach var="item" items="${details}">
                     <tr>
                         <td>
-                            <div style="font-weight: bold;">${item.productName}</div>
-                            <div class="unit-text">ĐVT: ${item.unit} | Giá: <fmt:formatNumber value="${item.price}" pattern="#,###"/></div>
+                            <div class="fw-bold">${item.productName}</div>
+                            <div class="unit-text">
+                                ${item.unit} x <fmt:formatNumber value="${item.price}" pattern="#,###"/>
+                            </div>
                         </td>
                         <td class="text-right">${item.quantity}</td>
                         <td class="text-right fw-bold">
@@ -163,33 +208,36 @@
             </tbody>
         </table>
 
-        <c:if test="${not empty quaTang}">
-            <div class="gift-section text-center">
-                <span class="gift-label">🎁 QUÀ TẶNG ƯU ĐÃI:</span><br>
+        <c:if test="${not empty quaTang && quaTang != 'null'}">
+            <div class="gift-section">
+                <span class="gift-label">🎁 QUÀ TẶNG ƯU ĐÃI</span>
                 <span class="gift-content">${quaTang}</span>
             </div>
         </c:if>
 
         <div class="total-section">
-            <span style="font-size: 0.9rem;">TỔNG CỘNG THANH TOÁN:</span> <br>
-            <span class="total-amount">
-                <fmt:formatNumber value="${total}" pattern="#,###"/> VND
-            </span>
+            <div class="total-label">TỔNG CỘNG THANH TOÁN</div>
+            <div class="total-amount">
+                <fmt:formatNumber value="${total}" pattern="#,###"/> <small style="font-size: 0.8rem">VNĐ</small>
+            </div>
         </div>
 
         <div class="footer">
             <p>Cảm ơn quý khách đã tin tưởng!</p>
             <p>Hóa đơn có giá trị trong ngày.</p>
-            <p style="font-weight: bold; margin-top: 10px;">HẸN GẶP LẠI QUÝ KHÁCH!</p>
+            <p style="font-weight: bold; margin-top: 8px; font-size: 0.85rem;">HẸN GẶP LẠI QUÝ KHÁCH!</p>
+            <div style="margin-top: 10px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=${maHD}" alt="QR" style="opacity: 0.7;">
+            </div>
         </div>
     </div>
 
     <div class="no-print-area">
         <button class="btn btn-print" onclick="window.print()">
-            In hóa đơn
+            🖨️ In hóa đơn
         </button>
         <a href="${pageContext.request.contextPath}/admin/orders" class="btn btn-back">
-            Quay lại bán hàng
+            ⬅️ Tiếp tục bán hàng
         </a>
     </div>
 
