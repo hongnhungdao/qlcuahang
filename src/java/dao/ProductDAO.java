@@ -356,5 +356,38 @@ public List<String> getLargeUnits() {
         }
         return selectedBatches; 
     }
+    
+    public Product getProductByID(String id) {
+    // Lưu ý: Đổi tên cột DonGia -> GiaBan nếu DB của bạn đã cập nhật theo File 2
+    String sql = "SELECT * FROM Thuoc WHERE MaThuoc = ?"; 
+    
+    try (Connection conn = DB.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        
+        ps.setString(1, id);
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                // Thứ tự truyền phải khớp 100% với Constructor trong file Product của bạn
+                return new Product(
+                    rs.getString("MaThuoc"),        // id
+                    rs.getString("MaDM"),          // categoryId
+                    rs.getString("MaNCC"),         // supplierId
+                    rs.getString("TenThuoc"),      // name
+                    rs.getString("DonViCoBan"),    // baseUnit
+                    rs.getString("DonViLon"),      // unit
+                    rs.getInt("TyLeQuyDoi"),       // conversionRate
+                    rs.getBigDecimal("GiaBan"),    // ĐÃ SỬA: double -> BigDecimal và DonGia -> GiaBan
+                    rs.getString("MoTa"),          // description
+                    rs.getString("CachDung"),       // usage
+                    rs.getString("ThanhPhan"),     // ingredient
+                    rs.getString("HinhAnh")         // image
+                );
+            }
+        }
+    } catch (Exception e) {
+        e.printStackTrace(); 
+    }
+    return null;
+}
 
 }

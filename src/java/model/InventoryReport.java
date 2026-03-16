@@ -1,5 +1,4 @@
 package com.example.model;
-//package model;
 
 public class InventoryReport {
     private String productId;

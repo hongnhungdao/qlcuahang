@@ -26,8 +26,25 @@ public class HomeServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/auth?action=login"); 
             return;
         }
+
+        // --- BỔ SUNG: Xử lý xem chi tiết sản phẩm ---
+        String action = request.getParameter("action");
+        if ("detail".equals(action)) {
+            String id = request.getParameter("id");
+            if (id != null) {
+                ProductDAO dao = new ProductDAO();
+                Product p = dao.getProductByID(id); // Gọi hàm lấy 1 sản phẩm
+                if (p != null) {
+                    // Trong HomeServlet.java
+            request.setAttribute("p", p); // Sửa "detail" thành "p" cho khớp với file JSP của bạn
+            request.getRequestDispatcher("admin/product-detail.jsp").forward(request, response);
+                    return; // Thoát để không chạy tiếp logic danh sách bên dưới
+                }
+            }
+        }
+        // --- KẾT THÚC PHẦN BỔ SUNG ---
         
-        // 2. Lấy tham số từ Request (Thêm tham số keyword)
+        // 2. Lấy tham số từ Request (Giữ nguyên các hàm chức năng khác)
         String keyword = request.getParameter("keyword"); 
         String categoryId = request.getParameter("cid"); 
         String priceRange = request.getParameter("price"); 
@@ -43,10 +60,8 @@ public class HomeServlet extends HttpServlet {
 
             // 3. Logic xử lý: Ưu tiên tìm kiếm theo từ khóa trước
             if (keyword != null && !keyword.trim().isEmpty()) {
-                // Nếu người dùng có gõ tìm kiếm, gọi hàm search
                 productList = dao.searchProducts(keyword);
             } else {
-                // Nếu không tìm kiếm, thực hiện lọc theo danh mục và giá như cũ
                 productList = dao.getFilteredProducts(categoryId, priceRange);
             }
 
@@ -60,7 +75,7 @@ public class HomeServlet extends HttpServlet {
             // 5. Gửi lại trạng thái để giữ giao diện
             request.setAttribute("selectedCid", categoryId);
             request.setAttribute("selectedPrice", priceRange);
-            request.setAttribute("lastKeyword", keyword); // Gửi lại keyword để hiện lên ô input
+            request.setAttribute("lastKeyword", keyword); 
             
             request.getRequestDispatcher("home.jsp").forward(request, response);
             

@@ -4,7 +4,6 @@ import com.example.model.InventoryReport;
 import dao.ReportDAO; 
 import java.io.IOException;
 import java.util.List;
-// ĐỔI TỪ javax SANG jakarta
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -47,18 +46,22 @@ public class ReportServlet extends HttpServlet {
         List<InventoryReport> list = rDao.getInventoryData();
         
         request.setAttribute("inventoryList", list);
-        request.getRequestDispatcher("/admin/inventory_report.jsp").forward(request, response);
+        
+        // SỬA CHÍNH XÁC: Trỏ vào thư mục report
+        request.getRequestDispatcher("/report/inventory-report.jsp").forward(request, response);
     }
 
     private void showRevenue(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         request.setAttribute("totalRevenue", 5000000); 
-        request.getRequestDispatcher("/admin/revenue_report.jsp").forward(request, response);
+        // SỬA CHÍNH XÁC: Trỏ vào thư mục report
+        request.getRequestDispatcher("/report/revenue_report.jsp").forward(request, response);
     }
 
     private void showExpiry(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
-        request.getRequestDispatcher("/admin/expiry_report.jsp").forward(request, response);
+        // SỬA CHÍNH XÁC: Trỏ vào thư mục report
+        request.getRequestDispatcher("/report/expiry_report.jsp").forward(request, response);
     }
 
     @Override

@@ -1,4 +1,4 @@
-package dao; // Khớp với thư mục chứa file DB.java của bạn
+package dao;
 
 import com.example.model.InventoryReport;
 import java.sql.*;
@@ -8,24 +8,29 @@ import java.util.List;
 public class ReportDAO {
     public List<InventoryReport> getInventoryData() {
         List<InventoryReport> list = new ArrayList<>();
-        // Lưu ý: Sửa lại tên bảng 'Product' và 'Category' cho khớp với MySQL của bạn
-        String sql = "SELECT p.id, p.name, c.name as catName, p.quantity, p.unit " +
-                     "FROM product p JOIN category c ON p.category_id = c.id";
+        
+        // SQL dùng tên cột gốc trong DB của bạn
+        String sql = "SELECT t.MaThuoc, t.TenThuoc, d.TenLoai, t.SoLuong, t.DonViTinh " +
+                     "FROM thuoc t " +
+                     "JOIN danhmuc d ON t.MaDanhMuc = d.MaDanhMuc";
         
         try (Connection conn = DB.getConnection();
              PreparedStatement st = conn.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             
             while (rs.next()) {
-                list.add(new InventoryReport(
-                    rs.getString("id"),
-                    rs.getString("name"),
-                    rs.getString("catName"),
-                    rs.getInt("quantity"),
-                    rs.getString("unit")
-                ));
+                // Lấy dữ liệu bằng tên cột Tiếng Việt chính xác trong MySQL
+                String ma = rs.getString("MaThuoc");
+                String ten = rs.getString("TenThuoc");
+                String loai = rs.getString("TenLoai");
+                int sl = rs.getInt("SoLuong");
+                String dvt = rs.getString("DonViTinh");
+
+                // Đổ vào Constructor của Model (productId, productName, categoryName, stockQuantity, unit)
+                list.add(new InventoryReport(ma, ten, loai, sl, dvt));
             }
         } catch (SQLException e) {
+            System.err.println("Lỗi SQL: " + e.getMessage());
             e.printStackTrace();
         }
         return list;
