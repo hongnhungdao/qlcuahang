@@ -2,13 +2,15 @@ package model;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.math.BigDecimal;
 
 public class Import {
     private String id;                // mapn
     private Timestamp importDate;   // ngaynhap
-    private double totalAmount;    // tongtien
+    private BigDecimal totalAmount;    // tongtien
     private String supplierName;   // tenncc (lấy từ JOIN)
     private String creator;
+  
     
     // Một phiếu nhập chứa nhiều chi tiết thuốc
     private List<ImportDetail> details;
@@ -22,8 +24,8 @@ public class Import {
     public Timestamp getImportDate() { return importDate; }
     public void setImportDate(Timestamp importDate) { this.importDate = importDate; }
 
-    public double getTotalAmount() { return totalAmount; }
-    public void setTotalAmount(double totalAmount) { this.totalAmount = totalAmount; }
+    public BigDecimal getTotalAmount() { return totalAmount; }
+    public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
 
     public String getSupplierName() { return supplierName; }
     public void setSupplierName(String supplierName) { this.supplierName = supplierName; }
@@ -33,4 +35,5 @@ public class Import {
     
     public String getCreator() {return creator;}
     public void setCreator(String creator) {this.creator = creator;}
+
 }

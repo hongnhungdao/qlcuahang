@@ -6,7 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Customer;
 import java.time.LocalDate;
-import dao.DB; // Đảm bảo đúng package chứa lớp kết nối DB của bạn
+import java.math.BigDecimal;
+import dao.DB; 
 
 public class CustomerDAO {
 
@@ -24,8 +25,8 @@ public class CustomerDAO {
                 c.setFullName(rs.getString("HoTen"));
                 c.setPhone(rs.getString("SoDienThoai"));
                 c.setAddress("Chưa có địa chỉ");
-                c.setTotalPurchase(rs.getDouble("TongChiTieu")); 
-                c.setYearlyPoints(rs.getDouble("DiemXepHang"));  
+                c.setTotalPurchase(rs.getBigDecimal("TongChiTieu")); // Đã đổi sang BigDecimal
+                c.setYearlyPoints(rs.getBigDecimal("DiemXepHang"));  // Đã đổi sang BigDecimal
                 c.setRank(rs.getString("HangThanhVien"));        
                 c.setUpdatedYear(rs.getInt("NamCapNhat"));      
                 list.add(c);
@@ -36,8 +37,8 @@ public class CustomerDAO {
         return list;
     }
 
-    // 2. TỰ ĐỘNG CẬP NHẬT HẠNG (Nâng cấp logic reset năm mới)
-    public void autoCheckAndUpdateRank(String maKH, double amount) {
+    // 2. TỰ ĐỘNG CẬP NHẬT HẠNG (Sử dụng BigDecimal)
+    public void autoCheckAndUpdateRank(String maKH, BigDecimal amount) {
         if ("KH000".equals(maKH)) return; 
 
         int currentYear = LocalDate.now().getYear();
@@ -52,24 +53,29 @@ public class CustomerDAO {
             ResultSet rs = psSel.executeQuery();
             
             if (rs.next()) {
-                double currentYearPoints = rs.getDouble("DiemXepHang");
+                BigDecimal currentYearPoints = rs.getBigDecimal("DiemXepHang");
                 int lastUpdateYear = rs.getInt("NamCapNhat");
 
+                // Nếu sang năm mới, reset điểm năm về 0
                 if (currentYear > lastUpdateYear) {
-                    currentYearPoints = 0;
+                    currentYearPoints = BigDecimal.ZERO;
                 }
 
-                double newYearPoints = currentYearPoints + amount;
+                // Điểm mới = Điểm cũ + Số tiền vừa mua
+                BigDecimal newYearPoints = currentYearPoints.add(amount);
                 
-                // Logic tính hạng: Vàng (>=7tr), Bạc (>=4tr), Đồng (<4tr)
-                // Lưu ý: Tên hạng phải khớp với 'targetLevel' bạn nhập ở trang khuyến mãi (Bac, Vang)
+                // Logic tính hạng dùng BigDecimal.compareTo
+                // Vàng (>= 7.000.000), Bạc (>= 4.000.000), Đồng (< 4.000.000)
                 String newRank = "Đồng";
-                if (newYearPoints >= 7000000) newRank = "Vàng";
-                else if (newYearPoints >= 4000000) newRank = "Bạc";
+                if (newYearPoints.compareTo(new BigDecimal("7000000")) >= 0) {
+                    newRank = "Vàng";
+                } else if (newYearPoints.compareTo(new BigDecimal("4000000")) >= 0) {
+                    newRank = "Bạc";
+                }
 
                 try (PreparedStatement psUp = conn.prepareStatement(sqlUpdate)) {
-                    psUp.setDouble(1, amount);       
-                    psUp.setDouble(2, newYearPoints); 
+                    psUp.setBigDecimal(1, amount);       
+                    psUp.setBigDecimal(2, newYearPoints); 
                     psUp.setString(3, newRank);
                     psUp.setInt(4, currentYear);
                     psUp.setString(5, maKH);
@@ -81,7 +87,7 @@ public class CustomerDAO {
         }
     }
 
-    // 3. Tự động sinh mã KH
+    // 3. Tự động sinh mã KH (Giữ nguyên logic String)
     public String generateNewMaKH() {
         String sql = "SELECT MaKH FROM khachhang WHERE MaKH LIKE 'KH%' AND MaKH != 'KH000' "
                    + "ORDER BY CAST(SUBSTRING(MaKH, 3) AS UNSIGNED) DESC LIMIT 1";
@@ -113,7 +119,6 @@ public class CustomerDAO {
         return null;
     }
 
-    // Lấy Tên bằng SĐT
     public String getCustomerNameByPhone(String phone) {
         String name = null;
         String sql = "SELECT HoTen FROM khachhang WHERE SoDienThoai = ?";
@@ -131,7 +136,6 @@ public class CustomerDAO {
         return name;
     }
 
-    // --- MỚI: Lấy Hạng thành viên bằng SĐT (Để phục vụ Khuyến mãi) ---
     public String getMemberLevelByPhone(String phone) {
         String level = null;
         String sql = "SELECT HangThanhVien FROM khachhang WHERE SoDienThoai = ?";
@@ -146,10 +150,10 @@ public class CustomerDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return level; // Trả về 'Bac', 'Vang' hoặc 'Đồng'
+        return level;
     }
 
-    // 5. Thêm/Sửa/Xóa
+    // 5. Thêm/Sửa/Xóa (Cập nhật setBigDecimal cho các giá trị khởi tạo)
     public boolean insertCustomer(String customerId, String fullName, String phone) {
         String sql = "INSERT INTO khachhang (MaKH, HoTen, SoDienThoai, HangThanhVien, NamCapNhat, TongChiTieu, DiemXepHang) "
                    + "VALUES (?, ?, ?, 'Đồng', ?, 0, 0)";
@@ -159,6 +163,7 @@ public class CustomerDAO {
             ps.setString(2, fullName);
             ps.setString(3, phone);
             ps.setInt(4, LocalDate.now().getYear());
+            // Lưu ý: SQL trên dùng giá trị cứng 0 cho tiền, MySQL tự hiểu là 0.00
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); }
         return false;
@@ -176,7 +181,7 @@ public class CustomerDAO {
         return false;
     }
 
-    // Xóa an toàn: Chuyển dữ liệu liên quan về KH000 trước khi xóa
+    // Xóa an toàn: Chuyển dữ liệu tiền tệ (BigDecimal) về KH000 trước khi xóa
     public boolean delete(String id) {
         if (id == null || "KH000".equals(id)) return false;
 
@@ -190,15 +195,17 @@ public class CustomerDAO {
             conn = DB.getConnection();
             conn.setAutoCommit(false); 
 
-            double moneyToMove = 0;
+            BigDecimal moneyToMove = BigDecimal.ZERO;
             try (PreparedStatement ps = conn.prepareStatement(sqlGetMoney)) {
                 ps.setString(1, id);
                 ResultSet rs = ps.executeQuery();
-                if (rs.next()) moneyToMove = rs.getDouble("TongChiTieu");
+                if (rs.next()) {
+                    moneyToMove = rs.getBigDecimal("TongChiTieu");
+                }
             }
 
             try (PreparedStatement ps = conn.prepareStatement(sqlAddMoney)) {
-                ps.setDouble(1, moneyToMove);
+                ps.setBigDecimal(1, moneyToMove); // Dùng setBigDecimal
                 ps.executeUpdate();
             }
 

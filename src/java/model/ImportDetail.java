@@ -1,5 +1,6 @@
 package model;
 import java.util.Date;
+import java.math.BigDecimal;
 
 public class ImportDetail {
     private String productId;    // MaThuoc
@@ -9,12 +10,13 @@ public class ImportDetail {
     private Date expiryDate;     // HanSuDung
     private int quantity;        // SoLuongNhap
     private String unit;
-    private double importPrice;  // GiaNhap
-    private double totalPrice;   // ThanhTien
+    private BigDecimal importPrice;  // GiaNhap
+    private BigDecimal totalPrice;   // ThanhTien
+    private BigDecimal salePrice;
 
     public ImportDetail() {}
 
-    public ImportDetail(String productId, String productName, String batchId, Date manufacturingDate, Date expiryDate, int quantity,String unit, double importPrice, double totalPrice) {
+    public ImportDetail(String productId, String productName, String batchId, Date manufacturingDate, Date expiryDate, int quantity,String unit, BigDecimal importPrice, BigDecimal totalPrice) {
         this.productId = productId;
         this.productName = productName;
         this.batchId = batchId;
@@ -48,9 +50,17 @@ public class ImportDetail {
     public String getUnit() { return unit; }
     public void setUnit(String unit) { this.unit = unit; }
 
-    public double getImportPrice() { return importPrice; }
-    public void setImportPrice(double importPrice) { this.importPrice = importPrice; }
+    public BigDecimal getImportPrice() { return importPrice; }
+    public void setImportPrice(BigDecimal importPrice) { this.importPrice = importPrice; }
 
-    public double getTotalPrice() { return totalPrice; }
-    public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+    public BigDecimal getTotalPrice() { return totalPrice; }
+    public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
+
+    public BigDecimal getSalePrice() {
+        return salePrice;
+    }
+
+    public void setSalePrice(BigDecimal salePrice) {
+        this.salePrice = salePrice;
+    }
 }

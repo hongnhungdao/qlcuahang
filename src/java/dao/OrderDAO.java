@@ -1,3 +1,5 @@
+
+
 package dao;
 
 import java.sql.*;
@@ -5,71 +7,82 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Order;
 import model.OrderDetail;
+import java.math.BigDecimal;
 
 public class OrderDAO {
 
     /**
-     * 1. LƯU HÓA ĐƠN (SỬA LỖI MẤT DỮ LIỆU)
-     * Dùng setAutoCommit(true) để dữ liệu ghi xuống XAMPP ngay lập tức
+     * 1. LƯU HÓA ĐƠN (Gồm Hóa đơn, Chi tiết và Trừ kho)
      */
-    public boolean insertOrder(String maHD, String maNV, String maKH, double total, List<OrderDetail> details, Timestamp ngayBan, String promoGift) {
+    public boolean insertOrder(Order order, List<OrderDetail> details, String employeeId) {
         Connection conn = null;
         try {
             conn = DB.getConnection();
-            if (conn == null) return false;
-            
-            conn.setAutoCommit(true); 
+            conn.setAutoCommit(false); // Bắt đầu Transaction
 
-            // Bước A: Lưu Hóa đơn tổng
-            String sqlHD = "INSERT INTO hoadon (MaHD, MaNV, MaKH, NgayBan, TongTien, QuaTang) VALUES (?, ?, ?, ?, ?, ?)";
-            try (PreparedStatement psHD = conn.prepareStatement(sqlHD)) {
-                psHD.setString(1, maHD);
-                psHD.setString(2, maNV);
-                psHD.setString(3, maKH);
-                psHD.setTimestamp(4, ngayBan);
-                psHD.setDouble(5, total);
-                psHD.setString(6, promoGift); 
-                psHD.executeUpdate(); 
+            // 1. Chèn vào bảng hoadon
+            String sqlOrder = "INSERT INTO hoadon (MaHD, MaNV, MaKH, NgayBan, TongTien, QuaTang) VALUES (?, ?, ?, ?, ?, ?)";
+            try (PreparedStatement psHD = conn.prepareStatement(sqlOrder)) {
+                psHD.setString(1, order.getOrderId());
+                psHD.setString(2, employeeId);
+                psHD.setString(3, order.getCustomerId());
+                psHD.setTimestamp(4, order.getOrderDate());
+                psHD.setBigDecimal(5, order.getTotalAmount());
+                psHD.setString(6, order.getpromoGift());
+                psHD.executeUpdate();
             }
 
-            // Bước B: Lưu Chi tiết & Trừ kho
-            String sqlCT = "INSERT INTO chitiethoadon (MaHD, MaThuoc, MaLo, DonViTinh, SoLuongBan, GiaBan, ThanhTien) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            String sqlStock = "UPDATE lothuoc SET SoLuongTon = SoLuongTon - ? WHERE MaLo = ? AND MaThuoc = ?";
+            // 2. Chuẩn bị SQL cho Chi tiết và Trừ kho
+            String sqlDetail = "INSERT INTO chitiethoadon (MaHD, MaThuoc, MaLo, DonViTinh, SoLuongBan, GiaBan, ThanhTien) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            String sqlUpdateStock = "UPDATE lothuoc SET SoLuongTon = SoLuongTon - ? WHERE MaLo = ? AND MaThuoc = ?";
 
-            try (PreparedStatement psCT = conn.prepareStatement(sqlCT);
-                 PreparedStatement psStock = conn.prepareStatement(sqlStock)) {
+            try (PreparedStatement psDT = conn.prepareStatement(sqlDetail);
+                 PreparedStatement psStock = conn.prepareStatement(sqlUpdateStock)) {
                 
                 for (OrderDetail d : details) {
-                    psCT.setString(1, maHD);
-                    psCT.setString(2, d.getProductId());
-                    String batch = (d.getBatchId() != null && !d.getBatchId().isEmpty()) ? d.getBatchId() : "L001";
-                    psCT.setString(3, batch);
-                    psCT.setString(4, d.getUnit());
-                    psCT.setInt(5, d.getQuantity()); 
-                    psCT.setDouble(6, d.getPrice());
-                    psCT.setDouble(7, d.getTotalPrice());
-                    psCT.executeUpdate();
+                    // Kiểm tra null để tránh lỗi NullPointerException khi .trim()
+                    String productId = (d.getProductId() != null) ? d.getProductId().trim() : "";
+                    String batchId = (d.getBatchId() != null) ? d.getBatchId().trim() : "";
 
+                    if (productId.isEmpty() || batchId.isEmpty()) continue;
+
+                    // Thêm vào Batch Chi tiết hóa đơn
+                    psDT.setString(1, order.getOrderId());
+                    psDT.setString(2, productId);
+                    psDT.setString(3, batchId);
+                    psDT.setString(4, d.getUnit());
+                    psDT.setInt(5, d.getQuantity());
+                    psDT.setBigDecimal(6, d.getPrice());
+                    psDT.setBigDecimal(7, d.getTotalPrice());
+                    psDT.addBatch();
+
+                    // Thêm vào Batch Cập nhật kho (Khớp: SoLuongTon - ? WHERE MaLo = ? AND MaThuoc = ?)
                     psStock.setInt(1, d.getQuantity());
-                    psStock.setString(2, batch);
-                    psStock.setString(3, d.getProductId());
-                    psStock.executeUpdate();
+                    psStock.setString(2, batchId);
+                    psStock.setString(3, productId);
+                    psStock.addBatch();
+                    
                 }
+
+                // Thực thi hàng loạt
+                int[] detailResults = psDT.executeBatch();
+                int[] stockResults = psStock.executeBatch();
+
             }
 
-            // Bước C: Cập nhật khách hàng
-            String sqlUpdateKH = "UPDATE khachhang SET TongChiTieu = TongChiTieu + ?, DiemXepHang = DiemXepHang + ? WHERE MaKH = ?";
-            try (PreparedStatement psKH = conn.prepareStatement(sqlUpdateKH)) {
-                psKH.setDouble(1, total);
-                psKH.setDouble(2, total); 
-                psKH.setString(3, maKH);
-                psKH.executeUpdate();
-            }
-
-            System.out.println(">>> SUCCESS: Da luu vinh vien " + maHD);
+            conn.commit(); // Lưu tất cả thay đổi vào DB
+            System.out.println("SUCCESS: Luu hoa don " + order.getOrderId() + " thanh cong!");
             return true;
 
         } catch (Exception e) {
+            if (conn != null) {
+                try {
+                    conn.rollback(); // Nếu lỗi bất kỳ bước nào, thu hồi lại toàn bộ
+                    System.err.println("ROLLBACK: Da thu hoi du lieu do co loi xay ra!");
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             e.printStackTrace();
             return false;
         } finally {
@@ -80,47 +93,52 @@ public class OrderDAO {
     }
 
     /**
-     * 2. LẤY THÔNG TIN HÓA ĐƠN
+     * 2. LẤY THÔNG TIN HÓA ĐƠN THEO ID
      */
-    public Order getOrderByMaHD(String maHD) {
-        // Truy vấn lấy cả thông tin khách hàng và quà tặng từ bảng hoadon
-        String sql = "SELECT h.*, k.HoTen FROM hoadon h JOIN khachhang k ON h.MaKH = k.MaKH WHERE h.MaHD = ?";
+
+    public Order getOrderById(String orderId) {
+        // Logic: Join bảng hoadon với khachhang và nhanvien để lấy tên thay vì chỉ lấy mã
+        String sql = "SELECT h.*, k.HoTen as TenKH, n.HoTen as TenNV " +
+                     "FROM hoadon h " +
+                     "LEFT JOIN khachhang k ON h.MaKH = k.MaKH " +
+                     "LEFT JOIN nhanvien n ON h.MaNV = n.MaNV " +
+                     "WHERE h.MaHD = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, maHD);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Order o = new Order();
-                    o.setOrderId(rs.getString("MaHD"));
-                    o.setOrderDate(rs.getTimestamp("NgayBan"));
-                    o.setCustomerId(rs.getString("MaKH"));
-                    o.setCustomerName(rs.getString("HoTen")); 
-                    o.setTotalAmount(rs.getDouble("TongTien"));
-                    o.setpromoGift(rs.getString("QuaTang")); 
-                    return o;
-                }
+            ps.setString(1, orderId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                Order o = new Order();
+                o.setOrderId(rs.getString("MaHD"));
+                o.setOrderDate(rs.getTimestamp("NgayBan"));
+                o.setTotalAmount(rs.getBigDecimal("TongTien"));
+                o.setpromoGift(rs.getString("QuaTang"));
+                // Gán tên thay vì gán mã
+                o.setCustomerName(rs.getString("TenKH")); 
+                o.setEmployeeName(rs.getString("TenNV"));
+                return o;
             }
         } catch (Exception e) { e.printStackTrace(); }
         return null;
     }
-
     /**
-     * 3. LẤY CHI TIẾT HÓA ĐƠN (Hàm này giúp hết gạch đỏ bên Servlet)
+     * 3. LẤY DANH SÁCH CHI TIẾT CỦA MỘT HÓA ĐƠN
      */
-    public List<OrderDetail> getDetailsByMaHD(String maHD) {
+    public List<OrderDetail> getDetailsByOrderId(String orderId) {
         List<OrderDetail> list = new ArrayList<>();
         String sql = "SELECT ct.*, t.TenThuoc FROM chitiethoadon ct JOIN thuoc t ON ct.MaThuoc = t.MaThuoc WHERE ct.MaHD = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, maHD);
+            ps.setString(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     OrderDetail d = new OrderDetail();
+                    d.setProductId(rs.getString("MaThuoc")); // Gán lại để hiển thị nếu cần
                     d.setProductName(rs.getString("TenThuoc"));
                     d.setUnit(rs.getString("DonViTinh"));
                     d.setQuantity(rs.getInt("SoLuongBan"));
-                    d.setPrice(rs.getDouble("GiaBan"));
-                    d.setTotalPrice(rs.getDouble("ThanhTien"));
+                    d.setPrice(rs.getBigDecimal("GiaBan"));
+                    d.setTotalPrice(rs.getBigDecimal("ThanhTien"));
                     list.add(d);
                 }
             }
@@ -129,7 +147,7 @@ public class OrderDAO {
     }
 
     /**
-     * 4. LẤY LỊCH SỬ GIAO DỊCH
+     * 4. LẤY LỊCH SỬ HÓA ĐƠN THEO NGÀY
      */
     public List<Order> getOrderHistory(String startDate, String endDate) {
         List<Order> list = new ArrayList<>();
@@ -143,11 +161,11 @@ public class OrderDAO {
                 while (rs.next()) {
                     Order o = new Order();
                     o.setOrderId(rs.getString("MaHD"));
-                    o.setOrderDate(rs.getTimestamp("NgayBan")); 
+                    o.setOrderDate(rs.getTimestamp("NgayBan"));
                     o.setCustomerId(rs.getString("MaKH"));
                     o.setCustomerName(rs.getString("HoTen"));
-                    o.setTotalAmount(rs.getDouble("TongTien"));
-                    o.setpromoGift(rs.getString("QuaTang")); 
+                    o.setTotalAmount(rs.getBigDecimal("TongTien"));
+                    o.setpromoGift(rs.getString("QuaTang"));
                     list.add(o);
                 }
             }
@@ -156,11 +174,11 @@ public class OrderDAO {
     }
 
     /**
-     * 5. SINH MÃ HÓA ĐƠN
+     * 5. SINH MÃ HÓA ĐƠN TỰ ĐỘNG
      */
-    public String generateNewMaHD() {
+    public String generateNewOrderId() {
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyMMddHHmmss");
-        return "HD" + now.format(formatter); 
+        java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+        return "HD" + now.format(formatter);
     }
 }

@@ -4,6 +4,7 @@ import dao.ProductDAO;
 import model.Product;
 import model.Category;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -69,10 +70,16 @@ public class ProductServlet extends HttpServlet {
                         p.setConversionRate((rateStr != null && !rateStr.isEmpty()) ? Integer.parseInt(rateStr) : 0);
                         
                         String priceStr = request.getParameter("price");
-                        p.setPrice((priceStr != null && !priceStr.isEmpty()) ? Double.parseDouble(priceStr) : 0.0);
+                        if (priceStr != null && !priceStr.isEmpty()) {
+                            // Chuyển đổi sang BigDecimal, xóa bớt khoảng trắng nếu có
+                            p.setPrice(new BigDecimal(priceStr.trim()));
+                        } else {
+                            p.setPrice(BigDecimal.ZERO);
+                        }
                     } catch (Exception e) {
                         p.setConversionRate(0);
-                        p.setPrice(0.0);
+                        p.setPrice(BigDecimal.ZERO);
+                        System.err.println("Lỗi chuyển đổi số tại ProductServlet: " + e.getMessage());
                     }
 
                     // Tách riêng Thành phần và Mô tả

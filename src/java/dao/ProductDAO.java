@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 
 public class ProductDAO {
 
@@ -24,7 +25,7 @@ public class ProductDAO {
                 rs.getString("DonViCoBan"),
                 rs.getString("DonViLon"),
                 rs.getInt("TyLeQuyDoi"),
-                rs.getDouble("GiaBan"),
+                rs.getBigDecimal("GiaBan"),
                 rs.getString("MoTa"),
                 rs.getString("CachDung"),
                 rs.getString("ThanhPhan"),
@@ -38,16 +39,23 @@ public class ProductDAO {
 
     public List<Product> getAllProducts() {
         List<Product> list = new ArrayList<>();
-        String query = "SELECT * FROM Thuoc";
+        // Truy vấn đúng tên các cột trong bảng Thuoc của bạn
+        String sql = "SELECT MaThuoc, TenThuoc, MaNCC, DonViCoBan, DonViLon FROM Thuoc"; 
+
         try (Connection conn = DB.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
-                list.add(mapProduct(rs));
+                Product p = new Product();
+                p.setId(rs.getString("MaThuoc"));
+                p.setName(rs.getString("TenThuoc"));
+                p.setSupplierId(rs.getString("MaNCC"));
+                p.setUnit(rs.getString("DonViCoBan"));
+                p.setUnit(rs.getString("DonViLon"));
+                 
+                list.add(p);
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
 
@@ -110,7 +118,7 @@ public class ProductDAO {
             ps.setString(5, p.getBaseUnit());
             ps.setString(6, p.getUnit());
             ps.setInt(7, p.getConversionRate());
-            ps.setDouble(8, p.getPrice());
+            ps.setBigDecimal(8, p.getPrice());
             ps.setString(9, p.getDescription());
             ps.setString(10, p.getUsage());
             ps.setString(11, p.getIngredient());
@@ -132,7 +140,7 @@ public class ProductDAO {
             ps.setString(4, p.getBaseUnit());
             ps.setString(5, p.getUnit());
             ps.setInt(6, p.getConversionRate());
-            ps.setDouble(7, p.getPrice());
+            ps.setBigDecimal(7, p.getPrice());
             ps.setString(8, p.getDescription());
             ps.setString(9, p.getUsage());
             ps.setString(10, p.getIngredient());
@@ -172,7 +180,7 @@ public class ProductDAO {
                         rs.getString("MaDM"),
                         rs.getString("TenLoai"),
                         rs.getString("CongDungChinh"),
-                        rs.getDouble("TiLeLoiNhuan")
+                        rs.getBigDecimal("TiLeLoiNhuan")
                 ));
             }
         } catch (Exception e) {
@@ -193,7 +201,7 @@ public class ProductDAO {
                             rs.getString("MaDM"),
                             rs.getString("TenLoai"),
                             rs.getString("CongDungChinh"),
-                            rs.getDouble("TiLeLoiNhuan")
+                            rs.getBigDecimal("TiLeLoiNhuan")
                     ));
                 }
             }
@@ -315,32 +323,38 @@ public List<String> getLargeUnits() {
         return list;
     }
     
-    public List<Batch> getAvailableBatches(String productId, int quantityNeeded) {
-    List<Batch> selectedBatches = new ArrayList<>();
-    // Sắp xếp HSD tăng dần (ASC) để lấy hạn gần nhất trước
-    String sql = "SELECT * FROM lothuoc WHERE MaThuoc = ? AND SoLuongTon > 0 ORDER BY HSD ASC";
-    
-    try (Connection conn = new DB().getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql)) {
-        ps.setString(1, productId);
-        ResultSet rs = ps.executeQuery();
-        
-        int remaining = quantityNeeded;
-        while (rs.next() && remaining > 0) {
-            int stock = rs.getInt("SoLuongTon");
-            int take = Math.min(stock, remaining); // Lấy tối đa số lượng cần hoặc số lượng đang có
-            
-            Batch b = new Batch();
-            b.setBatchId(rs.getString("MaLo"));
-            b.setQuantityToSell(take); 
-            // ... set các thông tin khác
-            
-            selectedBatches.add(b);
-            remaining -= take;
-        }
-    } catch (Exception e) { e.printStackTrace(); }
-    return selectedBatches; // Trả về danh sách các lô cần xuất kho
-}
 
+    public List<Batch> getAvailableBatches(String productId, int quantityNeeded) {
+        List<Batch> selectedBatches = new ArrayList<>();
+        // Sắp xếp HSD tăng dần (ASC) - Lô nào sắp hết hạn thì lấy trước (FEFO)
+        String sql = "SELECT MaLo, MaThuoc, SoLuongTon, GiaBan, HSD FROM lothuoc " +
+                     "WHERE MaThuoc = ? AND SoLuongTon > 0 ORDER BY HSD ASC";
+
+        try (Connection conn = new DB().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, productId);
+            ResultSet rs = ps.executeQuery();
+
+            int remaining = quantityNeeded;
+            while (rs.next() && remaining > 0) {
+                int stock = rs.getInt("SoLuongTon");
+                int take = Math.min(stock, remaining); // Lấy số lượng cần hoặc số lượng đang có
+
+                Batch b = new Batch();
+                b.setBatchId(rs.getString("MaLo"));
+                b.setProductId(rs.getString("MaThuoc"));
+                b.setQuantityToSell(take); // Số lượng trích ra từ lô này
+                b.setSalePrice(rs.getBigDecimal("GiaBan"));
+                b.setExpiryDate(rs.getDate("HSD"));
+
+                selectedBatches.add(b);
+                remaining -= take; // Trừ bớt số lượng cần tìm
+            }
+        } catch (Exception e) { 
+            e.printStackTrace(); 
+        }
+        return selectedBatches; 
+    }
 
 }

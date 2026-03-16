@@ -1,5 +1,6 @@
 
 package model;
+import java.math.BigDecimal;
 
 public class OrderDetail {
     private String productId;
@@ -7,18 +8,23 @@ public class OrderDetail {
     private String batchId;
     private String unit;
     private int quantity;
-    private double price;
-    private double totalPrice;
+    private BigDecimal price;
+    private BigDecimal totalPrice;
+    
 
     public OrderDetail() {}
 
-    public OrderDetail(String productId, String batchId, String unit, int quantity, double price) {
+    public OrderDetail(String productId, String batchId, String unit, int quantity, BigDecimal price) {
         this.productId = productId;
         this.batchId = batchId;
         this.unit = unit;
         this.quantity = quantity;
         this.price = price;
-        this.totalPrice = (double) quantity * price; 
+        if (price != null) {
+            this.totalPrice = price.multiply(new BigDecimal(quantity));
+        } else {
+            this.totalPrice = BigDecimal.ZERO;
+        } 
     }
 
     public String getProductId() { return productId; }
@@ -30,9 +36,21 @@ public class OrderDetail {
     public String getUnit() { return unit; }
     public void setUnit(String unit) { this.unit = unit; }
     public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
-    public double getTotalPrice() { return totalPrice; }
-    public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+    public void setQuantity(int quantity) { 
+        this.quantity = quantity;
+        // Cập nhật lại totalPrice khi số lượng thay đổi
+        if (this.price != null) {
+            this.totalPrice = this.price.multiply(new BigDecimal(quantity));
+        }
+    }    
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { 
+            this.price = price;
+            // Cập nhật lại totalPrice khi giá thay đổi
+            if (price != null) {
+                this.totalPrice = price.multiply(new BigDecimal(this.quantity));
+            }
+    }
+    public BigDecimal getTotalPrice() { return totalPrice; }
+    public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
 }

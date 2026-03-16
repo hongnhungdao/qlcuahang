@@ -1,16 +1,18 @@
 package model;
 
+import java.math.BigDecimal;
+
 public class Category {
     private String id;
     private String name;
     // Bổ sung thêm trường mô tả công dụng chính
     private String description; 
-    private double profitMargin;
+    private BigDecimal profitMargin;
 
     public Category() {}
 
     
-    public Category(String id, String name, String description,double profitMargin ) {
+    public Category(String id, String name, String description,BigDecimal profitMargin ) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -33,6 +35,6 @@ public class Category {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     
-    public double getProfitMargin() { return profitMargin; }
-    public void setProfitMargin(double profitMargin) { this.profitMargin = profitMargin; }
+    public BigDecimal getProfitMargin() { return profitMargin; }
+    public void setProfitMargin(BigDecimal profitMargin) { this.profitMargin = profitMargin; }
 }

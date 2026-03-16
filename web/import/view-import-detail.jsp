@@ -56,7 +56,6 @@
                 <p class="text-muted">Mã giao dịch: <strong>${importMaster.id}</strong></p>
             </div>
             <div class="col-md-6 text-md-end">
-                <div class="badge bg-success p-2 px-3 mb-2">ĐÃ HOÀN THÀNH</div>
                 <p class="small text-muted mb-0">Ngày nhập: <fmt:formatDate value="${importMaster.importDate}" pattern="dd/MM/yyyy HH:mm"/></p>
             </div>
         </div>

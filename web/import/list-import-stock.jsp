@@ -94,26 +94,6 @@
 </div>
 
 <div class="container mb-5">
-<!--    <div class="row mb-4 g-3">
-        <div class="col-md-4">
-            <div class="stat-card-simple">
-                <div class="stat-label">TỔNG SỐ PHIẾU NHẬP</div>
-                <div class="stat-value">${importHistory.size()} Phiếu</div>
-            </div>
-        </div>
-        <div class="col-md-8">
-            <div class="stat-card-simple stat-card-success">
-                <div class="stat-label" style="color: var(--success-color);">TỔNG GIÁ TRỊ NHẬP KHO</div>
-                <div class="stat-value">
-                    <c:set var="totalVal" value="0" />
-                    <c:forEach var="item" items="${importHistory}">
-                        <c:set var="totalVal" value="${totalVal + item.totalAmount}" />
-                    </c:forEach>
-                    <fmt:formatNumber value="${totalVal}" type="number" /> <small>VNĐ</small>
-                </div>
-            </div>
-        </div>
-    </div>-->
 
     <div class="filter-box no-print">
         <form action="ProviderServlet" method="GET" class="row align-items-end g-2">
@@ -151,7 +131,6 @@
                         <th>Nhà cung cấp</th>
                         <th>Thời gian</th>
                         <th class="text-end">Tổng tiền</th>
-                        <th class="text-center">Trạng thái</th>
                         <th class="text-center no-print">Thao tác</th>
                     </tr>
                 </thead>
@@ -167,9 +146,6 @@
                             </td>
                             <td class="text-end fw-bold text-danger">
                                 <fmt:formatNumber value="${p.totalAmount}" type="number" /> ₫
-                            </td>
-                            <td class="text-center">
-                                <span class="status-badge">Đã nhập kho</span>
                             </td>
                             <td class="text-center no-print">
                                 <a href="ProviderServlet?action=viewDetail&id=${p.id}" class="btn btn-sm btn-light border text-primary fw-bold">

@@ -5,13 +5,15 @@
 
 package model;
 
+import java.math.BigDecimal;
+
 public class Customer {
     private String customerId;    // maKH
     private String fullName;      // hoTen
     private String phone;         // soDienThoai
     private String address;       // diaChi
-    private double totalPurchase; // TongChiTieu (Vĩnh viễn - Hiện ở Cập nhật thông tin)
-    private double yearlyPoints;  // DiemXepHang (Theo năm - Hiện ở Tra cứu hạng)
+    private BigDecimal totalPurchase; // TongChiTieu (Vĩnh viễn - Hiện ở Cập nhật thông tin)
+    private BigDecimal yearlyPoints;  // DiemXepHang (Theo năm - Hiện ở Tra cứu hạng)
     private String rank;          // HangThanhVien (Vàng, Bạc, Đồng)
     private int updatedYear;      // NamCapNhat
 
@@ -19,7 +21,7 @@ public class Customer {
 
     // Constructor đầy đủ để dùng trong DAO
     public Customer(String customerId, String fullName, String phone, String address, 
-                    double totalPurchase, double yearlyPoints, String rank, int updatedYear) {
+                    BigDecimal totalPurchase, BigDecimal yearlyPoints, String rank, int updatedYear) {
         this.customerId = customerId;
         this.fullName = fullName;
         this.phone = phone;
@@ -43,11 +45,11 @@ public class Customer {
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
 
-    public double getTotalPurchase() { return totalPurchase; }
-    public void setTotalPurchase(double totalPurchase) { this.totalPurchase = totalPurchase; }
+    public BigDecimal getTotalPurchase() { return totalPurchase; }
+    public void setTotalPurchase(BigDecimal totalPurchase) { this.totalPurchase = totalPurchase; }
 
-    public double getYearlyPoints() { return yearlyPoints; }
-    public void setYearlyPoints(double yearlyPoints) { this.yearlyPoints = yearlyPoints; }
+    public BigDecimal getYearlyPoints() { return yearlyPoints; }
+    public void setYearlyPoints(BigDecimal yearlyPoints) { this.yearlyPoints = yearlyPoints; }
 
     public String getRank() { return rank; }
     public void setRank(String rank) { this.rank = rank; }

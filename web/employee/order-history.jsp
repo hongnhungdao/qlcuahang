@@ -12,17 +12,20 @@
     
     <style>
         :root { --primary-color: #33cccc; }
-        .clickable-id { cursor: pointer; color: #0d6efd; font-weight: bold; transition: 0.2s; }
-        .clickable-id:hover { text-decoration: underline; color: #0a58ca; background-color: rgba(13, 110, 253, 0.05); border-radius: 4px; padding: 2px 4px; }
+        /* Khắc phục lỗi nhấp nháy: Không thay đổi padding khi hover */
+        .clickable-id { cursor: pointer; color: #0d6efd; font-weight: bold; transition: 0.2s; display: inline-block; }
+        .clickable-id:hover { color: #0a58ca; text-decoration: underline; }
+        
         .modal-header { background-color: var(--primary-color); color: white; }
         .table-responsive { min-height: 350px; }
         .table thead th { background-color: #f8f9fa; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
         .badge-unit { font-weight: 500; font-size: 0.75rem; }
+        .info-label { color: #6c757d; font-size: 0.9rem; margin-bottom: 2px; }
+        .info-value { font-weight: 600; color: #333; }
     </style>
 </head>
 <body class="bg-light">
 
-    <%-- GỌI HEADER TỪ FILE CHUNG --%>
     <%@include file="../common/header.jspf" %>
     
     <div class="container mt-4 mb-5">
@@ -34,7 +37,6 @@
                 <span class="badge bg-secondary text-white">${history.size()} hóa đơn</span>
             </div>
             <div class="card-body">
-                <%-- Form lọc dữ liệu --%>
                 <form action="${pageContext.request.contextPath}/admin/orders" method="get" class="row g-3 mb-4">
                     <input type="hidden" name="action" value="history">
                     <div class="col-md-3">
@@ -89,24 +91,14 @@
                                     <td class="text-center">
                                         <div class="btn-group">
                                             <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadDetail('${o.orderId}')">
-                                                <i class="bi bi-info-circle"></i>
+                                                <i class="bi bi-info-circle"></i> Chi tiết
                                             </button>
-                                            <a href="${pageContext.request.contextPath}/admin/orders?action=export&maHD=${o.orderId}" 
-                                               target="_blank" class="btn btn-sm btn-outline-danger" title="Xuất PDF">
-                                                <i class="bi bi-file-earmark-pdf"></i> PDF
-                                            </a>
                                         </div>
                                     </td>
                                 </tr>
                             </c:forEach>
-                            
                             <c:if test="${empty history}">
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted py-5">
-                                        <i class="bi bi-inbox h1 d-block"></i>
-                                        Không tìm thấy hóa đơn nào trong khoảng thời gian được chọn.
-                                    </td>
-                                </tr>
+                                <tr><td colspan="5" class="text-center py-5 text-muted">Không có dữ liệu.</td></tr>
                             </c:if>
                         </tbody>
                     </table>
@@ -115,30 +107,43 @@
         </div>
     </div>
 
-    <%-- Modal chi tiết đơn hàng --%>
     <div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">
-                        <i class="bi bi-receipt"></i> CHI TIẾT ĐƠN HÀNG: <span id="mdMaHD" class="text-warning"></span>
+                        <i class="bi bi-receipt"></i> HÓA ĐƠN: <span id="mdMaHD" class="text-warning"></span>
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
+                    <div class="row mb-4 pb-3 border-bottom">
+                        <div class="col-md-4">
+                            <div class="info-label"><i class="bi bi-person"></i> Khách hàng</div>
+                            <div class="info-value" id="mdTenKH">---</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-label"><i class="bi bi-person-badge"></i> Nhân viên bán</div>
+                            <div class="info-value" id="mdTenNV">---</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-label"><i class="bi bi-gift"></i> Khuyến mãi</div>
+                            <div class="info-value text-success" id="mdQuaTang">Không có</div>
+                        </div>
+                    </div>
+
                     <div class="table-responsive" style="min-height: auto;">
                         <table class="table table-sm table-bordered align-middle">
                             <thead class="table-light">
                                 <tr class="text-center small">
                                     <th>Tên thuốc / Sản phẩm</th>
-                                    <th width="12%">SL</th>
+                                    <th width="12%">Số lượng</th>
                                     <th width="15%">Đơn vị</th>
                                     <th width="20%">Đơn giá</th>
                                     <th width="20%">Thành tiền</th>
                                 </tr>
                             </thead>
-                            <tbody id="mdBody">
-                                </tbody>
+                            <tbody id="mdBody"></tbody>
                         </table>
                     </div>
                     <div class="d-flex justify-content-end align-items-center mt-3 border-top pt-3">
@@ -149,83 +154,91 @@
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                    <a href="#" id="btnModalPrint" target="_blank" class="btn btn-danger">
-                        <i class="bi bi-printer"></i> In hóa đơn
-                    </a>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Đóng</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <%-- GỌI FOOTER TỪ FILE CHUNG --%>
     <%@include file="../common/footer.jspf" %>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script>
+        // Giữ nguyên khai báo biến toàn cục như code cũ của bạn
         const modalEl = document.getElementById('modalDetail');
         const bootstrapModal = new bootstrap.Modal(modalEl);
 
         function loadDetail(maHD) {
-            // Hiển thị trạng thái đang tải
+            // 1. Hiển thị mã HD và trạng thái loading
             document.getElementById('mdMaHD').innerText = maHD;
             document.getElementById('mdBody').innerHTML = `
                 <tr>
                     <td colspan="5" class="text-center py-4">
                         <div class="spinner-border spinner-border-sm text-primary"></div> 
-                        <span class="ms-2">Đang tải chi tiết sản phẩm...</span>
+                        <span class="ms-2">Đang tải dữ liệu...</span>
                     </td>
                 </tr>`;
-            
-            // Cập nhật link in cho modal
-            document.getElementById('btnModalPrint').href = `${pageContext.request.contextPath}/admin/orders?action=export&maHD=` + maHD;
-            
-            const url = `${pageContext.request.contextPath}/admin/orders?action=detail&maHD=` + maHD;
-            
+
+            // 2. URL gọi đến Servlet (Đảm bảo action=detail và tham số orderId)
+            const url = `${pageContext.request.contextPath}/admin/orders?action=detail&orderId=` + maHD;
+
             fetch(url)
                 .then(response => {
-                    if (!response.ok) throw new Error('Không thể kết nối đến máy chủ (Lỗi ' + response.status + ')');
+                    if (!response.ok) throw new Error('Lỗi mạng hoặc server (Mã: ' + response.status + ')');
                     return response.json();
                 })
                 .then(data => {
-                    if (!data || data.length === 0) {
-                        document.getElementById('mdBody').innerHTML = '<tr><td colspan="5" class="text-center text-muted">Không có dữ liệu chi tiết.</td></tr>';
+                    // LOGIC: data nhận về là { "order": {...}, "details": [...] }
+                    const order = data.order;
+                    const details = data.details || [];
+
+                    if (!order) {
+                        alert("Không tìm thấy thông tin đơn hàng!");
                         return;
                     }
 
+                    // 3. Đổ thông tin Header (Tên KH, NV, Quà tặng)
+                    if(document.getElementById('mdTenKH')) 
+                        document.getElementById('mdTenKH').innerText = order.customerName || "Khách vãng lai";
+                    if(document.getElementById('mdTenNV')) 
+                        document.getElementById('mdTenNV').innerText = order.employeeName || "Chưa xác định";
+                    if(document.getElementById('mdQuaTang')) 
+                        document.getElementById('mdQuaTang').innerText = order.promoGift || "Không có";
+
+                    // 4. Đổ danh sách sản phẩm vào bảng
                     let html = '', total = 0;
-                    data.forEach(item => {
+                    details.forEach(item => {
                         const subTotal = item.totalPrice || 0;
-                        const unitPrice = item.price || 0;
-                        const qty = item.quantity || 0;
-                        const unitName = item.unit || '---';
                         total += subTotal;
 
                         html += `
                             <tr>
                                 <td class="fw-medium">\${item.productName}</td>
-                                <td class="text-center">\${qty}</td>
+                                <td class="text-center">\${item.quantity}</td>
                                 <td class="text-center">
-                                    <span class="badge border text-dark badge-unit bg-light">\${unitName}</span>
+                                    <span class="badge border text-dark badge-unit bg-light">\${item.unit || ''}</span>
                                 </td>
-                                <td class="text-end">\${Math.round(unitPrice).toLocaleString('vi-VN')}</td>
+                                <td class="text-end">\${Math.round(item.price || 0).toLocaleString('vi-VN')}</td>
                                 <td class="text-end fw-bold text-primary">\${Math.round(subTotal).toLocaleString('vi-VN')}</td>
                             </tr>`;
                     });
 
                     document.getElementById('mdBody').innerHTML = html;
                     document.getElementById('mdTotal').innerText = Math.round(total).toLocaleString('vi-VN');
-                    
-                    // Hiển thị Modal
+
+                    // 5. Hiển thị Modal bằng biến đã khai báo ở trên
                     bootstrapModal.show();
                 })
                 .catch(error => {
                     console.error('Error:', error);
                     alert('Lỗi hệ thống: ' + error.message);
+                    document.getElementById('mdBody').innerHTML = '<tr><td colspan="5" class="text-center text-danger">Không thể tải dữ liệu.</td></tr>';
                 });
         }
     </script>
+
+
 </body>
 </html>

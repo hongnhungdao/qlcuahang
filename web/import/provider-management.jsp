@@ -7,17 +7,113 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .main-container { margin-top: 30px; margin-bottom: 50px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.08); }
-        .table thead { background-color: #0d6efd; color: white; vertical-align: middle; }
-        .table tbody td { vertical-align: middle; }
-        .btn-action { width: 32px; height: 32px; padding: 0; line-height: 32px; border-radius: 8px; }
-        .search-box { border-radius: 20px 0 0 20px; border-right: none; }
-        .search-btn { border-radius: 0 20px 20px 0; }
-        .modal-content { border-radius: 15px; border: none; }
-        .modal-header { border-radius: 15px 15px 0 0; }
-    </style>
+
+<style>
+    /* Tổng thể trang */
+    body { 
+        background-color: #f0f2f5; 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        color: #333;
+    }
+
+    /* Container chính */
+    .main-container { 
+        margin-top: 30px; 
+        margin-bottom: 50px; 
+        background: white; 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08); 
+    }
+
+    /* Cấu hình bảng để thẳng hàng tuyệt đối */
+    .table-responsive {
+        border-radius: 10px;
+        overflow: hidden; /* Bo góc cho bảng */
+        border: 1px solid #dee2e6;
+    }
+
+    .table { 
+        table-layout: fixed; /* Cố định chiều rộng các cột */
+        width: 100%; 
+        margin-bottom: 0;
+        border-collapse: collapse;
+    }
+
+    /* Hàng tiêu đề */
+    .table thead tr { 
+        background-color: #CFE2FF !important; /* Màu xanh nhạt theo yêu cầu */
+    }
+
+    .table thead th { 
+        color: #084298; /* Chữ xanh đậm để nổi bật trên nền nhạt */
+        padding: 15px 10px; 
+        border-bottom: 2px solid #b6d4fe !important;
+        border-right: 1px solid #dee2e6;
+        text-transform: uppercase; 
+        font-size: 0.85rem; 
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        vertical-align: middle;
+    }
+
+    .table thead th:last-child {
+        border-right: none;
+    }
+
+    /* Nội dung bảng */
+    .table tbody td { 
+        padding: 12px 10px; 
+        vertical-align: middle; 
+        border-right: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+        word-wrap: break-word; /* Chống tràn chữ khi tên NCC quá dài */
+    }
+
+    .table tbody td:last-child {
+        border-right: none;
+    }
+
+    /* Hiệu ứng dòng */
+    .table-hover tbody tr:hover { 
+        background-color: #f8faff; 
+        transition: background-color 0.2s ease;
+    }
+
+    /* Nút bấm và các thành phần khác */
+    .btn-action { width: 32px; height: 32px; padding: 0; line-height: 32px; border-radius: 8px; }
+    
+    .search-box { 
+        border-radius: 20px 0 0 20px; 
+        border: 1px solid #ced4da;
+        border-right: none; 
+    }
+    
+    .search-btn { 
+        border-radius: 0 20px 20px 0; 
+        padding-right: 25px;
+        padding-left: 20px;
+    }
+    
+    .badge-id {
+        background-color: #f8f9fa;
+        color: #333;
+        border: 1px solid #ddd;
+        font-weight: 600;
+        padding: 5px 10px;
+    }
+
+    /* Modal tinh chỉnh */
+    .modal-content { border-radius: 15px; border: none; overflow: hidden; }
+    .modal-header { border-bottom: none; }
+    .modal-footer { border-top: 1px solid #eee; background-color: #f8f9fa; }
+    
+    .form-label { color: #495057; margin-bottom: 0.5rem; }
+    .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    }
+</style>
 </head>
 <body>
     <%@include file="../common/header.jspf" %>
@@ -60,43 +156,59 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover border">
+            <table class="table table-hover border align-middle">
                 <thead>
-                    <tr class="text-center">
-                        <th width="10%">Mã NCC</th>
-                        <th width="25%">Tên Nhà Cung Cấp</th>
-                        <th width="30%">Địa Chỉ</th>
-                        <th width="15%">Liên hệ</th>
-                        <th width="20%">Thao Tác</th>
+                    <tr>
+                        <th class="text-center" style="width: 10%;">Mã NCC</th>
+                        <th class="text-start" style="width: 20%;">Tên Nhà Cung Cấp</th>
+                        <th class="text-start" style="width: 30%;">Địa Chỉ</th>
+                        <th class="text-start" style="width: 22%;">Liên hệ</th>
+                        <th class="text-center" style="width: 18%;">Thao Tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     <c:forEach var="p" items="${providers}">
                         <tr>
-                            <td class="text-center"><span class="badge bg-light text-dark border fw-bold">${p.id}</span></td>
-                            <td><strong class="text-dark">${p.name}</strong></td>
-                            <td><small class="text-muted"><i class="fas fa-map-marker-alt me-1 text-danger"></i>${p.address}</small></td>
-                            <td>
-                                <div><i class="fas fa-phone-alt me-2 text-success" style="font-size: 0.8rem;"></i>${p.phone}</div>
-                                <div class="small text-muted"><i class="fas fa-envelope me-2" style="font-size: 0.8rem;"></i>${p.email}</div>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border fw-bold px-2 py-2">${p.id}</span>
+                            </td>
+                            <td class="text-start">
+                                <div class="fw-bold text-primary">${p.name}</div>
+                            </td>
+                            <td class="text-start">
+                                <div class="small text-muted">
+                                    <i class="fas fa-map-marker-alt me-1 text-danger"></i>${p.address}
+                                </div>
+                            </td>
+                            <td class="text-start">
+                                <div class="mb-1">
+                                    <i class="fas fa-phone-alt me-2 text-success small"></i><span class="small">${p.phone}</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-envelope me-2 text-secondary small"></i><span class="small text-truncate d-inline-block" style="max-width: 150px;">${p.email}</span>
+                                </div>
                             </td>
                             <td class="text-center">
-                                <button class="btn btn-warning btn-sm me-1 px-3" 
-                                        onclick="openEditModal('${p.id}', '${p.name}', '${p.address}', '${p.phone}', '${p.email}')">
-                                    <i class="fas fa-edit me-1"></i> Sửa
-                                </button>
-                                <a href="ProviderServlet?action=delete&id=${p.id}" 
-                                   class="btn btn-outline-danger btn-sm px-3" 
-                                   onclick="return confirm('Bạn có chắc chắn muốn xóa nhà cung cấp [${p.name}] không?')">
-                                    <i class="fas fa-trash-alt me-1"></i> Xóa
-                                </a>
+                                <div class="btn-group">
+                                    <button class="btn btn-warning btn-sm px-3 shadow-sm me-2" 
+                                            style="border-radius: 5px;"
+                                            onclick="openEditModal('${p.id}', '${p.name}', '${p.address}', '${p.phone}', '${p.email}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <a href="ProviderServlet?action=delete&id=${p.id}" 
+                                       class="btn btn-outline-danger btn-sm px-3 shadow-sm" 
+                                       style="border-radius: 5px;"
+                                       onclick="return confirm('Bạn có chắc chắn muốn xóa nhà cung cấp [${p.name}] không?')">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     </c:forEach>
                     <c:if test="${empty providers}">
                         <tr>
-                            <td colspan="5" class="text-center py-5 text-muted">
-                                <i class="fas fa-box-open fa-3x d-block mb-3"></i>
+                            <td colspan="5" class="text-center py-5 text-muted border-0">
+                                <i class="fas fa-box-open fa-3x d-block mb-3 opacity-25"></i>
                                 Không tìm thấy dữ liệu nhà cung cấp phù hợp.
                             </td>
                         </tr>

@@ -1,5 +1,7 @@
 package model;
 
+import java.math.BigDecimal;
+
 public class Product {
     private String id;              // MaThuoc
     private String categoryId;      // MaDM
@@ -8,17 +10,18 @@ public class Product {
     private String baseUnit;        // DonViCoBan
     private String unit;            // DonViLon
     private int conversionRate;     // TyLeQuyDoi
-    private double price;           // GiaBan
+    private BigDecimal price;           // GiaBan
     private String description;     // MoTa
     private String usage;           // CachDung
     private String ingredient;      // ThanhPhan
     private String image;           // HinhAnh
+    
 
     public Product() {}
 
     // Constructor 12 thuộc tính
     public Product(String id, String categoryId, String supplierId, String name, 
-                   String baseUnit, String unit, int conversionRate, double price, 
+                   String baseUnit, String unit, int conversionRate, BigDecimal price, 
                    String description, String usage, String ingredient, String image) {
         this.id = id;
         this.categoryId = categoryId;
@@ -49,8 +52,8 @@ public class Product {
     public void setUnit(String unit) { this.unit = unit; }
     public int getConversionRate() { return conversionRate; }
     public void setConversionRate(int conversionRate) { this.conversionRate = conversionRate; }
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     public String getUsage() { return usage; }
@@ -59,4 +62,7 @@ public class Product {
     public void setIngredient(String ingredient) { this.ingredient = ingredient; }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
+
+
+    
 }
