@@ -45,7 +45,7 @@
     <div class="invoice-card">
         <div class="header">
             <p class="shop-name">NHÀ THUỐC VƯƠNG HƯƠNG</p>
-            <p style="font-size: 0.7rem; margin: 3px 0;">ĐC: Số 123 Quảng Ninh</p>
+            <p style="font-size: 0.7rem; margin: 3px 0;">ĐC: 162A Tổ 12, khu phố Hà Trung, phường Hà Lập, tỉnh Quảng Ninh</p>
             <p style="font-size: 0.7rem; margin: 3px 0;">SĐT: 0976.535.189</p>
             <h3 style="margin: 12px 0 5px 0; font-size: 1.1rem; text-transform: uppercase;">Hóa Đơn Bán Lẻ</h3>
         </div>
