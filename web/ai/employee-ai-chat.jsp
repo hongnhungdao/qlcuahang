@@ -103,7 +103,7 @@
             <div class="col-md-9 col-lg-8">
                 <div class="card border-0 shadow-sm" style="border-radius: 20px;">
                     <div class="card-header bg-white py-3 border-0">
-                        <h5 class="mb-0 text-primary"><i class="fas fa- wand-magic-sparkles me-2"></i> Trợ lý AI Dược Khoa</h5>
+                        <h5 class="mb-0 text-primary"><i class="fas fa- wand-magic-sparkles me-2"></i> Trợ lý AI Nhà thuốc Vương Hương</h5>
                     </div>
                     
                     <div class="card-body bg-white">

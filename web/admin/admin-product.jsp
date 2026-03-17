@@ -151,7 +151,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="fw-bold small">Đơn giá (VNĐ)</label>
+                                <label class="fw-bold small">Giá bán (VNĐ)</label>
                                 <input type="number" name="price" id="in_price" class="form-control form-control-sm" required>
                             </div>
                             <div class="col-md-6">

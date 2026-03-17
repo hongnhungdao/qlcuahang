@@ -37,27 +37,20 @@ public class ProductDAO {
     // PHẦN CHO HOMESERVLET & PRODUCTSERVLET
     // =========================================================
 
-    public List<Product> getAllProducts() {
-        List<Product> list = new ArrayList<>();
-        // Truy vấn đúng tên các cột trong bảng Thuoc của bạn
-        String sql = "SELECT MaThuoc, TenThuoc, MaNCC, DonViCoBan, DonViLon FROM Thuoc"; 
+            public List<Product> getAllProducts() {
+            List<Product> list = new ArrayList<>();
+            String sql = "SELECT * FROM Thuoc"; 
 
-        try (Connection conn = DB.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                Product p = new Product();
-                p.setId(rs.getString("MaThuoc"));
-                p.setName(rs.getString("TenThuoc"));
-                p.setSupplierId(rs.getString("MaNCC"));
-                p.setUnit(rs.getString("DonViCoBan"));
-                p.setUnit(rs.getString("DonViLon"));
-                 
-                list.add(p);
-            }
-        } catch (Exception e) { e.printStackTrace(); }
-        return list;
-    }
+            try (Connection conn = DB.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    // Thay vì tự set thủ công, hãy dùng hàm mapProduct bạn đã viết ở trên
+                    list.add(mapProduct(rs)); 
+                }
+            } catch (Exception e) { e.printStackTrace(); }
+            return list;
+        }
 
     public List<Product> getFilteredProducts(String cid, String priceRange) {
         List<Product> list = new ArrayList<>();
