@@ -91,7 +91,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content" style="border-radius: 15px;">
                 <%-- Sửa action form về đúng Servlet pattern --%>
-                <form id="productForm" action="${pageContext.request.contextPath}/product-manager" method="POST">
+                <form id="productForm" action="${pageContext.request.contextPath}/product-manager" method="POST" enctype="multipart/form-data">
                     <input type="hidden" name="action" id="modal_action" value="add">
                     <div class="modal-header border-0 bg-light">
                         <h5 class="modal-title fw-bold text-success w-100 text-center" id="modal_title">THÔNG TIN THUỐC</h5>
@@ -124,9 +124,11 @@
                                     </c:forEach>
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <label class="fw-bold small">Link Ảnh</label>
-                                <input type="text" name="image" id="in_image" class="form-control form-control-sm">
+                            <div class="col-md-6 mb-3">
+                                <label>Chọn Ảnh Mới (để trống nếu không đổi)</label>
+                                <input type="file" class="form-control form-control-user" id="editProductImageFile" name="imageFile" accept="image/*">
+
+                                <input type="hidden" id="oldProductImageLink" name="oldImageLink">
                             </div>
                             
                             <div class="col-md-4">
@@ -185,12 +187,12 @@
             document.getElementById('productForm').reset();
             document.getElementById('modal_title').innerText = "CẬP NHẬT THÔNG TIN THUỐC";
             document.getElementById('modal_action').value = "update";
-            
+
             const idIn = document.getElementById('in_id');
             idIn.value = id;
             idIn.readOnly = true;
             idIn.classList.add('input-readonly');
-            
+
             document.getElementById('in_name').value = name;
             document.getElementById('in_categoryId').value = cid;
             document.getElementById('in_supplierId').value = sid;
@@ -201,8 +203,13 @@
             document.getElementById('in_usage').value = usage;
             document.getElementById('in_ingredient').value = ingre;
             document.getElementById('in_description').value = desc;
-            document.getElementById('in_image').value = img;
-            
+
+            // QUAN TRỌNG: Gán link ảnh cũ vào trường ẩn để Servlet biết ảnh hiện tại là gì
+            document.getElementById('oldProductImageLink').value = img;
+
+            // Hiển thị tên ảnh cũ hoặc thông báo nhỏ (tùy chọn UI)
+            console.log("Ảnh hiện tại: " + img);
+
             document.getElementById('btn_submit').innerText = "Cập nhật";
             document.getElementById('btn_submit').className = "btn btn-warning btn-sm px-4";
         }
@@ -211,14 +218,28 @@
             document.getElementById('productForm').reset();
             document.getElementById('modal_title').innerText = "THÊM THUỐC MỚI";
             document.getElementById('modal_action').value = "add";
-            
+
             const idIn = document.getElementById('in_id');
             idIn.readOnly = false;
             idIn.classList.remove('input-readonly');
-            
+
+            // Xóa link ảnh cũ khi thêm mới
+            document.getElementById('oldProductImageLink').value = "";
+
             document.getElementById('btn_submit').innerText = "Thêm mới";
             document.getElementById('btn_submit').className = "btn btn-success btn-sm px-4";
         }
+        document.getElementById('editProductImageFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Bạn có thể tạo thêm một thẻ <img> để hiện ảnh preview tại đây
+                    console.log("Đã chọn ảnh mới, sẵn sàng tải lên!");
+                };
+                reader.readAsDataURL(file);
+            }
+        });
     </script>
 </body>
 </html>

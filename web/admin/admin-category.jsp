@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { background-color: #f8f9fa; font-family: 'Quicksand', sans-serif; }
-        .main-container { max-width: 1000px; margin: 10px auto 50px; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 0 15px rgba(0,0,0,0.05); }
+        .main-container { max-width: 1200px; margin: 10px auto 50px; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 0 15px rgba(0,0,0,0.05); }
         .search-bar { background: white; border-radius: 50px; padding: 5px 10px; border: 1px solid #33cccc; max-width: 700px; margin: 20px auto; }
         .search-input { border: none !important; box-shadow: none !important; }
         .btn-search { border-radius: 40px !important; background-color: #33cccc !important; border: none !important; padding: 8px 25px !important; color: white; font-weight: bold; }
@@ -55,21 +55,28 @@
             
             <table class="table table-custom table-hover align-middle shadow-sm text-center">
                 <thead class="table-dark">
-                    <tr><th width="25%">Mã DM</th><th class="text-start ps-4">Tên Loại Danh Mục</th><th width="30%">Hành Động</th></tr>
+                    <tr>
+                        <th width="10%">Mã DM</th>
+                        <th width="20%" class="text-start ps-4">Tên Loại Danh Mục</th>
+                        <th width="15%">Tỉ lệ (%)</th>
+                        <th width="25%" class="text-start">Công dụng/Mô tả</th> <%-- CỘT MỚI --%>
+                        <th width="30%">Hành Động</th>
+                    </tr>
                 </thead>
                 <tbody>
                     <c:forEach var="c" items="${categoryList}">
                         <tr>
                             <td>${c.id}</td>
-                            <td class="text-start ps-4">${c.name}</td>
+                            <td class="text-start ps-4 fw-bold text-dark">${c.name}</td>
+                            <td class="fw-bold text-primary">${c.profitMargin}%</td>
+                            <td class="text-start small text-muted">${c.description}</td> <%-- HIỂN THỊ MÔ TẢ --%>
                             <td>
                                 <button class="btn btn-action-edit me-2" 
                                         data-bs-toggle="modal" 
                                         data-bs-target="#editCategoryModal"
-                                        onclick="loadCategoryData('${c.id}', '${c.name}', '${c.description}')">
+                                        onclick="loadCategoryData('${c.id}', '${c.name}', '${c.profitMargin}', '${c.description}')">
                                     <i class="fa-solid fa-user-pen me-1"></i> Sửa
                                 </button>
-                                <%-- Sửa link Xóa --%>
                                 <a href="${pageContext.request.contextPath}/category-manager?action=delete&id=${c.id}" 
                                    class="btn btn-action-delete" 
                                    onclick="return confirm('Xóa danh mục?')"><i class="fa-solid fa-trash-can me-1"></i> Xóa</a>
@@ -99,6 +106,10 @@
                         <div class="mb-3">
                             <label class="fw-bold small mb-1">Tên loại danh mục</label>
                             <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold small mb-1">Tỉ lệ lợi nhuận (%)</label>
+                            <input type="number" name="profitMargin" class="form-control" required min="0">
                         </div>
                         <div class="mb-3">
                             <label class="fw-bold small mb-1">Mô tả</label>
@@ -133,6 +144,10 @@
                             <input type="text" name="name" id="edit_name" class="form-control" required>
                         </div>
                         <div class="mb-3">
+                            <label class="fw-bold small mb-1">Tỉ lệ lợi nhuận (%)</label>
+                            <input type="number" name="profitMargin" id="edit_margin" class="form-control" required min="0">
+                        </div>
+                        <div class="mb-3">
                             <label class="fw-bold small mb-1">Công dụng/Mô tả</label>
                             <textarea name="description" id="edit_desc" class="form-control" rows="3"></textarea>
                         </div>
@@ -148,9 +163,10 @@
     <%@include file="../common/footer.jspf" %>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function loadCategoryData(id, name, desc) {
+        function loadCategoryData(id, name, margin, desc) {
             document.getElementById('edit_id').value = id;
             document.getElementById('edit_name').value = name;
+            document.getElementById('edit_margin').value = margin;
             document.getElementById('edit_desc').value = desc;
         }
     </script>

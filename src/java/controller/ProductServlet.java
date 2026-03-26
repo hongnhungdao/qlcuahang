@@ -3,16 +3,24 @@ package controller;
 import dao.ProductDAO;
 import model.Product;
 import model.Category;
+import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part; // Thêm import này
 
 @WebServlet(name = "ProductServlet", urlPatterns = {"/product-manager"})
+@MultipartConfig(
+    fileSizeThreshold = 1024 * 1024 * 2, // 2MB
+    maxFileSize = 1024 * 1024 * 10,      // 10MB
+    maxRequestSize = 1024 * 1024 * 50    // 50MB
+)
 public class ProductServlet extends HttpServlet {
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
@@ -29,7 +37,6 @@ public class ProductServlet extends HttpServlet {
         try {
             switch (action) {
                 case "list":
-                    // 1. Xử lý tìm kiếm
                     String keyword = request.getParameter("keyword");
                     List<Product> list;
                     if (keyword != null && !keyword.isEmpty()) {
@@ -38,13 +45,11 @@ public class ProductServlet extends HttpServlet {
                         list = dao.getAllProducts();
                     }
                     
-                    // 2. Lấy dữ liệu cho các Dropdown riêng biệt
                     List<Category> listC = dao.getAllCategories();
-                    List<String> listS = dao.getAllSuppliers();      // Danh sách Nhà cung cấp
-                    List<String> listBaseUnits = dao.getBaseUnits();   // Chỉ lấy từ cột DonViCoBan
-                    List<String> listLargeUnits = dao.getLargeUnits(); // Chỉ lấy từ cột DonViLon
+                    List<String> listS = dao.getAllSuppliers();
+                    List<String> listBaseUnits = dao.getBaseUnits();
+                    List<String> listLargeUnits = dao.getLargeUnits();
                     
-                    // 3. Đẩy dữ liệu sang JSP
                     request.setAttribute("productList", list);
                     request.setAttribute("listC", listC);
                     request.setAttribute("listS", listS);
@@ -64,14 +69,13 @@ public class ProductServlet extends HttpServlet {
                     p.setBaseUnit(request.getParameter("baseUnit"));
                     p.setUnit(request.getParameter("unit"));
                     
-                    // Xử lý số: Đơn giá & Tỷ lệ quy đổi
+                    // 1. XỬ LÝ SỐ
                     try {
                         String rateStr = request.getParameter("conversionRate");
                         p.setConversionRate((rateStr != null && !rateStr.isEmpty()) ? Integer.parseInt(rateStr) : 0);
                         
                         String priceStr = request.getParameter("price");
                         if (priceStr != null && !priceStr.isEmpty()) {
-                            // Chuyển đổi sang BigDecimal, xóa bớt khoảng trắng nếu có
                             p.setPrice(new BigDecimal(priceStr.trim()));
                         } else {
                             p.setPrice(BigDecimal.ZERO);
@@ -79,16 +83,37 @@ public class ProductServlet extends HttpServlet {
                     } catch (Exception e) {
                         p.setConversionRate(0);
                         p.setPrice(BigDecimal.ZERO);
-                        System.err.println("Lỗi chuyển đổi số tại ProductServlet: " + e.getMessage());
                     }
 
-                    // Tách riêng Thành phần và Mô tả
                     p.setIngredient(request.getParameter("ingredient"));
                     p.setDescription(request.getParameter("description"));
-                    
                     p.setUsage(request.getParameter("usage"));
-                    p.setImage(request.getParameter("image"));
 
+                    // 2. XỬ LÝ TẢI ẢNH (PHẦN QUAN TRỌNG NHẤT)
+                    String fileName = "";
+                    String oldImage = request.getParameter("oldImageLink"); // Lấy link ảnh cũ từ trường hidden
+                    
+                    // Lấy file từ input "imageFile" trong JSP
+                    Part filePart = request.getPart("imageFile"); 
+                    
+                    if (filePart != null && filePart.getSize() > 0) {
+                        // Người dùng có chọn ảnh mới
+                        fileName = filePart.getSubmittedFileName();
+                        
+                        // Đường dẫn lưu vào thư mục 'img' trong project
+                        String uploadPath = getServletContext().getRealPath("/") + "img";
+                        File uploadDir = new File(uploadPath);
+                        if (!uploadDir.exists()) uploadDir.mkdir();
+
+                        // Lưu file vật lý
+                        filePart.write(uploadPath + File.separator + fileName);
+                        p.setImage(fileName); // Gán tên file mới cho Product
+                    } else {
+                        // Người dùng không chọn ảnh mới, dùng lại ảnh cũ
+                        p.setImage(oldImage);
+                    }
+
+                    // 3. LƯU VÀO DATABASE
                     boolean ok;
                     if ("add".equals(action)) {
                         ok = dao.insertProduct(p);
@@ -105,10 +130,8 @@ public class ProductServlet extends HttpServlet {
                 case "delete":
                     String idDelete = request.getParameter("id");
                     boolean delOk = dao.deleteProduct(idDelete);
-                    
                     request.getSession().setAttribute("message", delOk ? "Đã xóa sản phẩm!" : "Lỗi khi xóa sản phẩm!");
                     request.getSession().setAttribute("msgType", delOk ? "success" : "warning");
-                    
                     response.sendRedirect(request.getContextPath() + "/product-manager?action=list");
                     break;
             }

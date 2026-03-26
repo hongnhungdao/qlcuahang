@@ -15,7 +15,7 @@ public class ProductDAO {
     // Không cần Connection, PreparedStatement toàn cục để tránh lỗi "dòng chảy" dữ liệu (Stream closed)
     // Mỗi hàm sẽ tự mở và tự đóng kết nối để đảm bảo an toàn.
 
-    // Helper: Map dữ liệu từ ResultSet sang Product object
+    // Helper: Map dữ liệu từ ResultSet sang Product object (12 thuộc tính)
     private Product mapProduct(ResultSet rs) throws Exception {
         return new Product(
                 rs.getString("MaThuoc"),
@@ -37,24 +37,23 @@ public class ProductDAO {
     // PHẦN CHO HOMESERVLET & PRODUCTSERVLET
     // =========================================================
 
-            public List<Product> getAllProducts() {
-            List<Product> list = new ArrayList<>();
-            String sql = "SELECT * FROM Thuoc"; 
+    public List<Product> getAllProducts() {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT * FROM thuoc"; 
 
-            try (Connection conn = DB.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    // Thay vì tự set thủ công, hãy dùng hàm mapProduct bạn đã viết ở trên
-                    list.add(mapProduct(rs)); 
-                }
-            } catch (Exception e) { e.printStackTrace(); }
-            return list;
-        }
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapProduct(rs)); 
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return list;
+    }
 
     public List<Product> getFilteredProducts(String cid, String priceRange) {
         List<Product> list = new ArrayList<>();
-        StringBuilder query = new StringBuilder("SELECT * FROM Thuoc WHERE 1=1");
+        StringBuilder query = new StringBuilder("SELECT * FROM thuoc WHERE 1=1");
         
         if (cid != null && !cid.equals("0")) {
             query.append(" AND MaDM = ?");
@@ -84,7 +83,7 @@ public class ProductDAO {
 
     public List<Product> searchProducts(String keyword) {
         List<Product> list = new ArrayList<>();
-        String query = "SELECT * FROM Thuoc WHERE TenThuoc LIKE ? OR MaThuoc LIKE ?";
+        String query = "SELECT * FROM thuoc WHERE TenThuoc LIKE ? OR MaThuoc LIKE ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, "%" + keyword + "%");
@@ -101,7 +100,7 @@ public class ProductDAO {
     }
 
     public boolean insertProduct(Product p) {
-        String query = "INSERT INTO Thuoc (MaThuoc, MaDM, MaNCC, TenThuoc, DonViCoBan, DonViLon, TyLeQuyDoi, GiaBan, MoTa, CachDung, ThanhPhan, HinhAnh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO thuoc (MaThuoc, MaDM, MaNCC, TenThuoc, DonViCoBan, DonViLon, TyLeQuyDoi, GiaBan, MoTa, CachDung, ThanhPhan, HinhAnh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, p.getId());
@@ -124,7 +123,7 @@ public class ProductDAO {
     }
 
     public boolean updateProduct(Product p) {
-        String query = "UPDATE Thuoc SET MaDM=?, MaNCC=?, TenThuoc=?, DonViCoBan=?, DonViLon=?, TyLeQuyDoi=?, GiaBan=?, MoTa=?, CachDung=?, ThanhPhan=?, HinhAnh=? WHERE MaThuoc=?";
+        String query = "UPDATE thuoc SET MaDM=?, MaNCC=?, TenThuoc=?, DonViCoBan=?, DonViLon=?, TyLeQuyDoi=?, GiaBan=?, MoTa=?, CachDung=?, ThanhPhan=?, HinhAnh=? WHERE MaThuoc=?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, p.getCategoryId());
@@ -147,7 +146,7 @@ public class ProductDAO {
     }
 
     public boolean deleteProduct(String id) {
-        String query = "DELETE FROM Thuoc WHERE MaThuoc = ?";
+        String query = "DELETE FROM thuoc WHERE MaThuoc = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, id);
@@ -159,12 +158,12 @@ public class ProductDAO {
     }
 
     // =========================================================
-    // PHẦN CHO CATEGORYSERVLET
+    // PHẦN CHO CATEGORYSERVLET (DANH MỤC)
     // =========================================================
 
     public List<Category> getAllCategories() {
         List<Category> list = new ArrayList<>();
-        String query = "SELECT * FROM DanhMuc";
+        String query = "SELECT * FROM danhmuc";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
              ResultSet rs = ps.executeQuery()) {
@@ -172,8 +171,8 @@ public class ProductDAO {
                 list.add(new Category(
                         rs.getString("MaDM"),
                         rs.getString("TenLoai"),
-                        rs.getString("CongDungChinh"),
-                        rs.getBigDecimal("TiLeLoiNhuan")
+                        rs.getInt("TiLeLoiNhuan"), // Đã sửa sang int
+                        rs.getString("CongDungChinh")
                 ));
             }
         } catch (Exception e) {
@@ -184,7 +183,7 @@ public class ProductDAO {
 
     public List<Category> searchCategoriesByName(String keyword) {
         List<Category> list = new ArrayList<>();
-        String query = "SELECT * FROM DanhMuc WHERE TenLoai LIKE ?";
+        String query = "SELECT * FROM danhmuc WHERE TenLoai LIKE ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, "%" + keyword + "%");
@@ -193,8 +192,8 @@ public class ProductDAO {
                     list.add(new Category(
                             rs.getString("MaDM"),
                             rs.getString("TenLoai"),
-                            rs.getString("CongDungChinh"),
-                            rs.getBigDecimal("TiLeLoiNhuan")
+                            rs.getInt("TiLeLoiNhuan"),
+                            rs.getString("CongDungChinh")
                     ));
                 }
             }
@@ -205,12 +204,14 @@ public class ProductDAO {
     }
 
     public boolean insertCategory(Category cat) {
-        String query = "INSERT INTO DanhMuc (MaDM, TenLoai, CongDungChinh) VALUES (?, ?, ?)";
+        // MaDM, TenLoai, TiLeLoiNhuan, CongDungChinh
+        String query = "INSERT INTO danhmuc (MaDM, TenLoai, TiLeLoiNhuan, CongDungChinh) VALUES (?, ?, ?, ?)";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, cat.getId());
             ps.setString(2, cat.getName());
-            ps.setString(3, cat.getDescription());
+            ps.setInt(3, cat.getProfitMargin());
+            ps.setString(4, cat.getDescription());
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -219,12 +220,13 @@ public class ProductDAO {
     }
 
     public boolean updateCategory(Category cat) {
-        String query = "UPDATE DanhMuc SET TenLoai = ?, CongDungChinh = ? WHERE MaDM = ?";
+        String query = "UPDATE danhmuc SET TenLoai = ?, TiLeLoiNhuan = ?, CongDungChinh = ? WHERE MaDM = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, cat.getName());
-            ps.setString(2, cat.getDescription());
-            ps.setString(3, cat.getId());
+            ps.setInt(2, cat.getProfitMargin());
+            ps.setString(3, cat.getDescription());
+            ps.setString(4, cat.getId());
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -233,7 +235,7 @@ public class ProductDAO {
     }
 
     public boolean deleteCategory(String id) {
-        String query = "DELETE FROM DanhMuc WHERE MaDM = ?";
+        String query = "DELETE FROM danhmuc WHERE MaDM = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, id);
@@ -244,57 +246,60 @@ public class ProductDAO {
         }
     }
     
+    // =========================================================
+    // CÁC HÀM TIỆN ÍCH ĐƠN VỊ & NHÀ CUNG CẤP
+    // =========================================================
+    
     public List<String> getAllUnits() {
-    List<String> list = new ArrayList<>();
-    // Lấy các đơn vị duy nhất từ cả 2 cột DonViCoBan và DonViLon
-    String query = "SELECT DISTINCT DonViCoBan FROM Thuoc UNION SELECT DISTINCT DonViLon FROM Thuoc";
-    try (Connection conn = DB.getConnection();
-         PreparedStatement ps = conn.prepareStatement(query);
-         ResultSet rs = ps.executeQuery()) {
-        while (rs.next()) {
-            list.add(rs.getString(1));
-        }
-    } catch (Exception e) { e.printStackTrace(); }
-    return list;
-}
+        List<String> list = new ArrayList<>();
+        // Lấy các đơn vị duy nhất từ cả 2 cột DonViCoBan và DonViLon
+        String query = "SELECT DISTINCT DonViCoBan FROM thuoc UNION SELECT DISTINCT DonViLon FROM thuoc";
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(rs.getString(1));
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return list;
+    }
     
     public List<String> getAllSuppliers() {
-    List<String> list = new ArrayList<>();
-    String query = "SELECT DISTINCT MaNCC FROM Thuoc"; // Lấy danh sách mã NCC hiện có
-    try (Connection conn = DB.getConnection();
-         PreparedStatement ps = conn.prepareStatement(query);
-         ResultSet rs = ps.executeQuery()) {
-        while (rs.next()) {
-            list.add(rs.getString(1));
+        List<String> list = new ArrayList<>();
+        String query = "SELECT DISTINCT MaNCC FROM thuoc"; 
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(rs.getString(1));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-    } catch (Exception e) {
-        e.printStackTrace();
+        return list;
     }
-    return list;
-}
-    // Lấy danh sách đơn vị cơ bản duy nhất
-public List<String> getBaseUnits() {
-    List<String> list = new ArrayList<>();
-    String query = "SELECT DISTINCT DonViCoBan FROM Thuoc WHERE DonViCoBan IS NOT NULL";
-    try (Connection conn = DB.getConnection();
-         PreparedStatement ps = conn.prepareStatement(query);
-         ResultSet rs = ps.executeQuery()) {
-        while (rs.next()) { list.add(rs.getString(1)); }
-    } catch (Exception e) { e.printStackTrace(); }
-    return list;
-}
 
-// Lấy danh sách đơn vị lớn duy nhất
-public List<String> getLargeUnits() {
-    List<String> list = new ArrayList<>();
-    String query = "SELECT DISTINCT DonViLon FROM Thuoc WHERE DonViLon IS NOT NULL";
-    try (Connection conn = DB.getConnection();
-         PreparedStatement ps = conn.prepareStatement(query);
-         ResultSet rs = ps.executeQuery()) {
-        while (rs.next()) { list.add(rs.getString(1)); }
-    } catch (Exception e) { e.printStackTrace(); }
-    return list;
-}
+    public List<String> getBaseUnits() {
+        List<String> list = new ArrayList<>();
+        String query = "SELECT DISTINCT DonViCoBan FROM thuoc WHERE DonViCoBan IS NOT NULL";
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) { list.add(rs.getString(1)); }
+        } catch (Exception e) { e.printStackTrace(); }
+        return list;
+    }
+
+    public List<String> getLargeUnits() {
+        List<String> list = new ArrayList<>();
+        String query = "SELECT DISTINCT DonViLon FROM thuoc WHERE DonViLon IS NOT NULL";
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) { list.add(rs.getString(1)); }
+        } catch (Exception e) { e.printStackTrace(); }
+        return list;
+    }
 
     public List<Product> getSimpleList() {
         List<Product> list = new ArrayList<>();
@@ -316,6 +321,9 @@ public List<String> getLargeUnits() {
         return list;
     }
     
+    // =========================================================
+    // QUẢN LÝ LÔ HÀNG (BATCH)
+    // =========================================================
 
     public List<Batch> getAvailableBatches(String productId, int quantityNeeded) {
         List<Batch> selectedBatches = new ArrayList<>();
@@ -323,7 +331,7 @@ public List<String> getLargeUnits() {
         String sql = "SELECT MaLo, MaThuoc, SoLuongTon, GiaBan, HSD FROM lothuoc " +
                      "WHERE MaThuoc = ? AND SoLuongTon > 0 ORDER BY HSD ASC";
 
-        try (Connection conn = new DB().getConnection();
+        try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, productId);
@@ -332,17 +340,17 @@ public List<String> getLargeUnits() {
             int remaining = quantityNeeded;
             while (rs.next() && remaining > 0) {
                 int stock = rs.getInt("SoLuongTon");
-                int take = Math.min(stock, remaining); // Lấy số lượng cần hoặc số lượng đang có
+                int take = Math.min(stock, remaining); 
 
                 Batch b = new Batch();
                 b.setBatchId(rs.getString("MaLo"));
                 b.setProductId(rs.getString("MaThuoc"));
-                b.setQuantityToSell(take); // Số lượng trích ra từ lô này
+                b.setQuantityToSell(take); 
                 b.setSalePrice(rs.getBigDecimal("GiaBan"));
                 b.setExpiryDate(rs.getDate("HSD"));
 
                 selectedBatches.add(b);
-                remaining -= take; // Trừ bớt số lượng cần tìm
+                remaining -= take; 
             }
         } catch (Exception e) { 
             e.printStackTrace(); 
@@ -351,36 +359,20 @@ public List<String> getLargeUnits() {
     }
     
     public Product getProductByID(String id) {
-    // Lưu ý: Đổi tên cột DonGia -> GiaBan nếu DB của bạn đã cập nhật theo File 2
-    String sql = "SELECT * FROM Thuoc WHERE MaThuoc = ?"; 
-    
-    try (Connection conn = DB.getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql)) {
+        String sql = "SELECT * FROM thuoc WHERE MaThuoc = ?"; 
         
-        ps.setString(1, id);
-        try (ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) {
-                // Thứ tự truyền phải khớp 100% với Constructor trong file Product của bạn
-                return new Product(
-                    rs.getString("MaThuoc"),        // id
-                    rs.getString("MaDM"),          // categoryId
-                    rs.getString("MaNCC"),         // supplierId
-                    rs.getString("TenThuoc"),      // name
-                    rs.getString("DonViCoBan"),    // baseUnit
-                    rs.getString("DonViLon"),      // unit
-                    rs.getInt("TyLeQuyDoi"),       // conversionRate
-                    rs.getBigDecimal("GiaBan"),    // ĐÃ SỬA: double -> BigDecimal và DonGia -> GiaBan
-                    rs.getString("MoTa"),          // description
-                    rs.getString("CachDung"),       // usage
-                    rs.getString("ThanhPhan"),     // ingredient
-                    rs.getString("HinhAnh")         // image
-                );
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapProduct(rs);
+                }
             }
+        } catch (Exception e) {
+            e.printStackTrace(); 
         }
-    } catch (Exception e) {
-        e.printStackTrace(); 
+        return null;
     }
-    return null;
-}
-
 }
