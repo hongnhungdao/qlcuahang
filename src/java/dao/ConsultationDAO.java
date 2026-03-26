@@ -6,26 +6,47 @@ import model.Consultation;
 
 public class ConsultationDAO {
     
-        public boolean insert(Consultation con) {
-         // Thêm cột thứ 5 vào SQL
-         String sql = "INSERT INTO tuvan (MaTV, MaNV, CauHoi, NoiDungTV, NgayTV) VALUES (?, ?, ?, ?, ?)";
-         try (Connection conn = DB.getConnection(); 
-              PreparedStatement ps = conn.prepareStatement(sql)) {
+    public boolean insert(Consultation con) {
+        // SQL hỗ trợ 6 cột
+        String sql = "INSERT INTO tuvan (MaTV, MaNV, CauHoi, NoiDungTV, NgayTV, HinhAnh) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DB.getConnection(); 
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-             ps.setString(1, con.getId());
-             ps.setString(2, con.getEmployeeId());
-             ps.setString(3, con.getQuestion());
-             ps.setString(4, con.getAnswer());
-             ps.setString(5, con.getCreatedAt()); // Lưu chuỗi ngày tháng vào cột thứ 5
+            ps.setString(1, con.getId());
+            ps.setString(2, con.getEmployeeId());
+            ps.setString(3, con.getQuestion());
+            ps.setString(4, con.getAnswer());
+            ps.setString(5, con.getCreatedAt()); 
+            // Nếu con.getImage() là null hoặc rỗng, MySQL sẽ lưu giá trị trống/null
+            ps.setString(6, con.getImage()); 
 
-             return ps.executeUpdate() > 0;
-         } catch (SQLException e) {
-             e.printStackTrace();
-         }
-         return false;
-     }
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 
-    // 2. Hàm xóa để Admin giảm tải CSDL
+    public List<Consultation> findAll() {
+        List<Consultation> list = new ArrayList<>();
+        String sql = "SELECT * FROM tuvan ORDER BY NgayTV DESC";
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new Consultation(
+                    rs.getString("MaTV"), 
+                    rs.getString("MaNV"),
+                    rs.getString("CauHoi"), 
+                    rs.getString("NoiDungTV"),
+                    rs.getString("NgayTV"),
+                    rs.getString("HinhAnh") // Lấy ảnh ra để Admin xem
+                ));
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return list;
+    }
+    
     public void delete(String id) {
         String sql = "DELETE FROM tuvan WHERE MaTV = ?";
         try (Connection conn = DB.getConnection();
@@ -33,23 +54,5 @@ public class ConsultationDAO {
             ps.setString(1, id);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
-    }
-
-    // 3. Lấy danh sách cho Admin quản lý
-    public List<Consultation> findAll() {
-        List<Consultation> list = new ArrayList<>();
-        String sql = "SELECT * FROM tuvan ORDER BY NgayTV DESC";
-        try (Connection conn = DB.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(new Consultation(
-                    rs.getString("MaTV"), rs.getString("MaNV"),
-                    rs.getString("CauHoi"), rs.getString("NoiDungTV"),
-                    rs.getString("NgayTV")
-                ));
-            }
-        } catch (SQLException e) { e.printStackTrace(); }
-        return list;
     }
 }
