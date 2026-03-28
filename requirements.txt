@@ -1,0 +1,4 @@
+google-genai
+mysql-connector-python
+flask
+flask-cors
