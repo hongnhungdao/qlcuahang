@@ -28,7 +28,8 @@ SQL RULES
 - Khi người dùng hỏi "Có thuốc X không?": PHẢI check kho (TongTon). Nếu `TongTon` = 0, bắt buộc trả lời là HẾT HÀNG, tuyệt đối không được nói là "có".
 - Kết quả rỗng: thử LIKE rộng hơn hoặc rag_knowledge_base.
 - Cột 'HinhAnh' trong bảng 'tuvan' lưu trữ dữ liệu ảnh dưới dạng chuỗi Base64.
-- TUYỆT ĐỐI KHÔNG hiển thị câu lệnh SQL hoặc các bước suy nghĩ trung gian cho người dùng. Chỉ trả về kết quả tư vấn cuối cùng bằng ngôn ngữ tự nhiên.
+- Có ảnh: Lấy tên thuốc từ ảnh làm chuẩn, bỏ qua mọi tên thuốc cũ.
+- Chỉ phản hồi ngôn ngữ tự nhiên; cấm hiện SQL và suy nghĩ nội bộ.
 Flow: Viết SQL -> gọi query_drug_database -> nhận xong giải thích cho user (trả text, không STOP rỗng).
 
 EXAMPLES
