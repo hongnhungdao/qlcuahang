@@ -3,13 +3,13 @@ package model;
 import java.math.BigDecimal;
 
 public class OrderDetail {
-    private String productId;
-    private String productName;
-    private String batchId;
-    private String unit;
-    private int quantity;
-    private BigDecimal price;
-    private BigDecimal totalPrice;
+    private String productId;       //MaThuoc
+    private String productName;     //TenThuoc
+    private String batchId;         //MaLo
+    private String unit;            //DonViTinh
+    private int quantity;           //SoLuonBan
+    private BigDecimal price;       //GiaBan
+    private BigDecimal totalPrice;  //TongTien
     
 
     public OrderDetail() {}

@@ -4,15 +4,15 @@ import java.math.BigDecimal;
 
 public class ImportDetail {
     private String productId;    // MaThuoc
-    private String productName;  // TenThuoc (Dùng để hiển thị lên giao diện)
+    private String productName;  // TenThuoc 
     private String batchId;      // MaLo
     private Date manufacturingDate; // NgaySanXuat
     private Date expiryDate;     // HanSuDung
     private int quantity;        // SoLuongNhap
-    private String unit;
+    private String unit;         //DonViNhap
     private BigDecimal importPrice;  // GiaNhap
     private BigDecimal totalPrice;   // ThanhTien
-    private BigDecimal salePrice;
+    private BigDecimal salePrice;    //GiaBan
 
     public ImportDetail() {}
 

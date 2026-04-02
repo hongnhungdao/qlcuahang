@@ -10,7 +10,8 @@ public class Batch {
     private String productId;        // MaThuoc
     private int quantity;            // SoLuongTon
     private BigDecimal importPrice;  // GiaNhap
-    private BigDecimal salePrice;    // GiaBan (đơn vị nhỏ)
+    private BigDecimal salePrice;    // GiaBan 
+    private Date manufacturingDate;  //NgaySX
     private Date expiryDate;         // HSD
     private int quantityToSell;
 
@@ -46,6 +47,9 @@ public class Batch {
     public BigDecimal getSalePrice() { return cleanBigDecimal(salePrice); }
     public void setSalePrice(BigDecimal salePrice) { this.salePrice = salePrice; }
 
+    public Date getManufacturingDate() { return manufacturingDate; }
+    public void setManufacturingDate(Date manufacturingDate) { this.manufacturingDate = manufacturingDate; }
+    
     public Date getExpiryDate() { return expiryDate; }
     public void setExpiryDate(Date expiryDate) { this.expiryDate = expiryDate; }
 
@@ -64,13 +68,20 @@ public class Batch {
     public String getConversionRate() { return conversionRate; }
     public void setConversionRate(String conversionRate) { this.conversionRate = conversionRate; }
 
-    // Đổi tên hoặc giữ tên này phải khớp với JSP
-    // Tôi giữ là getLargePrice vì trong JSP mình đang gọi ${b.largePrice}
+
     public BigDecimal getLargePrice() {
         BigDecimal result = BigDecimal.ZERO;
+
+        // 1. Ưu tiên dùng largePrice nếu đã được set thủ công
         if (largePrice != null && largePrice.compareTo(BigDecimal.ZERO) > 0) {
             result = largePrice;
-        } else if (salePrice != null && conversionRate != null) {
+        } 
+        // 2. Nếu là đơn vị "ml" (Siro, thuốc nước), giá bán chính là giá đơn vị lớn
+        else if (baseUnit != null && baseUnit.equalsIgnoreCase("ml")) {
+            result = (salePrice != null) ? salePrice : BigDecimal.ZERO;
+        }
+        // 3. Logic tính toán cho thuốc viên/vỉ (nhân theo tỷ lệ quy đổi)
+        else if (salePrice != null && conversionRate != null) {
             try {
                 int rate = Integer.parseInt(conversionRate);
                 if (rate > 0) {
@@ -81,9 +92,12 @@ public class Batch {
             } catch (Exception e) {
                 result = salePrice;
             }
-        } else {
+        } 
+        // 4. Trường hợp mặc định
+        else {
             result = (salePrice != null) ? salePrice : BigDecimal.ZERO;
         }
+
         return cleanBigDecimal(result);
     }
     

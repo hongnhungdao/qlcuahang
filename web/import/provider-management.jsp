@@ -124,7 +124,7 @@
                 <h2 class="text-primary fw-bold mb-0 text-uppercase">
                     <i class="fas fa-truck-moving me-2"></i>Quản lý Nhà Cung Cấp
                 </h2>
-                <small class="text-muted">Danh sách các đối tác cung ứng dược phẩm/hàng hóa</small>
+                <small class="text-muted">Danh sách các nhà cung cấp</small>
             </div>
             <button class="btn btn-success fw-bold px-4 shadow-sm" onclick="openAddModal()">
                 <i class="fas fa-plus-circle me-1"></i> Thêm Nhà Cung Cấp
@@ -234,18 +234,18 @@
                         <div class="col-md-12">
                             <label class="form-label fw-bold">Mã Nhà Cung Cấp</label>
                             <input type="text" name="id" id="fieldId" class="form-control" 
-                                   placeholder="Ví dụ: NCC001" required maxlength="20">
+                                   placeholder="Nhập mã nhà cung cấp..." required maxlength="20">
                         </div>
 
                         <div class="col-md-12">
                             <label class="form-label fw-bold">Tên Nhà Cung Cấp</label>
                             <input type="text" name="name" id="fieldName" class="form-control" 
-                                   placeholder="Nhập tên công ty/đại lý..." required>
+                                   placeholder="Nhập tên nhà cung cấp..." required>
                         </div>
 
                         <div class="col-md-12">
                             <label class="form-label fw-bold">Địa Chỉ</label>
-                            <textarea name="address" id="fieldAddress" class="form-control" rows="2" placeholder="Số nhà, đường, tỉnh/thành..."></textarea>
+                            <textarea name="address" id="fieldAddress" class="form-control" rows="2" placeholder="Nhập địa chỉ..."></textarea>
                         </div>
 
                         <div class="col-md-6">
@@ -294,8 +294,10 @@
             document.getElementById('formAction').value = "update";
             document.getElementById('btnSubmit').className = "btn btn-warning px-4 fw-bold";
             
-            document.getElementById('fieldId').value = id;
-            document.getElementById('fieldId').readOnly = true;
+            const idField = document.getElementById('fieldId');
+            idField.value = id;
+            idField.readOnly = true; // Khóa không cho sửa
+            idField.style.backgroundColor = "#e9ecef"; // Đổi màu nền xám nhẹ (giống giao diện Bootstrap readonly)
             document.getElementById('fieldName').value = name;
             document.getElementById('fieldAddress').value = address;
             document.getElementById('fieldPhone').value = phone;

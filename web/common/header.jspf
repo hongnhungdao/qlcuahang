@@ -130,103 +130,117 @@
     <nav class="sub-menu-bar">
         <div class="nav-container">
             <ul class="nav-list">
-                <%-- 0. Trang chủ: Quay về Servlet điều hướng home --%>
+                <%-- 0. Trang chủ: Cả Admin và Nhân viên đều thấy --%>
                 <li class="nav-item">
                     <a href="${pageContext.request.contextPath}/home" class="nav-link">
-                        <i class="fa fa-home"></i> 0. Trang chủ
+                        <i class="fa fa-home"></i> Trang chủ
                     </a>
                 </li>
 
+                <%-- 1. Tài khoản: Admin thấy hết, Nhân viên chỉ thấy Đăng xuất --%>
                 <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fa fa-user-gear"></i> 1. Tài khoản</a>
+                    <a href="#" class="nav-link"><i class="fa fa-user-gear"></i> Tài khoản</a>
                     <ul class="dropdown-menu">
-                        <li>
-                            <a href="${pageContext.request.contextPath}/employee?action=changepass">Thay đổi mật khẩu</a>
-                        </li>
-                        <li><a href="${pageContext.request.contextPath}/employee?action=add">Đăng ký nhân viên</a></li>
-                        <li><a href="${pageContext.request.contextPath}/employee?action=list">Cập nhật nhân viên</a></li>
+                        <c:if test="${sessionScope.account.role == 'Admin'}">
+                            <li>
+                                <a href="${pageContext.request.contextPath}/employee?action=changepass">Thay đổi mật khẩu</a>
+                            </li>
+                            <li><a href="${pageContext.request.contextPath}/employee?action=add">Đăng ký nhân viên</a></li>
+                            <li><a href="${pageContext.request.contextPath}/employee?action=list">Cập nhật nhân viên</a></li>
+                        </c:if>
                         <li><a href="${pageContext.request.contextPath}/auth?action=logout">Đăng xuất</a></li>
                     </ul>
                 </li>
 
+                <%-- 2. Thuốc & Danh mục: Chỉ Admin mới thấy --%>
+                <c:if test="${sessionScope.account.role == 'Admin'}">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link"><i class="fa fa-capsules"></i> Thuốc & Danh mục</a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a href="${pageContext.request.contextPath}/category-manager?action=list">
+                                    Cập nhật danh mục thuốc
+                                </a>
+                            </li>
+                            <li><a href="${pageContext.request.contextPath}/product-manager?action=list">Cập nhật thuốc</a></li>
+                        </ul>
+                    </li>
+                </c:if>
+
+                <%-- 3. Nhập hàng: Chỉ Admin mới thấy --%>
+                <c:if test="${sessionScope.account.role == 'Admin'}">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link"><i class="fa fa-truck"></i> Nhập hàng</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=list">Cập nhật nhà cung cấp</a></li>
+                            <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=prepareImport">Lập phiếu nhập</a></li>
+                            <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=history">Danh sách phiếu nhập</a></li>
+                        </ul>
+                    </li>
+                </c:if>
+
+                <%-- 4. Bán hàng: Chỉ Nhân viên mới thấy (Admin ẩn) --%>
+                <c:if test="${sessionScope.account.role != 'Admin'}">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link"><i class="fa fa-file-invoice-dollar"></i> Bán hàng</a>
+                        <ul class="dropdown-menu">
+                           <li><a href="${pageContext.request.contextPath}/admin/orders">Lập hóa đơn</a></li>
+                           <li><a href="${pageContext.request.contextPath}/admin/orders?action=history">Lịch sử đơn hàng</a></li>
+                           <li><a href="${pageContext.request.contextPath}/admin/orders?action=promotions">Chương trình khuyến mại</a></li>
+                        </ul>
+                    </li>
+                </c:if>
+
+                <%-- 5. Khách hàng: Chỉ Nhân viên mới thấy (Admin ẩn) --%>
+                <c:if test="${sessionScope.account.role != 'Admin'}">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link"><i class="fa fa-users"></i> Khách hàng</a>
+                        <ul class="dropdown-menu"> 
+                            <li><a href="${pageContext.request.contextPath}/admin/customers?view=edit">Cập nhật khách hàng</a></li>
+                            <li><a href="${pageContext.request.contextPath}/admin/customers?view=rank">Hạng thành viên</a></li>
+                        </ul>
+                    </li>
+                </c:if>
+
+                <%-- 6. Chatbot AI: Admin quản lý, Nhân viên tư vấn --%>
                 <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fa fa-capsules"></i> 2. Thuốc & Danh mục</a>
-                    <ul class="dropdown-menu">
-                        <%-- SỬA LINK TẠI ĐÂY --%>
-                        <li>
-                            <a href="${pageContext.request.contextPath}/category-manager?action=list">
-                                Cập nhật danh mục thuốc
+                    <c:choose>
+                        <c:when test="${sessionScope.account.role == 'Admin'}">
+                            <a href="${pageContext.request.contextPath}/ConsultationServlet?action=list" class="nav-link">
+                                <i class="fa fa-robot"></i> Quản lý AI (Admin)
                             </a>
-                        </li>
-                        <li><a href="${pageContext.request.contextPath}/product-manager?action=list">Cập nhật thuốc</a></li>
-                    </ul>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="${pageContext.request.contextPath}/ai/employee-ai-chat.jsp" class="nav-link">
+                                <i class="fa fa-robot"></i> Tư vấn AI
+                            </a>
+                        </c:otherwise>
+                    </c:choose>
                 </li>
 
-                <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fa fa-truck"></i> 3. Nhập hàng</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=list">Cập nhật nhà cung cấp</a></li>
-                        <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=prepareImport">Lập phiếu nhập</a></li>
-                        <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=history">Danh sách phiếu nhập</a></li>
-                    </ul>
-                </li>
-
-                <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fa fa-file-invoice-dollar"></i> 4. Bán hàng</a>
-                    <ul class="dropdown-menu">
-                       <li><a href="${pageContext.request.contextPath}/admin/orders">Lập hóa đơn</a></li>
-                       <li><a href="${pageContext.request.contextPath}/admin/orders?action=history">Lịch sử đơn hàng</a></li>
-                        <li><a href="${pageContext.request.contextPath}/admin/orders?action=promotions">Chương trình khuyến mại</a></li>                    </ul>
-                </li>
-
-                <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fa fa-users"></i> 5. Khách hàng</a>
-                    <ul class="dropdown-menu"> <li><a href="${pageContext.request.contextPath}/admin/customers?view=edit">Cập nhật khách hàng</a></li>
-                        <li><a href="${pageContext.request.contextPath}/admin/customers?view=rank">Hạng thành viên</a></li>
-                    </ul>
-                </li>
-
-                <li class="nav-item">
-            <c:choose>
-                <%-- Admin đã chạy được nên giữ nguyên --%>
-                <c:when test="${sessionScope.account.role == 'Admin'}">
-                    <a href="${pageContext.request.contextPath}/ConsultationServlet?action=list" class="nav-link">
-                        <i class="fa fa-robot"></i> 6. Quản lý AI (Admin)
-                    </a>
-                </c:when>
-                <c:otherwise>
-                    <a href="${pageContext.request.contextPath}/ai/employee-ai-chat.jsp" class="nav-link">
-                        <i class="fa fa-robot"></i> 6. Tư vấn AI
-                    </a>
-                </c:otherwise>
-            </c:choose>
-        </li>
-
-                <li class="nav-item">
-                <a href="#" class="nav-link"><i class="fa fa-chart-pie"></i> 7. Thống kê</a>
-                <ul class="dropdown-menu">
-                    <%-- Trỏ về ReportServlet với tham số type=revenue --%>
-                    <li>
-                        <a href="${pageContext.request.contextPath}/admin/reports?type=revenue">
-                            Thống kê doanh thu
-                        </a>
+                <%-- 7. Thống kê: Chỉ Admin mới thấy --%>
+                <c:if test="${sessionScope.account.role == 'Admin'}">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link"><i class="fa fa-chart-pie"></i> Thống kê</a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a href="${pageContext.request.contextPath}/admin/reports?type=revenue">
+                                    Thống kê doanh thu
+                                </a>
+                            </li>
+                            <li>
+                                <a href="${pageContext.request.contextPath}/admin/reports?type=inventory">
+                                    Thống kê tồn kho
+                                </a>
+                            </li>
+                            <li>
+                                <a href="${pageContext.request.contextPath}/admin/reports?type=expiry">
+                                    Thuốc sắp hết hạn
+                                </a>
+                            </li>
+                        </ul>
                     </li>
-
-                    <%-- SỬA TẠI ĐÂY: Đưa vào đúng thẻ <li> và cấu trúc class --%>
-                    <li>
-                        <a href="${pageContext.request.contextPath}/admin/reports?type=inventory">
-                            Thống kê tồn kho
-                        </a>
-                    </li>
-
-                    <%-- Trỏ về ReportServlet với tham số type=expiry --%>
-                    <li>
-                        <a href="${pageContext.request.contextPath}/admin/reports?type=expiry">
-                            Thuốc sắp hết hạn
-                        </a>
-                    </li>
-                </ul>
-            </li>
+                </c:if>
             </ul>
         </div>
     </nav>

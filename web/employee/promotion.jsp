@@ -25,7 +25,7 @@
         .table thead { background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; }
         .table th { font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
         .promo-name { color: #2c3e50; font-weight: 600; }
-        .gift-box { background-color: #fff3f3; color: #dc3545; padding: 4px 10px; border-radius: 6px; border: 1px dashed #dc3545; }
+       
     </style>
 </head>
 <body class="d-flex flex-column">
@@ -110,20 +110,20 @@
                                     <div class="small"><span class="text-secondary">Từ:</span> ${p.startDate}</div>
                                     <div class="small"><span class="text-secondary">Đến:</span> ${p.endDate}</div>
                                 </td>
+                                
                                 <td>
-                                    <span class="gift-box small fw-bold">
-                                        <i class="bi bi-gift-fill me-1"></i> ${p.giftDescription}
-                                    </span>
+                                    <span class="text-dark">${p.giftDescription}</span>
                                 </td>
-                                <td class="small text-muted">${p.creator}</td>
+                                
+                                <td>${p.employeeName}</td>
+                                
                                 <td class="text-center">
                                     <button class="btn btn-sm btn-outline-danger border-0" onclick="confirmDelete(${p.promoId})" title="Xóa">
                                         <i class="bi bi-trash3-fill"></i>
                                     </button>
                                 </td>
                             </tr>
-                        </c:forEach>
-                        
+                        </c:forEach>                        
                         <c:if test="${empty promoList}">
                             <tr>
                                 <td colspan="7" class="text-center py-5">

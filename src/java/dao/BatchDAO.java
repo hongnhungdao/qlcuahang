@@ -1,102 +1,74 @@
 package dao;
 
 import dao.DB;
+import static dao.DB.getConnection;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import model.Batch;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
-public class BatchDAO extends DB{
+public class BatchDAO extends DB {
 
     /**
      * Lấy danh sách lô thuốc còn hàng, join với bảng Thuoc để lấy thông tin chi tiết.
      * Sắp xếp theo HSD (Hạn sử dụng) tăng dần để bán hàng hạn ngắn trước.
      */
-//    public List<Batch> getActiveBatchesOrderByExpiry() {
-//        List<Batch> list = new ArrayList<>();
-//
-//        String sql = "SELECT lt.MaLo, lt.MaThuoc, lt.SoLuongTon, lt.GiaNhap, lt.GiaBan, lt.HSD, " +
-//                     "t.TenThuoc, t.DonViCoBan, t.DonViLon, t.TyLeQuyDoi " +
-//                     "FROM LoThuoc lt " +
-//                     "JOIN Thuoc t ON lt.MaThuoc = t.MaThuoc " +
-//                     "WHERE lt.SoLuongTon > 0 " + // Chỉ giữ lại điều kiện còn hàng
-//                     "ORDER BY lt.HSD ASC";
-//
-//        try (Connection conn = getConnection();
-//             PreparedStatement st = conn.prepareStatement(sql);
-//             ResultSet rs = st.executeQuery()) {
-//
-//            while (rs.next()) {
-//                Batch batch = new Batch();
-//                batch.setBatchId(rs.getString("MaLo"));
-//                batch.setProductId(rs.getString("MaThuoc"));
-//                batch.setQuantity(rs.getInt("SoLuongTon"));
-//                batch.setImportPrice(rs.getBigDecimal("GiaNhap"));
-//                batch.setSalePrice(rs.getBigDecimal("GiaBan"));
-//                batch.setExpiryDate(rs.getDate("HSD"));
-//                batch.setProductName(rs.getString("TenThuoc"));
-//                batch.setBaseUnit(rs.getString("DonViCoBan"));
-//                batch.setUnit(rs.getString("DonViLon"));
-//               // batch.setConversionRate(rs.getInt("TyLeQuyDoi"));
-//               batch.setConversionRate(String.valueOf(rs.getInt("TyLeQuyDoi"))); 
-//               list.add(batch);
-//            }
-//        } catch (Exception e) {
-//            System.out.println("Error in BatchDAO.getActiveBatchesOrderByExpiry: " + e.getMessage());
-//            e.printStackTrace();
-//        }
-//        return list;
-//    }
-public List<Batch> getActiveBatchesOrderByExpiry() {
-    List<Batch> list = new ArrayList<>();
-    // Truy vấn giữ nguyên như cũ của bạn
-    String sql = "SELECT lt.MaLo, lt.MaThuoc, lt.SoLuongTon, lt.GiaNhap, lt.GiaBan, lt.HSD, " +
-                 "t.TenThuoc, t.DonViCoBan, t.DonViLon, t.TyLeQuyDoi " +
-                 "FROM LoThuoc lt " +
-                 "JOIN Thuoc t ON lt.MaThuoc = t.MaThuoc " +
-                 "WHERE lt.SoLuongTon > 0 ORDER BY lt.HSD ASC";
+    public List<Batch> getActiveBatchesOrderByExpiry() {
+        List<Batch> list = new ArrayList<>();
+        
+        // Truy vấn lấy thông tin lô hàng và thông tin thuốc đi kèm
+        String sql = "SELECT lt.MaLo, lt.MaThuoc, lt.SoLuongTon, lt.GiaNhap, lt.GiaBan, lt.HSD, "
+                   + "t.TenThuoc, t.DonViCoBan, t.DonViLon, t.TyLeQuyDoi "
+                   + "FROM LoThuoc lt "
+                   + "JOIN Thuoc t ON lt.MaThuoc = t.MaThuoc "
+                   + "WHERE lt.SoLuongTon > 0 ORDER BY lt.HSD ASC";
 
-    try (Connection conn = getConnection();
-         PreparedStatement st = conn.prepareStatement(sql);
-         ResultSet rs = st.executeQuery()) {
+        try (Connection conn = getConnection();
+             PreparedStatement st = conn.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
 
-        while (rs.next()) {
-            Batch batch = new Batch();
-            batch.setBatchId(rs.getString("MaLo"));
-            batch.setProductId(rs.getString("MaThuoc"));
-            batch.setQuantity(rs.getInt("SoLuongTon"));
-            batch.setImportPrice(rs.getBigDecimal("GiaNhap"));
-            batch.setExpiryDate(rs.getDate("HSD"));
-            batch.setProductName(rs.getString("TenThuoc"));
-            batch.setBaseUnit(rs.getString("DonViCoBan"));
-            batch.setUnit(rs.getString("DonViLon"));
-            
-            int quyDoi = rs.getInt("TyLeQuyDoi");
-            batch.setConversionRate(String.valueOf(quyDoi));
+            while (rs.next()) {
+                Batch batch = new Batch();
+                batch.setBatchId(rs.getString("MaLo"));
+                batch.setProductId(rs.getString("MaThuoc"));
+                batch.setQuantity(rs.getInt("SoLuongTon"));
+                batch.setImportPrice(rs.getBigDecimal("GiaNhap"));
+                batch.setExpiryDate(rs.getDate("HSD"));
+                batch.setProductName(rs.getString("TenThuoc"));
+                batch.setBaseUnit(rs.getString("DonViCoBan"));
+                batch.setUnit(rs.getString("DonViLon"));
 
-            BigDecimal giaBanGoc = rs.getBigDecimal("GiaBan");
-            
-            // LOGIC THEO YÊU CẦU: Nếu đơn vị nhỏ là "ml" -> Lấy giá đơn vị lớn. Ngược lại lấy giá đơn vị nhỏ.
-            if (batch.getBaseUnit() != null && batch.getBaseUnit().equalsIgnoreCase("ml")) {
-                batch.setSalePrice(giaBanGoc); // Giữ nguyên giá (thường là giá Lọ/Chai)
-            } else {
-                // Kiểm tra quyDoi > 0 để tránh lỗi chia cho 0 (Divide by zero)
-                if (quyDoi > 0 && giaBanGoc != null) {
-                    batch.setSalePrice(giaBanGoc.divide(new BigDecimal(quyDoi), 2, java.math.RoundingMode.HALF_UP));
+                // Chuyển tên biến quy đổi sang tiếng Anh
+                int conversionRate = rs.getInt("TyLeQuyDoi");
+                BigDecimal originalSalePrice = rs.getBigDecimal("GiaBan");
+
+                // LOGIC: Nếu đơn vị nhỏ là "ml" -> Giữ nguyên giá đơn vị lớn và ép tỷ lệ về 1
+                if (batch.getBaseUnit() != null && batch.getBaseUnit().equalsIgnoreCase("ml")) {
+                    batch.setSalePrice(originalSalePrice);
+                    // Ép conversionRate về 1 để tránh việc JavaScript nhân thêm thể tích vào giá
+                    batch.setConversionRate("1"); 
                 } else {
-                    batch.setSalePrice(giaBanGoc); // Trả về giá gốc nếu không quy đổi được
+                    // Với thuốc viên/vỉ: Giá đơn vị nhỏ = Giá lớn / Tỷ lệ quy đổi
+                    if (conversionRate > 0 && originalSalePrice != null) {
+                        batch.setSalePrice(originalSalePrice.divide(new BigDecimal(conversionRate), 0, RoundingMode.HALF_UP));
+                        batch.setConversionRate(String.valueOf(conversionRate));
+                    } else {
+                        batch.setSalePrice(originalSalePrice);
+                        batch.setConversionRate(String.valueOf(conversionRate));
+                    }
                 }
+                list.add(batch);
             }
-            list.add(batch);
+        } catch (Exception e) {
+            // Giữ thông báo lỗi tiếng Việt để bạn dễ debug
+            System.err.println("Lỗi tại BatchDAO.getActiveBatchesOrderByExpiry: " + e.getMessage());
+            e.printStackTrace();
         }
-    } catch (Exception e) {
-        // Log lỗi chi tiết để bạn kiểm tra nếu vẫn không hiện
-        System.err.println("Lỗi BatchDAO: " + e.getMessage());
-        e.printStackTrace();
+        return list;
     }
-    return list;
-}
+
     /**
      * Cập nhật số lượng tồn kho sau khi bán (trừ theo mã lô cụ thể)
      */
@@ -108,6 +80,7 @@ public List<Batch> getActiveBatchesOrderByExpiry() {
             st.setString(2, batchId);
             return st.executeUpdate() > 0;
         } catch (Exception e) {
+            System.err.println("Lỗi khi cập nhật tồn kho lô hàng: " + e.getMessage());
             e.printStackTrace();
             return false;
         }

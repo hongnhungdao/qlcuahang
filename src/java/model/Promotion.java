@@ -9,8 +9,9 @@ public class Promotion {
     private Date startDate;        // NgayBatDau
     private Date endDate;          // NgayKetThuc
     private String giftDescription; // MoTaQuaTang
-    private boolean active;      // TrangThai
-    private String creator;        // NguoiTao
+    private boolean active;        // TrangThai
+    private String employeeId;     // MaNV (Khóa ngoại)
+    private String employeeName;   // HoTen (Lấy từ bảng nhanvien để hiển thị)
 
     public Promotion() {}
 
@@ -66,17 +67,23 @@ public class Promotion {
         return active;
     }
 
-    public void setActive(boolean Active) {
+    public void setActive(boolean active) {
         this.active = active;
     }
 
-    public String getCreator() {
-        return creator;
+    public String getEmployeeId() {
+        return employeeId;
     }
 
-    public void setCreator(String creator) {
-        this.creator = creator;
+    public void setEmployeeId(String employeeId) {
+        this.employeeId = employeeId;
     }
 
-   
+    public String getEmployeeName() {
+        return employeeName;
+    }
+
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
 }

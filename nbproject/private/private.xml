@@ -3,31 +3,15 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/dao/ReportDAO.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/model/InventoryReport.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/dao/DB.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/Product.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/dao/ConsultationDAO.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/model/ImportDetail.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ConsultationServlet.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/model/Consultation.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/HomeServlet.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/admin/register.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/CategoryServlet.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ReportServlet.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/src/java/dao/ProductDAO.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/admin/admin-employee.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/admin/admin-product.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/admin/admin-category.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/report/inventory-report.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/home.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/ai/employee-ai-chat.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ProductServlet.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/ai/admin-chat-management.jsp</file>
+            <file>file:/D:/KLTN/QLCUAHANG/web/home.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/Category.java</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/common/header.jspf</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/employee/print-invoice.jsp</file>
-            <file>file:/D:/KLTN/QLCUAHANG/web/admin/product-detail.jsp</file>
+            <file>file:/D:/KLTN/QLCUAHANG/web/import/list-import-stock.jsp</file>
+            <file>file:/D:/KLTN/QLCUAHANG/src/java/dao/ProductDAO.java</file>
+            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ProviderServlet.java</file>
+            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/HomeServlet.java</file>
         </group>
     </open-files>
 </project-private>

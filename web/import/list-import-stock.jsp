@@ -69,6 +69,10 @@
             background-color: #e6f9f0;
             color: #1cc88a;
         }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
 
         @media print { .no-print { display: none !important; } }
     </style>
@@ -78,8 +82,7 @@
 
 <div class="page-header no-print">
     <div class="container d-flex justify-content-between align-items-center">
-        <div>
-            <h4 class="fw-bold text-gray-800 mb-0">LỊCH SỬ NHẬP KHO</h4>
+        <div> <h4 class="fw-bold text-gray-800 mb-0">LỊCH SỬ NHẬP KHO</h4>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb small mb-0">
                     <li class="breadcrumb-item"><a href="#">Kho hàng</a></li>
@@ -129,7 +132,7 @@
                     <tr>
                         <th class="ps-4">Mã Phiếu</th>
                         <th>Nhà cung cấp</th>
-                        <th>Thời gian</th>
+                        <th>Ngày nhập</th>
                         <th class="text-end">Tổng tiền</th>
                         <th class="text-center no-print">Thao tác</th>
                     </tr>
@@ -140,9 +143,9 @@
                             <td class="ps-4"><span class="import-id">${p.id}</span></td>
                             <td>
                                 <div class="fw-bold text-dark">${p.supplierName}</div>
-                            </td>
+                                </td>
                             <td class="small">
-                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy HH:mm"/>
+                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy"/>
                             </td>
                             <td class="text-end fw-bold text-danger">
                                 <fmt:formatNumber value="${p.totalAmount}" type="number" /> ₫
@@ -151,6 +154,10 @@
                                 <a href="ProviderServlet?action=viewDetail&id=${p.id}" class="btn btn-sm btn-light border text-primary fw-bold">
                                     Chi tiết
                                 </a>
+<a href="${pageContext.request.contextPath}/ProviderServlet?action=exportImportPDF&id=${p.id}" 
+               class="btn btn-sm btn-outline-danger fw-bold">
+                <i class="fas fa-file-pdf me-1"></i> Xuất PDF
+            </a> 
                             </td>
                         </tr>
                     </c:forEach>
@@ -179,3 +186,4 @@
 </script>
 </body>
 </html>
+            

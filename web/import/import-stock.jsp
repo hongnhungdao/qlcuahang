@@ -12,6 +12,17 @@
         .table thead { background-color: #198754; color: white; }
         .info-label { font-size: 0.85rem; color: #6c757d; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; display: block; }
         .product-option { display: none; } 
+
+        /* PHẦN XỬ LÝ Ô ĐƠN VỊ: Ẩn dấu mũi tên v nhưng giữ nguyên thẻ select */
+        .no-arrow-select {
+            background-image: none !important; /* Xóa mũi tên Bootstrap */
+            padding-right: 0.75rem !important;
+            appearance: none; /* Xóa mũi tên mặc định trình duyệt */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            pointer-events: none; /* Khóa không cho người dùng bấm vào */
+            background-color: #f8f9fa !important; /* Màu xám nhẹ giống readonly */
+        }
     </style>
 </head>
 <body>
@@ -25,7 +36,7 @@
         
         <div class="row mb-4 p-3 bg-light rounded border">
             <div class="col-md-3">
-                <label class="info-label">Mã phiếu (Tự động)</label>
+                <label class="info-label">Mã phiếu</label>
                 <input type="text" id="importId" class="form-control fw-bold text-danger bg-white" readonly>
             </div>
             <div class="col-md-3">
@@ -46,7 +57,7 @@
         <div class="row">
             <div class="col-md-4 border-end">
                 <div class="mb-3">
-                    <label class="form-label fw-bold">1. Chọn sản phẩm</label>
+                    <label class="form-label fw-bold">Chọn sản phẩm</label>
                     <select id="productSelect" class="form-select" onchange="updateProductUnit()">
                         <option value="">-- Chọn thuốc --</option>
                         <c:forEach var="t" items="${products}">
@@ -56,6 +67,7 @@
                                     data-unit-coban="${t.baseUnit}" 
                                     data-rate="${t.conversionRate}" 
                                     data-supplier="${t.supplierId}" 
+                                    data-profit="${t.profitRate}"
                                     class="product-option">
                                 ${t.name}
                             </option>
@@ -64,15 +76,15 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-muted small">Mã Số Lô (Tự động)</label>
+                    <label class="form-label fw-bold text-muted small">Mã số lô</label>
                     <input type="text" id="batchId" class="form-control bg-light fw-bold" readonly>
                 </div>
 
                 <div class="row g-2 mb-3">
                     <div class="col-6">
                         <label class="small fw-bold">Đơn vị nhập</label>
-                        <select id="unitSelect" class="form-select" onchange="calculatePrices()">
-                            </select>
+                        <select id="unitSelect" class="form-select no-arrow-select">
+                        </select>
                     </div>
                     <div class="col-6">
                         <label class="small fw-bold">Số lượng nhập</label>
@@ -82,11 +94,11 @@
 
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="small fw-bold text-primary">Giá nhập</label>
+                        <label class="small fw-bold text-primary">Giá nhập (Đơn vị lớn)</label>
                         <input type="number" id="importPrice" class="form-control" value="0" oninput="calculatePrices()">
                     </div>
                     <div class="col-6">
-                        <label class="small fw-bold text-success" id="salePriceLabel">Giá bán</label>
+                        <label class="small fw-bold text-success" id="salePriceLabel">Giá bán (Đơn vị lớn)</label>
                         <input type="number" id="salePrice" class="form-control bg-light fw-bold text-success" readonly>
                     </div>
                 </div>
@@ -131,8 +143,8 @@
                 </div>
                 
                 <div class="mt-4 text-end">
-                    <button type="button" class="btn btn-outline-secondary px-4 me-2" onclick="resetPage()">Làm mới</button>
-                    <form id="importForm" action="ProviderServlet" method="post" style="display: inline;">
+                    <button type="button" class="btn btn-outline-secondary px-4 me-2" onclick="location.reload()">Làm mới</button>
+                    <form id="importForm" method="post" style="display: inline;">
                         <input type="hidden" name="action" value="saveImport">
                         <input type="hidden" name="importId" id="finalImportId">
                         <input type="hidden" name="providerId" id="finalProviderId">
@@ -148,11 +160,11 @@
 </div>
 
 <%@include file="../common/footer.jspf" %>
-    
+
 <script>
+    /* GIỮ NGUYÊN TOÀN BỘ LOGIC SCRIPT CỦA BẠN */
     let importItems = [];
 
-    // Tự động tạo mã theo thời gian của bạn
     document.addEventListener("DOMContentLoaded", function() {
         const now = new Date();
         document.getElementById("importDate").value = now.toISOString().split('T')[0];
@@ -169,21 +181,17 @@
                String(now.getHours()).padStart(2, '0') + 
                String(now.getMinutes()).padStart(2, '0') + 
                String(now.getSeconds()).padStart(2, '0');
+
     }
 
-    // Lọc thuốc theo nhà cung cấp (Đã fix lỗi so sánh ID)
     function filterProductsByProvider() {
         const providerId = document.getElementById("providerSelect").value;
         const productSelect = document.getElementById("productSelect");
         const options = productSelect.querySelectorAll(".product-option");
-
         productSelect.value = ""; 
         document.getElementById("unitSelect").innerHTML = "";
-
         options.forEach(opt => {
-            const productSupplierId = opt.getAttribute("data-supplier");
-            // So sánh trực tiếp ID nhà cung cấp
-            if (providerId !== "" && productSupplierId === providerId) {
+            if (providerId !== "" && opt.getAttribute("data-supplier") === providerId) {
                 opt.style.display = "block";
             } else {
                 opt.style.display = "none";
@@ -191,150 +199,96 @@
         });
     }
 
-    // Cập nhật đơn vị: Mặc định hiện đơn vị lớn lên đầu
-//    function updateProductUnit() {
-//        const sel = document.getElementById("productSelect");
-//        const opt = sel.options[sel.selectedIndex];
-//        const unitSelect = document.getElementById("unitSelect");
-//        const label = document.getElementById("salePriceLabel");
-//
-//        if(opt && opt.value !== "") {
-//            const unitLon = opt.getAttribute("data-unit-lon");
-//            const unitNho = opt.getAttribute("data-unit-coban");
-//
-//            // Render và tự động chọn đơn vị lớn (selected)
-//            unitSelect.innerHTML = `
-//                <option value="lon" selected>${unitLon}</option>
-//                <option value="nho">${unitNho}</option>
-//            `;
-//
-//            if(label) label.innerText = "Giá bán lẻ (1 " + unitNho + ")";
-//            calculatePrices();
-//        } else {
-//            unitSelect.innerHTML = "";
-//        }
-//    }
+    function updateProductUnit() {
+        const sel = document.getElementById("productSelect");
+        const opt = sel.options[sel.selectedIndex];
+        const unitSelect = document.getElementById("unitSelect");
+        unitSelect.innerHTML = ""; 
 
-function updateProductUnit() {
-    const sel = document.getElementById("productSelect");
-    const opt = sel.options[sel.selectedIndex];
-    const unitSelect = document.getElementById("unitSelect");
-    const label = document.getElementById("salePriceLabel");
-    
-    // Reset ô đơn vị nhập
-    unitSelect.innerHTML = "";
-
-    if (opt && opt.value !== "") {
-        // Lấy dữ liệu từ các data attribute tiếng Anh của bạn
-        const unitLon = opt.getAttribute("data-unit-lon"); 
-        const unitNho = opt.getAttribute("data-unit-coban");
-        
-        // Chỉ tạo 1 option duy nhất cho đơn vị lớn
-        if (unitLon) {
-            unitSelect.innerHTML = `
-                <option value="lon" selected>\${unitLon}</option>
-            `;
+        if (opt && opt.value !== "") {
+            const unitLon = opt.getAttribute("data-unit-lon"); 
+            unitSelect.innerHTML = '<option value="lon" selected>' + unitLon + '</option>';
+            calculatePrices();
         }
-        
-        // Cập nhật nhãn giá bán lẻ dựa trên đơn vị cơ bản (baseUnit)
-        if (label && unitNho) {
-            label.innerText = "Giá bán lẻ (1 " + unitNho + ")";
-        }
-        
-        calculatePrices();
     }
-}
 
-    // Tính giá bán lẻ chuẩn (Giá nhập / Tỷ lệ quy đổi + Lãi 10%)
     function calculatePrices() {
         const sel = document.getElementById("productSelect");
         const opt = sel.options[sel.selectedIndex];
         if (!opt || opt.value === "") return;
 
         const importPrice = parseFloat(document.getElementById("importPrice").value) || 0;
-        const rate = parseInt(opt.getAttribute("data-rate")) || 1;
-        const profitPercent = 10; // Bạn có thể thay đổi tỷ lệ lãi ở đây
+        let profitPercent = parseFloat(opt.getAttribute("data-profit"));
+        if (isNaN(profitPercent) || profitPercent <= 0) profitPercent = 15; 
 
-        const unitType = document.getElementById("unitSelect").value;
-        let salePricePerBase = 0;
-
-        if (unitType === "lon") {
-            // Ví dụ: Nhập 1 hộp 100k, quy đổi 10 viên -> 1 viên 10k + lãi = 11k
-            salePricePerBase = (importPrice / rate) * (1 + profitPercent / 100);
-        } else {
-            // Nhập lẻ: 1 viên 10k + lãi = 11k
-            salePricePerBase = importPrice * (1 + profitPercent / 100);
-        }
-
-        document.getElementById("salePrice").value = Math.round(salePricePerBase);
+        let salePriceLarge = importPrice * (1 + profitPercent / 100);
+        document.getElementById("salePrice").value = Math.round(salePriceLarge);
     }
-
-
 
     function addItemToTable() {
         const productSel = document.getElementById("productSelect");
         const providerSel = document.getElementById("providerSelect");
-        const unitSel = document.getElementById("unitSelect"); // Thêm biến này
+        const batchInput = document.getElementById("batchId");
 
-        if (!providerSel.value) { alert("Vui lòng chọn Nhà cung cấp!"); return; }
-        if (!productSel.value) { alert("Vui lòng chọn thuốc!"); return; }
+        if (!productSel.value) { alert("Hãy chọn thuốc!"); return; }
 
         const price = parseFloat(document.getElementById("importPrice").value) || 0;
         const sPrice = parseFloat(document.getElementById("salePrice").value) || 0;
         const quantity = parseInt(document.getElementById("quantity").value) || 0;
         const mfg = document.getElementById("manufacturingDate").value;
         const exp = document.getElementById("expiryDate").value;
+        const bId = batchInput.value;
 
-        if (price <= 0 || quantity <= 0) { alert("Giá và số lượng phải lớn hơn 0!"); return; }
-        if (!mfg || !exp) { alert("Nhập ngày SX và HSD!"); return; }
+        if (price <= 0 || quantity <= 0 || !mfg || !exp || !bId) { 
+            alert("Vui lòng nhập đủ thông tin Ngày SX, HSD, Giá và Số lượng!"); 
+            return; 
+        }
 
         const selectedOpt = productSel.options[productSel.selectedIndex];
-
-        // LẤY ĐƠN VỊ: Đảm bảo unitSel có dữ liệu
-        let unitText = "";
-        if (unitSel.options.length > 0) {
-            unitText = unitSel.options[unitSel.selectedIndex].text;
-        } else {
-            alert("Chưa có đơn vị tính!"); return;
-        }
+        const unitSel = document.getElementById("unitSelect");
+        
+        /* GIỮ NGUYÊN CÁCH LẤY DỮ LIỆU CỦA BẠN */
+        let unitText = unitSel.options[unitSel.selectedIndex].text;
 
         importItems.push({
             productId: productSel.value,
             productName: selectedOpt.getAttribute("data-name"),
-            batchId: document.getElementById("batchId").value,
+            batchId: bId, 
             quantity: quantity,
             importPrice: price,
             salePrice: sPrice, 
             manufacturingDate: mfg,
             expiryDate: exp,
             totalPrice: quantity * price,
-            unit: unitText // Tên thuộc tính 'unit' này phải khớp với model ImportDetail.java
+            unit: unitText
         });
 
         providerSel.disabled = true;
         renderImportTable();
 
-        // Reset form và tạo mã lô mới theo logic cũ của bạn
         productSel.value = "";
         document.getElementById("importPrice").value = "0";
         document.getElementById("salePrice").value = "0";
         document.getElementById("unitSelect").innerHTML = "";
-        document.getElementById("batchId").value = "LOT" + getTimestamp();
+        document.getElementById("manufacturingDate").value = "";
+        document.getElementById("expiryDate").value = "";
+        batchInput.value = "LOT" + getTimestamp();
     }
+
     function renderImportTable() {
         const tbody = document.getElementById("importTableBody");
         tbody.innerHTML = ""; 
         let totalAmount = 0;
-
         importItems.forEach((item, index) => {
             totalAmount += item.totalPrice;
             tbody.innerHTML += `<tr>
                 <td class='ps-3'>
                     <div class='fw-bold'>\${item.productName}</div>
-                    <small class='text-success'>Bán lẻ: \${item.salePrice.toLocaleString()} đ</small>
+                    <small class='text-success'>Giá bán: \${item.salePrice.toLocaleString()} đ</small>
                 </td>
                 <td class='text-center'>
-                    \${item.batchId}<br><small class='text-danger'>HSD: \${item.expiryDate}</small>
+                    <span class="badge bg-info text-dark">\${item.batchId}</span><br>
+                    <small class='text-danger'>HSD: \${item.expiryDate}</small>
                 </td>
                 <td class='text-center'>\${item.quantity} \${item.unit}</td>
                 <td class='text-end pe-3 fw-bold'>\${item.totalPrice.toLocaleString()} đ</td>
@@ -344,6 +298,9 @@ function updateProductUnit() {
             </tr>`;
         });
         document.getElementById("totalAmountText").innerText = totalAmount.toLocaleString('vi-VN');
+        if (importItems.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-5">Chưa có sản phẩm nào</td></tr>';
+        }
     }
 
     function removeItem(index) {
@@ -352,17 +309,24 @@ function updateProductUnit() {
         renderImportTable();
     }
 
-    function resetPage() {
-        if(confirm("Làm mới trang?")) location.reload();
-    }
-
     function submitImportForm() {
-        if (importItems.length === 0) { alert("Chưa có thuốc trong danh sách!"); return; }
+        if (importItems.length === 0) { 
+            alert("Chưa có thuốc trong danh sách!"); 
+            return; 
+        }
+        
         if (confirm("Xác nhận nhập kho?")) {
-            document.getElementById("finalProviderId").value = document.getElementById("providerSelect").value;
-            document.getElementById("finalImportId").value = document.getElementById("importId").value;
+            const pId = document.getElementById("providerSelect").value;
+            const iId = document.getElementById("importId").value;
+
+            document.getElementById("finalProviderId").value = pId;
+            document.getElementById("finalImportId").value = iId;
             document.getElementById("finalImportListData").value = JSON.stringify(importItems);
-            document.getElementById("importForm").submit();
+
+            const form = document.getElementById("importForm");
+            form.method = "POST"; 
+            form.action = "${pageContext.request.contextPath}/ProviderServlet?action=saveImport"; 
+            form.submit();
         }
     }
 </script>

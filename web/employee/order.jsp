@@ -17,6 +17,21 @@
         .unit-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; background: #e7f1ff; color: #0d6efd; font-weight: 600; text-transform: uppercase; }
         .total-label { font-size: 1.8rem; color: #dc3545; font-weight: 800; }
         .promo-alert { border: 2px dashed #198754; background-color: #f0fff4; }
+        
+        /* Hạ thấp lớp hiển thị của cột thanh toán để menu Header hiện lên trên */
+    .sticky-top {
+        z-index: 1010 !important; /* Thấp hơn z-index của Navbar Bootstrap (thường là 1030) */
+    }
+
+    /* Đảm bảo Menu chính và các Dropdown luôn nằm trên cùng */
+    header, .navbar, .dropdown-menu {
+        z-index: 1050 !important;
+    }
+
+    /* Fix lỗi ô Select2 thuốc cũng bị đè (nếu có) */
+    .select2-container {
+        z-index: 1040 !important;
+    }
     </style>
 </head>
 <body class="bg-light">
@@ -30,7 +45,6 @@
                     <div class="card p-4 mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="fw-bold text-primary m-0"><i class="bi bi-cart4 me-2"></i>BÁN THUỐC TẠI QUẦY</h5>
-                            <span class="badge bg-secondary" id="itemCount">0 mặt hàng</span>
                         </div>
                         
                         <div class="row g-2 mb-4">
@@ -39,15 +53,17 @@
                                 <select id="selProduct" class="form-select" onchange="updateUnitHint()">
                                     <option value="">Gõ tên hoặc chọn thuốc...</option>
                                     <c:forEach var="b" items="${batchList}">
-                                        <%-- Xác định giá dựa trên đơn vị bán ngay tại server --%>
-                                        <c:set var="isML" value="${b.baseUnit.toLowerCase() == 'ml'}" />
-                                        <c:set var="displayPrice" value="${isML ? b.largePrice : b.salePrice}" />
-                                        <c:set var="displayUnit" value="${isML ? b.unit : b.baseUnit}" />
+                                        <%-- Sửa lại: Thêm điều kiện kiểm tra 'ống' (dùng toLowerCase để chính xác) --%>
+                                        <c:set var="baseUnitLower" value="${b.baseUnit.toLowerCase()}" />
+                                        <c:set var="isLargeUnit" value="${baseUnitLower == 'ml' || baseUnitLower == 'ống'}" />
+
+                                        <%-- Nếu là ml hoặc ống -> Lấy giá lớn và đơn vị lớn. Ngược lại lấy đơn vị cơ bản --%>
+                                        <c:set var="displayPrice" value="${isLargeUnit ? b.largePrice : b.salePrice}" />
+                                        <c:set var="displayUnit" value="${isLargeUnit ? b.unit : b.baseUnit}" />
 
                                         <option value="${b.productId}" 
                                                 data-batch="${b.batchId}" 
                                                 data-name="${b.productName}" 
-                                                <%-- Quan trọng: groupingUsed='false' để không có dấu phẩy, 0 số lẻ --%>
                                                 data-price="<fmt:formatNumber value='${displayPrice}' groupingUsed='false' minFractionDigits='0' maxFractionDigits='0' />"
                                                 data-unit="${displayUnit}">
                                             ${b.productName} - Lô: ${b.batchId} - 
@@ -86,7 +102,7 @@
                 </div>
 
                 <div class="col-lg-4">
-                    <div class="card p-4 sticky-top" style="top: 20px;">
+                    <div class="card p-4 sticky-top" style="top: 80px; z-index: 1000;">
                         <h5 class="fw-bold text-success mb-4"><i class="bi bi-cash-stack me-2"></i>THANH TOÁN</h5>
                         
                         <div class="mb-3">
@@ -179,9 +195,9 @@
             cart[itemIndex].totalPrice = cart[itemIndex].quantity * cart[itemIndex].price;
         } else {
             cart.push({
-                productId: opt.val(),      // Khớp với OrderDetail.java
+                productId: opt.val(),      
                 productName: name,
-                batchId: batchId,// Khớp với OrderDetail.java
+                batchId: batchId,
                 unit: unit,
                 quantity: qty,
                 price: price,

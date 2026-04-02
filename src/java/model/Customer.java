@@ -12,9 +12,9 @@ public class Customer {
     private String fullName;      // hoTen
     private String phone;         // soDienThoai
     private String address;       // diaChi
-    private BigDecimal totalPurchase; // TongChiTieu (Vĩnh viễn - Hiện ở Cập nhật thông tin)
-    private BigDecimal yearlyPoints;  // DiemXepHang (Theo năm - Hiện ở Tra cứu hạng)
-    private String rank;          // HangThanhVien (Vàng, Bạc, Đồng)
+    private BigDecimal totalPurchase; // TongChiTieu 
+    private BigDecimal yearlyPoints;  // DiemXepHang 
+    private String rank;          // HangThanhVien 
     private int updatedYear;      // NamCapNhat
 
     public Customer() {}
