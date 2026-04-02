@@ -14,12 +14,12 @@ nhanvien(MaNV PK, TenDangNhap, MatKhau, HoTen, SoDienThoai, PhanQuyen)
 khachhang(MaKH PK, HoTen, SoDienThoai, TongChiTieu, DiemXepHang, HangThanhVien)
 thuoc(MaThuoc PK, TenThuoc, MaDM -> danhmuc.MaDM, MaNCC -> nhacungcap.MaNCC, DonViCoBan, DonViLon, TyLeQuyDoi, GiaBan, MoTa, CachDung, ThanhPhan, HinhAnh)
 phieunhap(MaPN PK, MaNCC -> nhacungcap.MaNCC, NgayNhap, TongTien)
-lothuoc(MaLo PK, MaThuoc -> thuoc.MaThuoc, SoLuongTon, GiaNhap, NgaySX, HSD)
+lothuoc(MaLo PK, MaThuoc -> thuoc.MaThuoc, SoLuongTon, GiaNhap, NgaySX, HSD, GiaBan)
 chitietphieunhap(MaCTPN PK, MaPN -> phieunhap.MaPN, MaThuoc, MaLo, DonViNhap, SoLuongNhap, GiaNhap, ThanhTien)
-hoadon(MaHD PK, MaNV -> nhanvien.MaNV, MaKH -> khachhang.MaKH, NgayBan, TongTien)
+hoadon(MaHD PK, MaNV -> nhanvien.MaNV, MaKH -> khachhang.MaKH, NgayBan, TongTien, QuaTang, PhuongThucTT)
 chitiethoadon(MaCTHD PK, MaHD -> hoadon.MaHD, MaThuoc, MaLo, DonViTinh, SoLuongBan, GiaBan, ThanhTien)
 tuvan(MaTV PK, MaNV -> nhanvien.MaNV, CauHoi, NoiDungTV, NgayTV, HinhAnh)
-
+khuyenmai(MaKhuyenMai PK, TenChuongTrinh, HangThanhVien, NgayBatDau, NgayKetThuc, MoTaQuaTang, TrangThai, MaNV -> nhanvien.MaNV)
 SQL RULES
 
 - Chỉ SELECT. Luôn LIMIT 20.
@@ -44,7 +44,7 @@ User: Thuốc danh mục giảm đau
 SQL: SELECT t.* FROM thuoc t JOIN DanhMuc d ON t.MaDM = d.MaDM WHERE d.TenLoai LIKE '%giảm đau%' LIMIT 20;
 
 User: Có thuốc Antot không?
-SQL: SELECT t.TenThuoc, t.DonGia, t.MoTa, t.CachDung, COALESCE(SUM(l.SoLuongTon), 0) as TongTon FROM thuoc t LEFT JOIN LoThuoc l ON t.MaThuoc = l.MaThuoc WHERE t.TenThuoc LIKE '%Antot%' GROUP BY t.MaThuoc LIMIT 20;
+SQL: SELECT t.TenThuoc, t.GiaBan, t.MoTa, t.CachDung, COALESCE(SUM(l.SoLuongTon), 0) as TongTon FROM thuoc t LEFT JOIN LoThuoc l ON t.MaThuoc = l.MaThuoc WHERE t.TenThuoc LIKE '%Antot%' GROUP BY t.MaThuoc LIMIT 20;
 
 CÔNG CỤ
 {format_tools_for_prompt(TOOLS_LIST)}
