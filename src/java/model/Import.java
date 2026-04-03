@@ -10,6 +10,33 @@ public class Import {
     private BigDecimal totalAmount;    // tongtien
     private String supplierName;   // tenncc 
     private String creator;
+    private String supplierAddress;
+    private String supplierPhone;
+    private String supplierEmail;
+
+    public String getSupplierAddress() {
+        return supplierAddress;
+    }
+
+    public void setSupplierAddress(String supplierAddress) {
+        this.supplierAddress = supplierAddress;
+    }
+
+    public String getSupplierPhone() {
+        return supplierPhone;
+    }
+
+    public void setSupplierPhone(String supplierPhone) {
+        this.supplierPhone = supplierPhone;
+    }
+
+    public String getSupplierEmail() {
+        return supplierEmail;
+    }
+
+    public void setSupplierEmail(String supplierEmail) {
+        this.supplierEmail = supplierEmail;
+    }
   
     
     // Một phiếu nhập chứa nhiều chi tiết thuốc

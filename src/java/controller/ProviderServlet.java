@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;
+import java.io.PrintWriter;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -61,7 +62,11 @@ public class ProviderServlet extends HttpServlet {
                 providerDAO.delete(request.getParameter("id"));
                 response.sendRedirect("ProviderServlet?action=list");
                 break;
-                
+            
+            case "printImportHTML": // PHẢI CÓ DÒNG NÀY
+            printImportHTML(request, response);
+            break;
+            
             case "exportImportPDF":
                 exportImportPDF(request, response);
                 return;    
@@ -105,53 +110,6 @@ public class ProviderServlet extends HttpServlet {
         }
     }
 
-
-//    private void handleSaveImport(HttpServletRequest request, HttpServletResponse response) throws IOException {
-//        try {
-//            // 1. SỬA LỖI TÊN PARAMETER: Lấy theo "id" trước, nếu rỗng thì lấy theo "importId"
-//            String importId = request.getParameter("id");
-//            if (importId == null || importId.trim().isEmpty()) {
-//                importId = request.getParameter("importId");
-//            }
-//            if (importId != null) importId = importId.trim();
-//            
-//            String providerId = request.getParameter("providerId"); 
-//            String jsonData = request.getParameter("importListData");
-//
-//
-//            if (jsonData != null && !jsonData.isEmpty()) {
-//                Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
-//                Type listType = new TypeToken<ArrayList<ImportDetail>>(){}.getType();
-//                List<ImportDetail> details = gson.fromJson(jsonData, listType);
-//
-//                BigDecimal totalAmount = BigDecimal.ZERO; 
-//                for (ImportDetail d : details) {
-//                    if (d.getTotalPrice() != null) {
-//                        totalAmount = totalAmount.add(d.getTotalPrice());
-//                    }
-//                }
-//
-//                // Thực hiện lưu vào DB
-//                boolean success = importDAO.saveImport(importId, providerId, totalAmount, details);
-//                
-//                System.out.println("Kết quả lưu xuống DB: " + success);
-//                
-//                if (success) {
-//                    response.sendRedirect("ProviderServlet?action=history");
-//                } else {
-//                    response.sendRedirect("ProviderServlet?action=prepareImport&error=failed");
-//                }
-//            } else {
-//                System.out.println("LỖI: Chuỗi JSON gửi về bị rỗng!");
-//                response.sendRedirect("ProviderServlet?action=prepareImport&error=empty_data");
-//            }
-//        } catch (Exception e) {
-//            System.out.println("LỖI TRONG QUÁ TRÌNH XỬ LÝ (Exception): " + e.getMessage());
-//            e.printStackTrace();
-//            response.sendRedirect("ProviderServlet?action=prepareImport&error=" + e.getMessage());
-//        }
-//    }
-    // Sửa đoạn gọi hàm lưu trong handleSaveImport của ProviderServlet.java
 
 private void handleSaveImport(HttpServletRequest request, HttpServletResponse response) throws IOException {
     try {
@@ -219,136 +177,273 @@ private void handleSaveImport(HttpServletRequest request, HttpServletResponse re
         request.getRequestDispatcher("/import/list-import-stock.jsp").forward(request, response);
     }
  
+
     private void exportImportPDF(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        String importId = request.getParameter("id");
-        Import imp = importDAO.getImportById(importId);
-        List<ImportDetail> details = importDAO.getDetailsByImportId(importId);
+    String importId = request.getParameter("id");
+    Import imp = importDAO.getImportById(importId);
+    List<ImportDetail> details = importDAO.getDetailsByImportId(importId);
 
-        if (imp == null) return;
+    if (imp == null) return;
 
-        // --- THIẾT LẬP RESPONSE ---
-        response.reset();
-        response.setContentType("application/pdf");
-        response.setHeader("Content-Disposition", "attachment; filename=PhieuNhap_" + importId + ".pdf");
+    // --- THIẾT LẬP RESPONSE ---
+    response.reset();
+    response.setContentType("application/pdf");
+    response.setHeader("Content-Disposition", "attachment; filename=PhieuNhap_" + importId + ".pdf");
 
-        // Khổ A4
-        com.itextpdf.text.Document document = new com.itextpdf.text.Document(com.itextpdf.text.PageSize.A4, 36, 36, 36, 36);
+    // Khổ A4, lề 36pt (~1.27cm)
+    com.itextpdf.text.Document document = new com.itextpdf.text.Document(com.itextpdf.text.PageSize.A4, 36, 36, 36, 36);
 
-        try (java.io.OutputStream out = response.getOutputStream()) {
-            com.itextpdf.text.pdf.PdfWriter writer = com.itextpdf.text.pdf.PdfWriter.getInstance(document, out);
-            document.open();
+    try (java.io.OutputStream out = response.getOutputStream()) {
+        com.itextpdf.text.pdf.PdfWriter writer = com.itextpdf.text.pdf.PdfWriter.getInstance(document, out);
+        document.open();
 
-            // --- GIẢI PHÁP SỬA LỖI FONT TRIỆT ĐỂ (Theo mẫu Hóa đơn của bạn) ---
-            String fontPath = getServletContext().getRealPath("/fonts/tahoma.ttf");
-            String fontBoldPath = getServletContext().getRealPath("/fonts/tahomabd.ttf");
-
-            com.itextpdf.text.pdf.BaseFont bf;
-            com.itextpdf.text.pdf.BaseFont bfBold;
-            try {
-                // Ép dùng IDENTITY_H (Hỗ trợ Unicode) và EMBEDDED = true
-                bf = com.itextpdf.text.pdf.BaseFont.createFont(fontPath, com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
-                bfBold = com.itextpdf.text.pdf.BaseFont.createFont(fontBoldPath, com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
-            } catch (Exception e) {
-                // Dự phòng nếu đường dẫn server lỗi
-                bf = com.itextpdf.text.pdf.BaseFont.createFont("C:\\Windows\\Fonts\\tahoma.ttf", com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
-                bfBold = com.itextpdf.text.pdf.BaseFont.createFont("C:\\Windows\\Fonts\\tahomabd.ttf", com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
-            }
-
-            com.itextpdf.text.Font fontTitle = new com.itextpdf.text.Font(bfBold, 16, com.itextpdf.text.Font.NORMAL);
-            com.itextpdf.text.Font fontBold = new com.itextpdf.text.Font(bfBold, 10, com.itextpdf.text.Font.NORMAL);
-            com.itextpdf.text.Font fontNormal = new com.itextpdf.text.Font(bf, 10, com.itextpdf.text.Font.NORMAL);
-
-            // --- TIÊU ĐỀ ---
-            com.itextpdf.text.Paragraph pTitle = new com.itextpdf.text.Paragraph("PHIẾU NHẬP KHO HÀNG HÓA", fontTitle);
-            pTitle.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
-            pTitle.setSpacingAfter(20);
-            document.add(pTitle);
-
-            // --- THÔNG TIN CHUNG ---
-            document.add(new com.itextpdf.text.Paragraph("Mã phiếu: " + imp.getId(), fontNormal));
-            document.add(new com.itextpdf.text.Paragraph("Nhà cung cấp: " + (imp.getSupplierName() != null ? imp.getSupplierName() : "N/A"), fontNormal));
-
-            if (imp.getImportDate() != null) {
-                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
-                document.add(new com.itextpdf.text.Paragraph("Ngày nhập: " + sdf.format(imp.getImportDate()), fontNormal));
-            }
-
-            // --- ĐƯỜNG KẺ NÉT ĐỨT KÉO DÀI ---
-            document.add(new com.itextpdf.text.Paragraph(" ", fontNormal));
-            com.itextpdf.text.pdf.PdfPTable lineTable = new com.itextpdf.text.pdf.PdfPTable(1);
-            lineTable.setWidthPercentage(100);
-            com.itextpdf.text.pdf.PdfPCell lineCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(""));
-            lineCell.setBorder(com.itextpdf.text.Rectangle.BOTTOM);
-            lineCell.setCellEvent(new com.itextpdf.text.pdf.PdfPCellEvent() {
-                @Override
-                public void cellLayout(com.itextpdf.text.pdf.PdfPCell cell, com.itextpdf.text.Rectangle position, com.itextpdf.text.pdf.PdfContentByte[] canvases) {
-                    com.itextpdf.text.pdf.PdfContentByte cb = canvases[com.itextpdf.text.pdf.PdfPTable.LINECANVAS];
-                    cb.saveState();
-                    cb.setLineDash(3, 3);
-                    cb.moveTo(position.getLeft(), position.getBottom());
-                    cb.lineTo(position.getRight(), position.getBottom());
-                    cb.stroke();
-                    cb.restoreState();
-                }
-            });
-            lineTable.addCell(lineCell);
-            document.add(lineTable);
-            document.add(new com.itextpdf.text.Paragraph(" ", fontNormal));
-
-            // --- BẢNG CHI TIẾT 
-            com.itextpdf.text.pdf.PdfPTable table = new com.itextpdf.text.pdf.PdfPTable(5);
-            table.setWidthPercentage(100);
-            table.setWidths(new float[]{4f, 2f, 1f, 2f, 2f});
-
-            // Header
-            String[] headers = {"Tên thuốc", "Mã lô", "Số lượng", "Giá nhập", "Thành tiền"};
-            for (String h : headers) {
-                com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(h, fontBold));
-                cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
-                cell.setVerticalAlignment(com.itextpdf.text.Element.ALIGN_MIDDLE);
-                cell.setBackgroundColor(com.itextpdf.text.BaseColor.LIGHT_GRAY);
-                cell.setPadding(8);
-                table.addCell(cell);
-            }
-
-            // Nội dung
-            if (details != null) {
-                for (ImportDetail d : details) {
-                    table.addCell(createCell(d.getProductName(), fontNormal, "left"));
-                    table.addCell(createCell(d.getBatchId(), fontNormal, "center"));
-                    table.addCell(createCell(String.valueOf(d.getQuantity()), fontNormal, "center"));
-                    table.addCell(createCell(String.format("%,.0f", d.getImportPrice()), fontNormal, "center"));
-                    table.addCell(createCell(String.format("%,.0f", d.getTotalPrice()), fontNormal, "center"));
-                }
-            }
-            document.add(table);
-
-            // --- TỔNG TIỀN ---
-            double grandTotal = (imp.getTotalAmount() != null) ? imp.getTotalAmount().doubleValue() : 0;
-            com.itextpdf.text.Paragraph total = new com.itextpdf.text.Paragraph("\nTỔNG CỘNG: " + String.format("%,.0f", grandTotal) + " VND", fontBold);
-            total.setAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
-            document.add(total);
-
-            document.close();
-            out.flush();
+        // --- THIẾT LẬP FONT ---
+        String fontPath = getServletContext().getRealPath("/fonts/tahoma.ttf");
+        String fontBoldPath = getServletContext().getRealPath("/fonts/tahomabd.ttf");
+        com.itextpdf.text.pdf.BaseFont bf;
+        com.itextpdf.text.pdf.BaseFont bfBold;
+        try {
+            bf = com.itextpdf.text.pdf.BaseFont.createFont(fontPath, com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
+            bfBold = com.itextpdf.text.pdf.BaseFont.createFont(fontBoldPath, com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
         } catch (Exception e) {
-            e.printStackTrace();
+            bf = com.itextpdf.text.pdf.BaseFont.createFont("C:\\Windows\\Fonts\\tahoma.ttf", com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
+            bfBold = com.itextpdf.text.pdf.BaseFont.createFont("C:\\Windows\\Fonts\\tahomabd.ttf", com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
         }
-    }
-    private com.itextpdf.text.pdf.PdfPCell createCell(String text, com.itextpdf.text.Font font, String align) {
-        com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(text != null ? text : "", font));
-        cell.setBorder(1);
-        cell.setPadding(6);
-        cell.setVerticalAlignment(com.itextpdf.text.Element.ALIGN_MIDDLE); // Căn giữa chiều dọc
 
-        if ("center".equalsIgnoreCase(align)) {
+        com.itextpdf.text.Font fontTitle = new com.itextpdf.text.Font(bfBold, 16, com.itextpdf.text.Font.NORMAL);
+        com.itextpdf.text.Font fontHeader = new com.itextpdf.text.Font(bfBold, 11, com.itextpdf.text.Font.NORMAL);
+        com.itextpdf.text.Font fontBold = new com.itextpdf.text.Font(bfBold, 10, com.itextpdf.text.Font.NORMAL);
+        com.itextpdf.text.Font fontNormal = new com.itextpdf.text.Font(bf, 10, com.itextpdf.text.Font.NORMAL);
+        com.itextpdf.text.Font fontItalic = new com.itextpdf.text.Font(bf, 9, com.itextpdf.text.Font.ITALIC);
+
+        // --- 1. THÔNG TIN NHÀ THUỐC ---
+        com.itextpdf.text.Paragraph pName = new com.itextpdf.text.Paragraph("NHÀ THUỐC VƯƠNG HƯƠNG", fontHeader);
+        pName.setAlignment(com.itextpdf.text.Element.ALIGN_LEFT);
+        document.add(pName);
+
+        com.itextpdf.text.Paragraph pAddr = new com.itextpdf.text.Paragraph("ĐC: 162A Tổ 12, Hà Trung, Hà Lầm, Quảng Ninh\nSĐT: 0976.535.189", fontNormal);
+        pAddr.setAlignment(com.itextpdf.text.Element.ALIGN_LEFT);
+        pAddr.setLeading(12);
+        document.add(pAddr);
+
+        // --- 2. TIÊU ĐỀ PHIẾU ---
+        com.itextpdf.text.Paragraph pTitle = new com.itextpdf.text.Paragraph("\nPHIẾU NHẬP KHO HÀNG HÓA", fontTitle);
+        pTitle.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+        pTitle.setSpacingAfter(20);
+        document.add(pTitle);
+
+        // --- 3. THÔNG TIN CHUNG (Dùng 3 cột để đẩy NCC sang phải) ---
+        com.itextpdf.text.pdf.PdfPTable infoTable = new com.itextpdf.text.pdf.PdfPTable(3);
+        infoTable.setWidthPercentage(100);
+        // Tỷ lệ: [Thông tin phiếu] [Khoảng trống đẩy ra] [Thông tin NCC]
+        infoTable.setWidths(new float[]{1.5f, 0.5f, 2f}); 
+
+        // Cột 1: Thông tin phiếu
+        com.itextpdf.text.pdf.PdfPCell cellLeft = new com.itextpdf.text.pdf.PdfPCell();
+        cellLeft.setBorder(0);
+        cellLeft.addElement(new com.itextpdf.text.Paragraph("Mã phiếu: ", fontBold));
+        cellLeft.addElement(new com.itextpdf.text.Paragraph(imp.getId(), fontBold));
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
+        cellLeft.addElement(new com.itextpdf.text.Paragraph("Ngày nhập: " + (imp.getImportDate() != null ? sdf.format(imp.getImportDate()) : "N/A"), fontNormal));
+        infoTable.addCell(cellLeft);
+
+        // Cột 2: Cột trống (Đệm giữa)
+        com.itextpdf.text.pdf.PdfPCell cellEmpty = new com.itextpdf.text.pdf.PdfPCell();
+        cellEmpty.setBorder(0);
+        infoTable.addCell(cellEmpty);
+
+        // Cột 3: Thông tin Nhà cung cấp (Lúc này sẽ lui sang phải)
+        com.itextpdf.text.pdf.PdfPCell cellRight = new com.itextpdf.text.pdf.PdfPCell();
+        cellRight.setBorder(0);
+        cellRight.addElement(new com.itextpdf.text.Paragraph("Nhà cung cấp: " + (imp.getSupplierName() != null ? imp.getSupplierName() : "N/A"), fontBold));
+        cellRight.addElement(new com.itextpdf.text.Paragraph("Địa chỉ: " + (imp.getSupplierAddress() != null ? imp.getSupplierAddress() : "Chưa cập nhật"), fontNormal));
+        cellRight.addElement(new com.itextpdf.text.Paragraph("SĐT: " + (imp.getSupplierPhone() != null ? imp.getSupplierPhone() : "") + " | Email: " + (imp.getSupplierEmail() != null ? imp.getSupplierEmail() : ""), fontNormal));
+        infoTable.addCell(cellRight);
+
+        document.add(infoTable);
+
+        // --- ĐƯỜNG KẺ NÉT ĐỨT ---
+        document.add(new com.itextpdf.text.Paragraph(" ", fontNormal));
+        com.itextpdf.text.pdf.draw.DottedLineSeparator dottedline = new com.itextpdf.text.pdf.draw.DottedLineSeparator();
+        dottedline.setLineWidth(1f);
+        dottedline.setGap(2f);
+        document.add(new com.itextpdf.text.Chunk(dottedline));
+        document.add(new com.itextpdf.text.Paragraph(" ", fontNormal));
+
+        // --- 4. BẢNG CHI TIẾT SẢN PHẨM ---
+        com.itextpdf.text.pdf.PdfPTable table = new com.itextpdf.text.pdf.PdfPTable(5);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{4f, 2f, 1.2f, 2f, 2f});
+
+        String[] headers = {"Tên thuốc", "Mã lô", "Số lượng", "Giá nhập", "Thành tiền"};
+        for (String h : headers) {
+            com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(h, fontBold));
             cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
-        } else if ("right".equalsIgnoreCase(align)) {
-            cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
-        } else {
-            cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_LEFT);
+            cell.setBackgroundColor(com.itextpdf.text.BaseColor.LIGHT_GRAY);
+            cell.setPadding(8);
+            table.addCell(cell);
         }
-        return cell;
+
+        if (details != null) {
+            for (ImportDetail d : details) {
+                table.addCell(createCell(d.getProductName(), fontNormal, "left"));
+                table.addCell(createCell(d.getBatchId(), fontNormal, "center"));
+                table.addCell(createCell(String.valueOf(d.getQuantity()), fontNormal, "center"));
+                table.addCell(createCell(String.format("%,.0f", d.getImportPrice()), fontNormal, "right"));
+                table.addCell(createCell(String.format("%,.0f", d.getTotalPrice()), fontNormal, "right"));
+            }
+        }
+        document.add(table);
+
+        // --- 5. TỔNG TIỀN ---
+        double grandTotal = (imp.getTotalAmount() != null) ? imp.getTotalAmount().doubleValue() : 0;
+        com.itextpdf.text.Paragraph total = new com.itextpdf.text.Paragraph("\nTỔNG CỘNG THANH TOÁN: " + String.format("%,.0f", grandTotal) + " VND", fontBold);
+        total.setAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
+        total.setSpacingAfter(60); 
+        document.add(total);
+
+        // --- 6. PHẦN CHỮ KÝ ---
+        com.itextpdf.text.pdf.PdfPTable signTable = new com.itextpdf.text.pdf.PdfPTable(3);
+        signTable.setWidthPercentage(100);
+
+        String[][] signConfigs = {
+            {"Người lập phiếu", "(Ký, họ tên)"},
+            {"Người nhận hàng", "(Ký, họ tên)"},
+            {"Đại diện nhà cung cấp", "(Ký, họ tên, đóng dấu)"}
+        };
+
+        for (String[] config : signConfigs) {
+            com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell();
+            cell.setBorder(0);
+            com.itextpdf.text.Paragraph pT = new com.itextpdf.text.Paragraph(config[0], fontBold);
+            pT.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+            cell.addElement(pT);
+            com.itextpdf.text.Paragraph pS = new com.itextpdf.text.Paragraph(config[1], fontItalic);
+            pS.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+            cell.addElement(pS);
+            signTable.addCell(cell);
+        }
+        document.add(signTable);
+
+        document.close();
+        out.flush();
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+}
+    
+// Hàm hỗ trợ tạo Cell (Nhớ giữ lại hoặc cập nhật hàm này)
+private com.itextpdf.text.pdf.PdfPCell createCell(String text, com.itextpdf.text.Font font, String align) {
+    com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(text != null ? text : "", font));
+    cell.setBorder(1);
+    cell.setPadding(6);
+    cell.setVerticalAlignment(com.itextpdf.text.Element.ALIGN_MIDDLE);
+    if ("center".equalsIgnoreCase(align)) {
+        cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+    } else if ("right".equalsIgnoreCase(align)) {
+        cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
+    } else {
+        cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_LEFT);
+    }
+    return cell;
+}
+
+private void printImportHTML(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    String importId = request.getParameter("id");
+    Import imp = importDAO.getImportById(importId);
+    List<ImportDetail> details = importDAO.getDetailsByImportId(importId);
+
+    if (imp == null) return;
+
+    response.setContentType("text/html;charset=UTF-8");
+    PrintWriter out = response.getWriter(); // Hết báo đỏ sau khi thêm import java.io.PrintWriter;
+
+    out.println("<!DOCTYPE html>");
+    out.println("<html><head><title>In phiếu nhập " + importId + "</title>");
+    out.println("<style>");
+    out.println("  body { font-family: 'Tahoma', sans-serif; font-size: 13px; line-height: 1.5; padding: 20px; color: #000; }");
+    out.println("  @media print { @page { size: A4; margin: 1cm; } .no-print { display: none; } }");
+    
+    // Header nhà thuốc
+    out.println("  .nhathuoc-info { text-align: left; margin-bottom: 20px; }");
+    out.println("  .nhathuoc-name { font-weight: bold; font-size: 15px; text-transform: uppercase; }");
+    
+    // Tiêu đề phiếu
+    out.println("  .title { text-align: center; font-weight: bold; font-size: 22px; margin: 20px 0; }");
+    
+    // Khối thông tin chung (Chia 2 bên)
+    out.println("  .info-container { display: flex; justify-content: space-between; margin-bottom: 20px; }");
+    out.println("  .info-left { width: 45%; }");
+    out.println("  .info-right { width: 50%; text-align: left; }"); // Di chuyển sang phải nhưng chữ căn trái
+    
+    // Bảng dữ liệu
+    out.println("  table { width: 100%; border-collapse: collapse; margin-top: 10px; }");
+    out.println("  table, th, td { border: 1px solid black; padding: 8px; }");
+    out.println("  th { background-color: #f2f2f2; font-weight: bold; }");
+    out.println("  .text-right { text-align: right; }");
+    out.println("  .text-center { text-align: center; }");
+    
+    // Chữ ký
+    out.println("  .sign-section { display: flex; justify-content: space-around; margin-top: 60px; text-align: center; }");
+    out.println("  .sign-box { width: 30%; }");
+    out.println("</style>");
+    out.println("</head><body onload='window.print()'>");
+
+    // 1. Thông tin nhà thuốc
+    out.println("<div class='nhathuoc-info'>");
+    out.println("  <div class='nhathuoc-name'>NHÀ THUỐC VƯƠNG HƯƠNG</div>");
+    out.println("  <div>ĐC: 162A Tổ 12, Hà Trung, Hà Lầm, Quảng Ninh</div>");
+    out.println("  <div>SĐT: 0976.535.189</div>");
+    out.println("</div>");
+
+    // 2. Tiêu đề
+    out.println("<div class='title'>PHIẾU NHẬP KHO HÀNG HÓA</div>");
+
+    // 3. Thông tin chi tiết (Mã phiếu bên trái, NCC bên phải)
+    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
+    out.println("<div class='info-container'>");
+    out.println("  <div class='info-left'>");
+    out.println("    <strong>Mã phiếu: " + imp.getId() + "</strong><br>");
+    out.println("    Ngày nhập: " + (imp.getImportDate() != null ? sdf.format(imp.getImportDate()) : "N/A"));
+    out.println("  </div>");
+    out.println("  <div class='info-right'>");
+    out.println("    <strong>Nhà cung cấp: " + (imp.getSupplierName() != null ? imp.getSupplierName() : "N/A") + "</strong><br>");
+    out.println("    Địa chỉ: " + (imp.getSupplierAddress() != null ? imp.getSupplierAddress() : "Chưa cập nhật") + "<br>");
+    out.println("    SĐT: " + (imp.getSupplierPhone() != null ? imp.getSupplierPhone() : "") + " | Email: " + (imp.getSupplierEmail() != null ? imp.getSupplierEmail() : ""));
+    out.println("  </div>");
+    out.println("</div>");
+
+    // 4. Bảng hàng hóa
+    out.println("<table><thead><tr>");
+    out.println("  <th>Tên thuốc</th><th>Mã lô</th><th>SL</th><th>Giá nhập</th><th>Thành tiền</th>");
+    out.println("</tr></thead><tbody>");
+    if (details != null) {
+        for (ImportDetail d : details) {
+            out.println("<tr>");
+            out.println("  <td>" + d.getProductName() + "</td>");
+            out.println("  <td class='text-center'>" + d.getBatchId() + "</td>");
+            out.println("  <td class='text-center'>" + d.getQuantity() + "</td>");
+            out.println("  <td class='text-right'>" + String.format("%,.0f", d.getImportPrice()) + "</td>");
+            out.println("  <td class='text-right'>" + String.format("%,.0f", d.getTotalPrice()) + "</td>");
+            out.println("</tr>");
+        }
+    }
+    out.println("</tbody></table>");
+
+    // 5. Tổng cộng
+    out.println("<p style='text-align: right; font-weight: bold; font-size: 14px; margin-top: 15px;'>");
+    out.println("  TỔNG CỘNG THANH TOÁN: " + String.format("%,.0f", imp.getTotalAmount()) + " VND");
+    out.println("</p>");
+
+    // 6. Chữ ký (3 cột thoáng)
+    out.println("<div class='sign-section'>");
+    out.println("  <div class='sign-box'><strong>Người lập phiếu</strong><br><i>(Ký, họ tên)</i></div>");
+    out.println("  <div class='sign-box'><strong>Người nhận hàng</strong><br><i>(Ký, họ tên)</i></div>");
+    out.println("  <div class='sign-box'><strong>Đại diện nhà cung cấp</strong><br><i>(Ký, họ tên, đóng dấu)</i></div>");
+    out.println("</div>");
+
+    out.println("</body></html>");
+}
+
 }
 

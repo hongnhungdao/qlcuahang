@@ -142,8 +142,10 @@ public class ImportDAO {
 
     // 4. LẤY PHIẾU THEO ID (Giữ nguyên của bạn, thêm LEFT JOIN)
     public Import getImportById(String id) {
-        String sql = "SELECT pn.MaPN, pn.NgayNhap, pn.TongTien, ncc.TenNCC " +
-                     "FROM phieunhap pn LEFT JOIN nhacungcap ncc ON pn.MaNCC = ncc.MaNCC WHERE pn.MaPN = ?";
+    String sql = "SELECT pn.*, ncc.TenNCC, ncc.DiaChi, ncc.SoDienThoai, ncc.Email " +
+                 "FROM phieunhap pn " +
+                 "JOIN nhacungcap ncc ON pn.MaNCC = ncc.MaNCC " +
+                 "WHERE pn.MaPN = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, id);
@@ -152,6 +154,10 @@ public class ImportDAO {
                     Import p = new Import();
                     p.setId(rs.getString("MaPN"));
                     p.setSupplierName(rs.getString("TenNCC"));
+                    // --- ĐỔ DỮ LIỆU VÀO ĐÂY ---
+                    p.setSupplierAddress(rs.getString("DiaChi"));
+                    p.setSupplierPhone(rs.getString("SoDienThoai"));
+                    p.setSupplierEmail(rs.getString("Email"));
                     p.setImportDate(rs.getDate("NgayNhap"));
                     p.setTotalAmount(rs.getBigDecimal("TongTien"));
                     return p;

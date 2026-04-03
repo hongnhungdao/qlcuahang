@@ -154,10 +154,13 @@
                                 <a href="ProviderServlet?action=viewDetail&id=${p.id}" class="btn btn-sm btn-light border text-primary fw-bold">
                                     Chi tiết
                                 </a>
-<a href="${pageContext.request.contextPath}/ProviderServlet?action=exportImportPDF&id=${p.id}" 
-               class="btn btn-sm btn-outline-danger fw-bold">
-                <i class="fas fa-file-pdf me-1"></i> Xuất PDF
-            </a> 
+                                <button type="button" class="btn btn-sm btn-outline-info fw-bold" onclick="printImport('${p.id}')">
+                                    <i class="fas fa-print me-1"></i> In phiếu
+                                </button>
+                                <a href="${pageContext.request.contextPath}/ProviderServlet?action=exportImportPDF&id=${p.id}" 
+                                    class="btn btn-sm btn-outline-danger fw-bold">
+                                     <i class="fas fa-file-pdf me-1"></i> Xuất PDF
+                                 </a> 
                             </td>
                         </tr>
                     </c:forEach>
@@ -183,6 +186,29 @@
             row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
         });
     });
+    // Logic tìm kiếm nhanh hiện tại của bạn
+    document.getElementById('tableSearch').addEventListener('keyup', function() {
+        let value = this.value.toLowerCase().trim();
+        let rows = document.querySelectorAll('#importTable tbody tr');
+        rows.forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
+        });
+    });
+
+    // HÀM BỔ SUNG: Mở cửa sổ in phiếu
+    function printImport(id) {
+        // Sử dụng đường dẫn tương đối và kiểm tra kỹ tham số action
+        var url = 'ProviderServlet?action=printImportHTML&id=' + id;
+
+        // Mở cửa sổ mới
+        var printWindow = window.open(url, '_blank', 'width=900,height=800');
+
+        if (printWindow) {
+            printWindow.focus();
+        } else {
+            alert('Vui lòng cho phép trình duyệt mở pop-up để in phiếu!');
+        }
+    }
 </script>
 </body>
 </html>
