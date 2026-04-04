@@ -145,7 +145,7 @@
                                 <div class="fw-bold text-dark">${p.supplierName}</div>
                                 </td>
                             <td class="small">
-                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy"/>
+                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy HH:mm:ss"/>
                             </td>
                             <td class="text-end fw-bold text-danger">
                                 <fmt:formatNumber value="${p.totalAmount}" type="number" /> ₫
@@ -178,14 +178,7 @@
    <%@include file="../common/footer.jspf" %>
 
 <script>
-    // Giữ nguyên logic tìm kiếm nhanh
-    document.getElementById('tableSearch').addEventListener('keyup', function() {
-        let value = this.value.toLowerCase().trim();
-        let rows = document.querySelectorAll('#importTable tbody tr');
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
-        });
-    });
+
     // Logic tìm kiếm nhanh hiện tại của bạn
     document.getElementById('tableSearch').addEventListener('keyup', function() {
         let value = this.value.toLowerCase().trim();
@@ -208,7 +201,7 @@
         } else {
             alert('Vui lòng cho phép trình duyệt mở pop-up để in phiếu!');
         }
-    }
+    } 
 </script>
 </body>
 </html>

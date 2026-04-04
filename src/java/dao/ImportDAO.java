@@ -26,7 +26,7 @@ public class ImportDAO {
                 while (rs.next()) {
                     Import i = new Import();
                     i.setId(rs.getString("MaPN"));
-                    i.setImportDate(rs.getDate("NgayNhap"));
+                    i.setImportDate(rs.getTimestamp("NgayNhap"));
                     i.setTotalAmount(rs.getBigDecimal("TongTien"));
                     i.setSupplierName(rs.getString("TenNCC"));
                     list.add(i);
@@ -74,7 +74,7 @@ public class ImportDAO {
             conn.setAutoCommit(false); 
 
             // 1. Lưu phieunhap (4 cột)
-            String sqlImport = "INSERT INTO phieunhap (MaPN, MaNCC, NgayNhap, TongTien) VALUES (?, ?, CURDATE(), ?)";
+            String sqlImport = "INSERT INTO phieunhap (MaPN, MaNCC, NgayNhap, TongTien) VALUES (?, ?, NOW(), ?)";
             try (PreparedStatement psImport = conn.prepareStatement(sqlImport)) {
                 psImport.setString(1, importId.trim());
                 psImport.setString(2, providerId.trim());
@@ -158,7 +158,7 @@ public class ImportDAO {
                     p.setSupplierAddress(rs.getString("DiaChi"));
                     p.setSupplierPhone(rs.getString("SoDienThoai"));
                     p.setSupplierEmail(rs.getString("Email"));
-                    p.setImportDate(rs.getDate("NgayNhap"));
+                    p.setImportDate(rs.getTimestamp("NgayNhap"));
                     p.setTotalAmount(rs.getBigDecimal("TongTien"));
                     return p;
                 }
@@ -179,7 +179,7 @@ public class ImportDAO {
             while (rs.next()) {
                 Import item = new Import();
                 item.setId(rs.getString("MaPN")); 
-                item.setImportDate(rs.getDate("NgayNhap"));                
+                item.setImportDate(rs.getTimestamp("NgayNhap"));                
                 item.setTotalAmount(rs.getBigDecimal("TongTien"));
                 item.setSupplierName(rs.getString("TenNCC"));
                 list.add(item);
