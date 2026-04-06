@@ -7,7 +7,9 @@ import model.RevenueReport;
 import model.ProductRevenue;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ReportDAO {
 // --- CHỨC NĂNG 1: THỐNG KÊ TỒN KHO ---
@@ -173,4 +175,22 @@ public class ReportDAO {
         }
         return list;
     }
+  public Map<Integer, Double> getRevenueByYear(int year) {
+    Map<Integer, Double> reportData = new LinkedHashMap<>();
+    // Khởi tạo 12 tháng với giá trị 0
+    for (int i = 1; i <= 12; i++) reportData.put(i, 0.0);
+
+    String sql = "SELECT MONTH(NgayBan) as Thang, SUM(TongTien) as DoanhThu " +
+                 "FROM hoadon WHERE YEAR(NgayBan) = ? " +
+                 "GROUP BY MONTH(NgayBan)";
+    try (Connection conn = DB.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setInt(1, year);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            reportData.put(rs.getInt("Thang"), rs.getDouble("DoanhThu"));
+        }
+    } catch (Exception e) { e.printStackTrace(); }
+    return reportData;
+  }  
 }

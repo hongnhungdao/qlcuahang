@@ -9,6 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
         .card-revenue { border-left: 5px solid #198754; }
@@ -70,16 +71,44 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3 export-ignore">
             <h4 class="fw-bold text-dark m-0"><i class="bi bi-graph-up-arrow me-2"></i>Thống Kê Doanh Thu</h4>
-            <button class="btn btn-danger btn-sm shadow-sm fw-bold" onclick="exportRevenuePDF()">
-                <i class="bi bi-file-earmark-pdf-fill me-1"></i> TẢI BÁO CÁO PDF
-            </button>
-        </div>
 
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm shadow-sm fw-bold px-3" onclick="document.getElementById('reportForm').submit()">
+                    <i class="bi bi-search me-1"></i> XEM BÁO CÁO
+                </button>
+
+                <button type="button" class="btn btn-info btn-sm shadow-sm fw-bold text-white px-3" onclick="toggleChart()">
+                    <i class="bi bi-bar-chart-line me-1"></i> XEM SƠ ĐỒ
+                </button>
+
+                <button type="button" class="btn btn-danger btn-sm shadow-sm fw-bold px-3" onclick="exportRevenuePDF()">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> TẢI PDF
+                </button>
+            </div>
+        </div>
+            
+            
         <div class="card shadow-sm border-0 mb-4 filter-section export-ignore">
             <div class="card-body py-3">
-                <form action="${pageContext.request.contextPath}/admin/reports" method="get" class="row g-3">
+                <form id="reportForm" action="${pageContext.request.contextPath}/admin/reports" method="get" class="row g-3">
                     <input type="hidden" name="type" value="revenue">
-                    
+
+                    <div class="col-md-2">
+                        <label class="small fw-bold text-muted mb-1">Xem theo năm:</label>
+                        <select name="selectedYear" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <% 
+                                int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+                                request.setAttribute("nowYear", currentYear);
+                            %>
+                            <c:forEach var="y" begin="0" end="5">
+                                <c:set var="yearVal" value="${nowYear - y}" />
+                                <option value="${yearVal}" ${selectedYear == yearVal ? 'selected' : ''}>
+                                    Năm ${yearVal}
+                                </option>
+                            </c:forEach>
+                        </select>
+                    </div>
+
                     <div class="col-md-3">
                         <label class="small fw-bold text-muted mb-1">Kiểu thống kê:</label>
                         <select name="reportTarget" class="form-select form-select-sm">
@@ -92,28 +121,23 @@
                         <label class="small fw-bold text-muted mb-1">Từ ngày:</label>
                         <input type="date" name="startDate" class="form-control form-control-sm" value="${startDate}">
                     </div>
-                    
-                    <div class="col-md-3">
+
+                    <div class="col-md-4">
                         <label class="small fw-bold text-muted mb-1">Đến ngày:</label>
                         <input type="date" name="endDate" class="form-control form-control-sm" value="${endDate}">
-                    </div>
-                    
-                    <div class="col-md-3">
-                        <label class="small d-block mb-1">&nbsp;</label> 
-                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" style="height: 31px;">
-                            <i class="bi bi-search me-1"></i> XEM BÁO CÁO
-                        </button>
                     </div>
                 </form>
             </div>
         </div>
+
+       
 
         <div class="row g-3 mb-4" id="stats-section">
             <div class="col-md-4">
                 <div class="card shadow-sm border-0 p-3 card-revenue">
                     <div class="text-muted small text-uppercase fw-bold">Tổng doanh thu</div>
                     <div class="fs-4 fw-bold text-success">
-                        <fmt:formatNumber value="${totalRevenue}" type="currency" currencySymbol="đ"/>
+                        <fmt:formatNumber value="${totalRevenue}" type="currency" currencySymbol="vnđ"/>
                     </div>
                 </div>
             </div>
@@ -134,8 +158,19 @@
                 </div>
             </div>
         </div>
-
-        <div class="card shadow-sm border-0">
+                    
+        <div id="chartContainer" class="card shadow-sm border-0 mb-4 export-ignore" style="display: none;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-primary"><i class="bi bi-bar-chart-line me-2"></i>Sơ đồ tăng trưởng doanh thu năm ${currentYear}</h6>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Đơn vị: VNĐ</span>
+            </div>
+            <div class="card-body">
+                <div style="position: relative; height:300px; width:100%">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div id="tableContainer" class="card shadow-sm border-0">
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -237,6 +272,96 @@
             html2pdf().set(opt).from(clonedElement).save().then(() => {
                 console.log("Xuất báo cáo PDF thành công.");
             });
+        }
+        
+        
+        
+        // Vẽ sơ đồ
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+
+            // Dữ liệu giả lập hoặc lấy từ Servlet (dataRevenueArray là mảng 12 số)
+            const dataRevenue = [${dataJan}, ${dataFeb}, ${dataMar}, ${dataApr}, ${dataMay}, ${dataJun}, 
+                                 ${dataJul}, ${dataAug}, ${dataSep}, ${dataOct}, ${dataNov}, ${dataDec}];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 
+                             'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
+                    datasets: [{
+                        label: 'Doanh thu tháng',
+                        data: dataRevenue,
+                        backgroundColor: 'rgba(25, 135, 84, 0.2)', // Màu xanh lá giống theme nhà thuốc
+                        borderColor: 'rgba(25, 135, 84, 1)',
+                        borderWidth: 2,
+                        borderRadius: 5,
+                        order: 2
+                    }, {
+                        label: 'Xu hướng tăng trưởng',
+                        data: dataRevenue,
+                        type: 'line',
+                        borderColor: '#ffc107', // Màu vàng để nổi bật xu hướng
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffc107',
+                        tension: 0.4,
+                        fill: false,
+                        order: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN') + ' ₫';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.dataset.label + ': ' + context.parsed.y.toLocaleString('vi-VN') + ' ₫';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        
+        function toggleChart() {
+            const chartDiv = document.getElementById('chartContainer');
+            const tableDiv = document.getElementById('tableContainer');
+            const btn = event.currentTarget; // Lấy cái nút vừa bấm
+
+            if (chartDiv.style.display === 'none') {
+                // HIỆN SƠ ĐỒ - ẨN BẢNG
+                chartDiv.style.display = 'block';
+                tableDiv.style.display = 'none';
+
+                // Đổi chữ trên nút để người dùng biết cách quay lại
+                btn.innerHTML = '<i class="bi bi-table me-1"></i> XEM DANH SÁCH';
+                btn.classList.replace('btn-info', 'btn-secondary'); // Đổi màu nút cho khác biệt
+
+                // Cuộn lên đầu trang cho dễ nhìn sơ đồ
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                // ẨN SƠ ĐỒ - HIỆN BẢNG
+                chartDiv.style.display = 'none';
+                tableDiv.style.display = 'block';
+
+                // Đổi lại chữ trên nút như ban đầu
+                btn.innerHTML = '<i class="bi bi-bar-chart-line me-1"></i> XEM SƠ ĐỒ';
+                btn.classList.replace('btn-secondary', 'btn-info');
+            }
         }
     </script>
 
