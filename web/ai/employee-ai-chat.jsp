@@ -130,7 +130,7 @@
             <div class="col-md-10 col-lg-8">
                 <div class="card border-0 shadow-sm" style="border-radius: 20px;">
                     <div class="card-header bg-white py-3 border-0">
-                        <h5 class="mb-0 text-primary fw-bold"><i class="fas fa-robot me-2"></i> Trợ lý Dược Khoa Vương Hương</h5>
+                        <h5 class="mb-0 text-primary fw-bold"> Trợ lý Dược Khoa Vương Hương</h5>
                     </div>
                     
                     <div class="card-body bg-white p-0">

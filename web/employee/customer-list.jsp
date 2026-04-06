@@ -25,7 +25,7 @@
     <div class="container mt-4 mb-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="fw-bold text-primary">
-                <i class="bi ${isEditMode ? 'bi-pencil-square' : 'bi-trophy-fill'}"></i> 
+                
                 ${isEditMode ? 'CẬP NHẬT THÔNG TIN KHÁCH HÀNG' : 'TRA CỨU HẠNG THÀNH VIÊN'}
             </h3>
             

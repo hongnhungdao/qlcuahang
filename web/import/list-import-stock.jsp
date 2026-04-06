@@ -83,12 +83,7 @@
 <div class="page-header no-print">
     <div class="container d-flex justify-content-between align-items-center">
         <div> <h4 class="fw-bold text-gray-800 mb-0">LỊCH SỬ NHẬP KHO</h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small mb-0">
-                    <li class="breadcrumb-item"><a href="#">Kho hàng</a></li>
-                    <li class="breadcrumb-item active">Lịch sử nhập</li>
-                </ol>
-            </nav>
+            
         </div>
         <a href="ProviderServlet?action=prepareImport" class="btn btn-primary btn-sm fw-bold px-3">
             <i class="fas fa-plus me-1"></i> LẬP PHIẾU MỚI

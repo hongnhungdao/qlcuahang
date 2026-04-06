@@ -122,9 +122,9 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="text-primary fw-bold mb-0 text-uppercase">
-                    <i class="fas fa-truck-moving me-2"></i>Quản lý Nhà Cung Cấp
+                    Quản lý Nhà Cung Cấp
                 </h2>
-                <small class="text-muted">Danh sách các nhà cung cấp</small>
+               
             </div>
             <button class="btn btn-success fw-bold px-4 shadow-sm" onclick="openAddModal()">
                 <i class="fas fa-plus-circle me-1"></i> Thêm Nhà Cung Cấp

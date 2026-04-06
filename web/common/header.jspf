@@ -14,7 +14,7 @@
     .logo-box { display: flex; align-items: center; text-decoration: none; color: inherit; }
     .hv-circle { 
         background: white; color: #33cccc; 
-        width: 45px; height: 45px; /* Tăng nhẹ kích thước vòng tròn */
+        width: 45px; height: 45px;
         border-radius: 50%; display: flex; align-items: center; justify-content: center; 
         font-weight: 800; margin-right: 15px; font-size: 1.2rem;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -38,21 +38,21 @@
         margin: 0; 
         padding: 0; 
         justify-content: center; 
-        gap: 25px; /* TẠO KHOẢNG CÁCH GIỮA CÁC CHỨC NĂNG */
+        gap: 25px; 
     }
     
     .nav-item { position: relative; }
     
     .nav-link { 
         display: block; 
-        padding: 10px 10px; /* GIẢM PADDING ĐỂ CHIỀU CAO NGẮN LẠI */
+        padding: 10px 10px;
         text-decoration: none; 
         color: #333; 
         font-weight: 700; 
         font-size: 0.82rem; 
         text-transform: uppercase; 
         transition: 0.3s;
-        border-radius: 1px; /* Bo góc nhẹ cho vùng chọn khi hover */
+        border-radius: 1px; 
     }
 
     /* ICON MÀU ĐEN  */
@@ -60,7 +60,7 @@
     
     /* Hover menu chính */
     .nav-item:hover .nav-link { background: #f0fafa; color: #33cccc; }
-    .nav-item:hover .nav-link i { color: #33cccc; } /* Khi hover icon mới đổi màu xanh */
+    .nav-item:hover .nav-link i { color: #33cccc; } 
 
     /* DROPDOWN MENU */
     .dropdown-menu {
@@ -107,14 +107,11 @@
                     const currentUrl = window.location.href;
                     const searchAction = document.getElementById('searchAction');
 
-                    // Nếu URL chứa "product-manager" (tức là đang ở trang Admin)
                     if (currentUrl.includes('product-manager')) {
                         this.action = '${pageContext.request.contextPath}/product-manager';
                         searchAction.value = 'list';
                     } else {
-                        // Ngược lại, hướng về Home
                         this.action = '${pageContext.request.contextPath}/home';
-                        // Tùy vào HomeServlet bạn dùng tham số gì, thường là không cần action hoặc action=search
                         searchAction.value = ''; 
                     }
                 };
@@ -174,33 +171,41 @@
                         <ul class="dropdown-menu">
                             <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=list">Cập nhật nhà cung cấp</a></li>
                             <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=prepareImport">Lập phiếu nhập</a></li>
-                            <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=history">Danh sách phiếu nhập</a></li>
+                            <li><a href="${pageContext.request.contextPath}/ProviderServlet?action=history">Tra cứu phiếu nhập</a></li>
                         </ul>
                     </li>
                 </c:if>
 
-                <%-- 4. Bán hàng: Chỉ Nhân viên mới thấy (Admin ẩn) --%>
-                <c:if test="${sessionScope.account.role != 'Admin'}">
-                    <li class="nav-item">
-                        <a href="#" class="nav-link"><i class="fa fa-file-invoice-dollar"></i> Bán hàng</a>
-                        <ul class="dropdown-menu">
-                           <li><a href="${pageContext.request.contextPath}/admin/orders">Lập hóa đơn</a></li>
-                           <li><a href="${pageContext.request.contextPath}/admin/orders?action=history">Lịch sử đơn hàng</a></li>
-                           <li><a href="${pageContext.request.contextPath}/admin/orders?action=promotions">Chương trình khuyến mại</a></li>
-                        </ul>
-                    </li>
-                </c:if>
+                <%-- 4. Bán hàng: Cả 2 cùng thấy menu gốc, nhưng tách biệt hoàn toàn chức năng bên trong --%>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fa fa-file-invoice-dollar"></i> Bán hàng</a>
+                    <ul class="dropdown-menu">
+                        <c:choose>
+                            <c:when test="${sessionScope.account.role == 'Admin'}">
+                                <%-- Admin chỉ thấy chức năng quản lý khuyến mại --%>
+                                <li><a href="${pageContext.request.contextPath}/admin/orders?action=promotions">Cập nhật khuyến mại</a></li>
+                            </c:when>
+                            <c:otherwise>
+                                <%-- Nhân viên chỉ thấy chức năng liên quan đến lập hóa đơn --%>
+                                <li><a href="${pageContext.request.contextPath}/admin/orders">Lập hóa đơn</a></li>
+                                <li><a href="${pageContext.request.contextPath}/admin/orders?action=history">Tra cứu hóa đơn</a></li>
+                            </c:otherwise>
+                        </c:choose>
+                    </ul>
+                </li>
 
-                <%-- 5. Khách hàng: Chỉ Nhân viên mới thấy (Admin ẩn) --%>
-                <c:if test="${sessionScope.account.role != 'Admin'}">
-                    <li class="nav-item">
-                        <a href="#" class="nav-link"><i class="fa fa-users"></i> Khách hàng</a>
-                        <ul class="dropdown-menu"> 
+                <%-- 5. Khách hàng: Cả 2 cùng thấy menu gốc, nhưng Admin bị giới hạn menu con --%>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fa fa-users"></i> Khách hàng</a>
+                    <ul class="dropdown-menu"> 
+                        <%-- Chỉ Nhân viên mới thấy chức năng Cập nhật --%>
+                        <c:if test="${sessionScope.account.role != 'Admin'}">
                             <li><a href="${pageContext.request.contextPath}/admin/customers?view=edit">Cập nhật khách hàng</a></li>
-                            <li><a href="${pageContext.request.contextPath}/admin/customers?view=rank">Hạng thành viên</a></li>
-                        </ul>
-                    </li>
-                </c:if>
+                        </c:if>
+                        <%-- Cả Admin và Nhân viên đều thấy chức năng Tra cứu --%>
+                        <li><a href="${pageContext.request.contextPath}/admin/customers?view=rank">Tra cứu hạng thành viên</a></li>
+                    </ul>
+                </li>
 
                 <%-- 6. Chatbot AI: Admin quản lý, Nhân viên tư vấn --%>
                 <li class="nav-item">
