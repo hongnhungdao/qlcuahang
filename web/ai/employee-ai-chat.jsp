@@ -7,6 +7,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
     <style>
         /* Khung chat chính */
         #chat-box { 
@@ -27,7 +29,7 @@
             border-radius: 18px; 
             max-width: 80%; 
             font-size: 14.5px; 
-            line-height: 1.5;
+            line-height: 1.6; /* Tăng khoảng cách dòng cho thoáng */
             word-wrap: break-word;
         }
 
@@ -41,10 +43,9 @@
             text-align: left;
         }
 
-        /* CHỈNH SỬA TẠI ĐÂY: Cho ảnh bé lại */
         .user-msg img {
             display: block;
-            max-width: 200px; /* Chỉnh từ 100% xuống 200px để ảnh nhỏ gọn */
+            max-width: 200px; 
             height: auto;
             border-radius: 10px;
             margin-bottom: 8px;
@@ -56,15 +57,27 @@
             margin-top: 5px;
         }
 
-        /* TIN NHẮN AI (Màu xám) */
+        /* --- CHỈNH SỬA TẠI ĐÂY: CSS CHO TIN NHẮN AI --- */
         .ai-msg { 
             background: #f1f3f4; 
             color: #202124; 
             align-self: flex-start; 
             border-bottom-left-radius: 4px;
-            white-space: pre-wrap;
+            text-align: justify; /* Căn lề hai bên cho đều */
         }
         
+        /* Căn chỉnh danh sách (các ý gạch đầu dòng) thụt vào đều đặn */
+        .ai-msg ul, .ai-msg ol {
+            padding-left: 20px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .ai-msg p {
+            margin-bottom: 8px;
+        }
+        /* ---------------------------------------------- */
+
         .chat-input-container {
             display: flex;
             align-items: center;
@@ -285,7 +298,14 @@
                 loading.style.display = "none";
                 const aiDiv = document.createElement("div");
                 aiDiv.className = "message ai-msg";
-                aiDiv.textContent = data.answer;
+                
+                // --- CHỈNH SỬA TẠI ĐÂY: Dùng Marked.js để Format đẹp hơn ---
+                let botMessage = data.answer || "Xin lỗi, tôi không có câu trả lời.";
+                
+                // Thay vì dùng .replace thủ công, thư viện marked sẽ lo toàn bộ danh sách, xuống dòng, in đậm
+                aiDiv.innerHTML = marked.parse(botMessage); 
+                // -------------------------------------------------------------
+
                 chatBox.appendChild(aiDiv);
                 chatBox.scrollTop = chatBox.scrollHeight;
             })

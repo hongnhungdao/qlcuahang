@@ -50,7 +50,6 @@ public class ConsultationServlet extends HttpServlet {
             targetJSP = "/ai/employee-ai-chat.jsp";
         }
 
-        // GIỮ NGUYÊN ĐOẠN DEBUG CỦA BẠN
         System.out.println("DEBUG: Forwarding to " + targetJSP);
         if (targetJSP != null && !targetJSP.isEmpty()) {
             request.getRequestDispatcher(targetJSP).forward(request, response);
@@ -75,31 +74,36 @@ public class ConsultationServlet extends HttpServlet {
         String imageBase64 = request.getParameter("image");
 
         try {
-            // 1. GỌI AI ĐỂ LẤY CÂU TRẢ LỜI (Đây là chức năng mới)
+            // 1. GỌI AI ĐỂ LẤY CÂU TRẢ LỜI
             String answerFromAI = callPharmacyAI(question, imageBase64);
 
-            // 2. TỰ ĐỘNG LƯU (Thay thế cho logic action=save thủ công của bạn)
-            // Giữ nguyên cách tạo ID: TV + ddMMyyHHmmss
+            // 2. TỰ ĐỘNG LƯU VÀO DATABASE
             String timeId = new SimpleDateFormat("ddMMyyHHmmss").format(new Date());
             String id = "TV" + timeId;
             String now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
 
-            // Lưu vào DB (Lưu ý: Bạn cần update Model Consultation có 6 tham số như mình đã hướng dẫn)
             Consultation con = new Consultation(id, empId, question, answerFromAI, now, imageBase64);
             boolean isInserted = dao.insert(con);
 
-            // 3. TRẢ KẾT QUẢ VỀ CHO AJAX (Dùng GSON như code gốc của bạn)
-            Map<String, String> data = new HashMap<>();
-            data.put("answer", answerFromAI);
-            data.put("status", isInserted ? "success" : "failed");
-            data.put("newId", id); 
+            // 3. TRẢ KẾT QUẢ VỀ CHO AJAX BẰNG JSONOBJECT (Tuyệt đối an toàn với ký tự đặc biệt)
+            JsonObject jsonResponse = new JsonObject();
+            // addProperty sẽ tự động escape toàn bộ \n, ", và các ký tự Markdown
+            jsonResponse.addProperty("answer", answerFromAI); 
+            jsonResponse.addProperty("status", isInserted ? "success" : "failed");
+            jsonResponse.addProperty("newId", id); 
             
-            response.getWriter().write(new Gson().toJson(data));
+            response.getWriter().write(jsonResponse.toString());
 
         } catch (Exception e) {
             System.err.println("Lỗi hệ thống AI: " + e.getMessage());
             response.setStatus(500);
-            response.getWriter().write("{\"answer\":\"Lỗi kết nối AI hoặc Database!\",\"status\":\"error\"}");
+            
+            // Format lỗi thành chuỗi JSON chuẩn
+            JsonObject errorJson = new JsonObject();
+            errorJson.addProperty("answer", "Lỗi kết nối AI hoặc Database!");
+            errorJson.addProperty("status", "error");
+            
+            response.getWriter().write(errorJson.toString());
         }
     }
 
@@ -113,12 +117,13 @@ public class ConsultationServlet extends HttpServlet {
         conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
         conn.setDoOutput(true);
 
-        Map<String, String> payload = new HashMap<>();
-        payload.put("message", message);
-        payload.put("image", image != null ? image : "");
+        // Sử dụng JsonObject để gửi request đi an toàn
+        JsonObject payload = new JsonObject();
+        payload.addProperty("message", message);
+        payload.addProperty("image", image != null ? image : "");
         
         try (OutputStream os = conn.getOutputStream()) {
-            os.write(new Gson().toJson(payload).getBytes("UTF-8"));
+            os.write(payload.toString().getBytes("UTF-8"));
         }
 
         StringBuilder sb = new StringBuilder();

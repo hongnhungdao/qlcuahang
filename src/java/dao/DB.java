@@ -8,8 +8,7 @@ public class DB {
 //    private static final String URL = "jdbc:mysql://localhost:3306/qlcuahang?useUnicode=yes&characterEncoding=UTF-8"
 //            + "&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true";
  
-    private static final String URL = "jdbc:mysql://localhost:3306/qlcuahang?useUnicode=true"
-        + "&characterEncoding=UTF-8"
+    private static final String URL = "jdbc:mysql://localhost:3306/qlcuahang?useUnicode=true&characterEncoding=UTF-8&characterSetResults=UTF-8"
         + "&serverTimezone=Asia/Ho_Chi_Minh"
         + "&useSSL=false"
         + "&allowPublicKeyRetrieval=true";    
