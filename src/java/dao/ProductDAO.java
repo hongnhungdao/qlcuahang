@@ -1,5 +1,5 @@
 package dao;
-
+import model.Provider;
 import dao.DB; 
 import model.Product;
 import model.Category;
@@ -283,14 +283,26 @@ public class ProductDAO {
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
 
-    public List<String> getAllSuppliers() {
-        List<String> list = new ArrayList<>();
-        String query = "SELECT DISTINCT MaNCC FROM Thuoc WHERE MaNCC IS NOT NULL";
+     public List<Provider> getAllSuppliers() {
+        List<Provider> list = new ArrayList<>();
+        // Truy vấn toàn bộ bảng nhacungcap
+        String query = "SELECT * FROM nhacungcap ORDER BY MaNCC ASC";
         try (Connection conn = new DB().getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
              ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) { list.add(rs.getString(1)); }
-        } catch (Exception e) { e.printStackTrace(); }
+            while (rs.next()) { 
+                // Tạo đối tượng Provider giống hệt như bên ProviderDAO
+                list.add(new Provider(
+                    rs.getString("MaNCC"),
+                    rs.getString("TenNCC"),
+                    rs.getString("DiaChi"),
+                    rs.getString("SoDienThoai"),
+                    rs.getString("Email")
+                ));
+            }
+        } catch (Exception e) { 
+            e.printStackTrace(); 
+        }
         return list;
     }
 

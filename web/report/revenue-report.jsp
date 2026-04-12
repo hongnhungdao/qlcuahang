@@ -78,7 +78,7 @@
                 </button>
 
                 <button type="button" class="btn btn-info btn-sm shadow-sm fw-bold text-white px-3" onclick="toggleChart()">
-                    <i class="bi bi-bar-chart-line me-1"></i> XEM SƠ ĐỒ
+                    <i class="bi bi-bar-chart-line me-1"></i> XEM BIỂU ĐỒ
                 </button>
 
                 <button type="button" class="btn btn-danger btn-sm shadow-sm fw-bold px-3" onclick="exportRevenuePDF()">
@@ -137,7 +137,7 @@
                 <div class="card shadow-sm border-0 p-3 card-revenue">
                     <div class="text-muted small text-uppercase fw-bold">Tổng doanh thu</div>
                     <div class="fs-4 fw-bold text-success">
-                        <fmt:formatNumber value="${totalRevenue}" type="currency" currencySymbol="vnđ"/>
+                        <fmt:formatNumber value="${totalRevenue}" type="number" pattern="#,###" /> 
                     </div>
                 </div>
             </div>
@@ -235,52 +235,92 @@
             </div>
         </div>
     </div>
-    <script>
-        function exportRevenuePDF() {
-            // 1. Chọn vùng nội dung và tạo bản sao ngầm
-            const originalElement = document.getElementById('revenue-content');
-            const clonedElement = originalElement.cloneNode(true);
-            
-            // 2. Hiện Header PDF và loại bỏ các thành phần web thừa trong bản sao
-            const pdfHeader = clonedElement.querySelector('#pdf-header-info');
-            if (pdfHeader) {
-                pdfHeader.style.display = 'block';
-                pdfHeader.style.marginBottom = '10px';
-            }
-            
-            const ignores = clonedElement.querySelectorAll('.export-ignore');
-            ignores.forEach(el => el.remove());
 
-            // 3. Cấu hình xuất file 
-            const opt = {
-                margin: [10, 10, 10, 10], // Lề 10mm giúp dồn bảng lên trang 1
-                filename: 'Bao_Cao_Doanh_Thu_Vuong_Huong.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { 
-                    scale: 2, 
-                    useCORS: true,
-                    scrollY: 0
-                },
-                pagebreak: { 
-                    mode: ['css', 'legacy'], // Ưu tiên ngắt trang bằng CSS
-                    avoid: ['#pdf-header-info', '#stats-section', 'thead'] 
-                },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            // 4. Xuất PDF từ bản sao ngầm
-            html2pdf().set(opt).from(clonedElement).save().then(() => {
-                console.log("Xuất báo cáo PDF thành công.");
-            });
+<script>
+    function exportRevenuePDF() {
+        // 1. Chọn vùng nội dung và tạo bản sao ngầm
+        const originalElement = document.getElementById('revenue-content');
+        const clonedElement = originalElement.cloneNode(true);
+        
+        // 2. Hiện Header PDF và loại bỏ các thành phần web thừa trong bản sao
+        const pdfHeader = clonedElement.querySelector('#pdf-header-info');
+        if (pdfHeader) {
+            pdfHeader.style.display = 'block';
+            pdfHeader.style.marginBottom = '10px';
         }
         
-        
-        
-        // Vẽ sơ đồ
-        document.addEventListener("DOMContentLoaded", function() {
-            const ctx = document.getElementById('revenueChart').getContext('2d');
+        const ignores = clonedElement.querySelectorAll('.export-ignore');
+        ignores.forEach(el => el.remove());
 
-            // Dữ liệu giả lập hoặc lấy từ Servlet (dataRevenueArray là mảng 12 số)
+        // 3. Cấu hình xuất file 
+        const opt = {
+            margin: [10, 10, 10, 10], 
+            filename: 'Bao_Cao_Doanh_Thu_Vuong_Huong.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true,
+                scrollY: 0
+            },
+            pagebreak: { 
+                mode: ['css', 'legacy'], 
+                avoid: ['#pdf-header-info', '#stats-section', 'thead'] 
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // 4. Xuất PDF từ bản sao ngầm
+        html2pdf().set(opt).from(clonedElement).save().then(() => {
+            console.log("Xuất báo cáo PDF thành công.");
+        });
+    }
+
+    // Vẽ sơ đồ (Bổ sung logic Biểu đồ tròn)
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        const reportTarget = "${reportTarget}"; // Nhận loại báo cáo từ Servlet
+
+        if (reportTarget === 'product') {
+            // --- LOGIC MỚI: VẼ BIỂU ĐỒ TRÒN CHO SẢN PHẨM ---
+            const labels = [<c:forEach var="p" items="${top10Products}">"${p.productName}",</c:forEach>];
+            const data = [<c:forEach var="p" items="${top10Products}">${p.totalRevenue},</c:forEach>];
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#198754', '#ffc107', '#0dcaf0', '#6f42c1', '#fd7e14',
+                            '#20c997', '#0d6efd', '#6610f2', '#d63384', '#dc3545'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' },
+                        title: { 
+                            display: true, 
+                            text: 'Top 10 sản phẩm đóng góp doanh thu cao nhất',
+                            font: { size: 16 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let value = context.parsed;
+                                    return ' ' + context.label + ': ' + value.toLocaleString('vi-VN') + ' ₫';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            // --- LOGIC CŨ: VẼ BIỂU ĐỒ CỘT DOANH THU (Giữ nguyên) ---
             const dataRevenue = [${dataJan}, ${dataFeb}, ${dataMar}, ${dataApr}, ${dataMay}, ${dataJun}, 
                                  ${dataJul}, ${dataAug}, ${dataSep}, ${dataOct}, ${dataNov}, ${dataDec}];
 
@@ -292,7 +332,7 @@
                     datasets: [{
                         label: 'Doanh thu tháng',
                         data: dataRevenue,
-                        backgroundColor: 'rgba(25, 135, 84, 0.2)', // Màu xanh lá giống theme nhà thuốc
+                        backgroundColor: 'rgba(25, 135, 84, 0.2)',
                         borderColor: 'rgba(25, 135, 84, 1)',
                         borderWidth: 2,
                         borderRadius: 5,
@@ -301,7 +341,7 @@
                         label: 'Xu hướng tăng trưởng',
                         data: dataRevenue,
                         type: 'line',
-                        borderColor: '#ffc107', // Màu vàng để nổi bật xu hướng
+                        borderColor: '#ffc107',
                         borderWidth: 3,
                         pointBackgroundColor: '#ffc107',
                         tension: 0.4,
@@ -334,37 +374,30 @@
                     }
                 }
             });
-        });
-
-        
-        function toggleChart() {
-            const chartDiv = document.getElementById('chartContainer');
-            const tableDiv = document.getElementById('tableContainer');
-            const btn = event.currentTarget; // Lấy cái nút vừa bấm
-
-            if (chartDiv.style.display === 'none') {
-                // HIỆN SƠ ĐỒ - ẨN BẢNG
-                chartDiv.style.display = 'block';
-                tableDiv.style.display = 'none';
-
-                // Đổi chữ trên nút để người dùng biết cách quay lại
-                btn.innerHTML = '<i class="bi bi-table me-1"></i> XEM DANH SÁCH';
-                btn.classList.replace('btn-info', 'btn-secondary'); // Đổi màu nút cho khác biệt
-
-                // Cuộn lên đầu trang cho dễ nhìn sơ đồ
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                // ẨN SƠ ĐỒ - HIỆN BẢNG
-                chartDiv.style.display = 'none';
-                tableDiv.style.display = 'block';
-
-                // Đổi lại chữ trên nút như ban đầu
-                btn.innerHTML = '<i class="bi bi-bar-chart-line me-1"></i> XEM SƠ ĐỒ';
-                btn.classList.replace('btn-secondary', 'btn-info');
-            }
         }
-    </script>
+    });
 
+    // Hàm Toggle (Giữ nguyên logic của Nhung KaKa)
+    function toggleChart() {
+        const chartDiv = document.getElementById('chartContainer');
+        const tableDiv = document.getElementById('tableContainer');
+        const btn = event.currentTarget; 
+
+        if (chartDiv.style.display === 'none') {
+            chartDiv.style.display = 'block';
+            tableDiv.style.display = 'none';
+            btn.innerHTML = '<i class="bi bi-table me-1"></i> XEM DANH SÁCH';
+            btn.classList.replace('btn-info', 'btn-secondary');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            chartDiv.style.display = 'none';
+            tableDiv.style.display = 'block';
+            btn.innerHTML = '<i class="bi bi-bar-chart-line me-1"></i> XEM BIỂU ĐỒ';
+            btn.classList.replace('btn-secondary', 'btn-info');
+        }
+    }
+</script>                
+                
     <%@include file="/common/footer.jspf" %>
 </body>
 </html>

@@ -120,7 +120,7 @@
                                 <select name="supplierId" id="in_supplierId" class="form-select form-select-sm">
                                     <option value="">-- Chọn NCC --</option>
                                     <c:forEach var="s" items="${listS}">
-                                        <option value="${s}">${s}</option>
+                                        <option value="${s.id}">${s.id} - ${s.name}</option>
                                     </c:forEach>
                                 </select>
                             </div>
@@ -158,7 +158,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="fw-bold small">Cách dùng</label>
-                                <input type="text" name="usage" id="in_usage" class="form-control form-control-sm">
+                                <textarea name="usage" id="in_usage" class="form-control form-control-sm" rows="3"></textarea>
                             </div>
 
                             <div class="col-12">

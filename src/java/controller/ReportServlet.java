@@ -140,6 +140,18 @@ public class ReportServlet extends HttpServlet {
                     }
                 }
             }
+            if ("product".equals(reportTarget)) {
+                List<ProductRevenue> productList = rDao.getProductRevenue(startDateStr, endDateStr);
+                request.setAttribute("productRevenueList", productList);
+
+                // LẤY THÊM TOP 10 CHO BIỂU ĐỒ TRÒN
+                List<ProductRevenue> top10List = rDao.getTop10Products(startDateStr, endDateStr);
+                request.setAttribute("top10Products", top10List);
+
+                if (productList != null) {
+                    for (ProductRevenue p : productList) totalRevenue = totalRevenue.add(p.getTotalRevenue());
+                }
+            }
 
             // 5. ĐẨY DỮ LIỆU SANG JSP
             request.setAttribute("selectedYear", yearForChart);

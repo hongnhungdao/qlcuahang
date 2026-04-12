@@ -193,4 +193,30 @@ public class ReportDAO {
     } catch (Exception e) { e.printStackTrace(); }
     return reportData;
   }  
+  
+  public List<ProductRevenue> getTop10Products(String startDate, String endDate) {
+    List<ProductRevenue> list = new ArrayList<>();
+    // Truy vấn lấy Top 10 sản phẩm có tổng doanh thu cao nhất
+    String sql = "SELECT t.MaThuoc, t.TenThuoc, SUM(ct.ThanhTien) as DoanhThu " +
+                 "FROM chitiethoadon ct " +
+                 "JOIN thuoc t ON ct.MaThuoc = t.MaThuoc " +
+                 "JOIN hoadon h ON ct.MaHD = h.MaHD " +
+                 "WHERE h.NgayBan BETWEEN ? AND ? " +
+                 "GROUP BY t.MaThuoc, t.TenThuoc " +
+                 "ORDER BY DoanhThu DESC LIMIT 10";
+    try (Connection conn = DB.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, startDate);
+        ps.setString(2, endDate);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            ProductRevenue p = new ProductRevenue();
+            p.setProductId(rs.getString("MaThuoc"));
+            p.setProductName(rs.getString("TenThuoc"));
+            p.setTotalRevenue(rs.getBigDecimal("DoanhThu"));
+            list.add(p);
+        }
+    } catch (Exception e) { e.printStackTrace(); }
+    return list;
+}
 }
