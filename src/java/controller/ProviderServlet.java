@@ -110,7 +110,6 @@ public class ProviderServlet extends HttpServlet {
         }
     }
 
-
 private void handleSaveImport(HttpServletRequest request, HttpServletResponse response) throws IOException {
     try {
         String importId = request.getParameter("id");
@@ -137,7 +136,19 @@ private void handleSaveImport(HttpServletRequest request, HttpServletResponse re
 
             BigDecimal totalAmount = BigDecimal.ZERO;
             for (ImportDetail d : details) {
-                if (d.getTotalPrice() != null) totalAmount = totalAmount.add(d.getTotalPrice());
+                // --- BẮT ĐẦU: LOGIC LÀM TRÒN GIÁ BÁN LÊN HÀNG NGHÌN ---
+                if (d.getSalePrice() != null && d.getSalePrice().compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal roundedSalePrice = d.getSalePrice()
+                            .divide(new BigDecimal("1000"))
+                            .setScale(0, java.math.RoundingMode.CEILING)
+                            .multiply(new BigDecimal("1000"));
+                    d.setSalePrice(roundedSalePrice); // Gán lại giá đã làm tròn (VD: 44735 -> 45000)
+                }
+                // --- KẾT THÚC: LOGIC LÀM TRÒN ---
+
+                if (d.getTotalPrice() != null) {
+                    totalAmount = totalAmount.add(d.getTotalPrice());
+                }
             }
 
             // Gọi hàm lưu xuống DB

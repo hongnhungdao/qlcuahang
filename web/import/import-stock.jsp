@@ -213,17 +213,24 @@
     }
 
     function calculatePrices() {
-        const sel = document.getElementById("productSelect");
-        const opt = sel.options[sel.selectedIndex];
-        if (!opt || opt.value === "") return;
+            const sel = document.getElementById("productSelect");
+            const opt = sel.options[sel.selectedIndex];
+            if (!opt || opt.value === "") return;
 
-        const importPrice = parseFloat(document.getElementById("importPrice").value) || 0;
-        let profitPercent = parseFloat(opt.getAttribute("data-profit"));
-        if (isNaN(profitPercent) || profitPercent <= 0) profitPercent = 15; 
+            const importPrice = parseFloat(document.getElementById("importPrice").value) || 0;
+            let profitPercent = parseFloat(opt.getAttribute("data-profit"));
+            if (isNaN(profitPercent) || profitPercent <= 0) profitPercent = 15; 
 
-        let salePriceLarge = importPrice * (1 + profitPercent / 100);
-        document.getElementById("salePrice").value = Math.round(salePriceLarge);
-    }
+            // Tính giá bán ban đầu dựa trên % lợi nhuận
+            let salePriceLarge = importPrice * (1 + profitPercent / 100);
+
+            // --- LOGIC MỚI: LÀM TRÒN LÊN HÀNG NGHÌN ---
+            // Chia 1000, làm tròn lên bằng Math.ceil, rồi nhân lại với 1000
+            let roundedSalePrice = Math.ceil(salePriceLarge / 1000) * 1000;
+
+            // Hiển thị giá đã làm tròn ra màn hình
+            document.getElementById("salePrice").value = roundedSalePrice;
+        }
 
     function addItemToTable() {
         const productSel = document.getElementById("productSelect");

@@ -70,104 +70,84 @@ public class ReportServlet extends HttpServlet {
     }
 
 
-
-    private void showRevenue(HttpServletRequest request, HttpServletResponse response) 
+private void showRevenue(HttpServletRequest request, HttpServletResponse response) 
                 throws ServletException, IOException {
-        try {
-            // 1. Lấy các tham số từ request
-            String startDateStr = request.getParameter("startDate");
-            String endDateStr = request.getParameter("endDate");
-            String reportTarget = request.getParameter("reportTarget");
-            String selectedYearStr = request.getParameter("selectedYear");
+    try {
+        String startDateStr = request.getParameter("startDate");
+        String endDateStr = request.getParameter("endDate");
+        String reportTarget = request.getParameter("reportTarget");
+        String selectedYearStr = request.getParameter("selectedYear");
 
-            java.time.LocalDate today = java.time.LocalDate.now();
-            int yearForChart;
+        java.time.LocalDate today = java.time.LocalDate.now();
+        int yearForChart;
 
-            // 2. XỬ LÝ LOGIC ĐỒNG BỘ THỜI GIAN (Giải quyết Vấn đề 1)
-            if (selectedYearStr != null && !selectedYearStr.isEmpty()) {
-                yearForChart = Integer.parseInt(selectedYearStr);
-
-                // KIỂM TRA: Nếu người dùng vừa nhấn đổi "Năm" (startDate/endDate chưa khớp với năm đó)
-                // Hoặc nếu lần đầu load trang mà có selectedYear
-                if (startDateStr == null || !startDateStr.startsWith(selectedYearStr)) {
-                    startDateStr = yearForChart + "-01-01";
-                    endDateStr = yearForChart + "-12-31";
-                }
-            } else {
-                // Mặc định nếu hoàn toàn không có tham số (Lần đầu truy cập trang)
-                yearForChart = today.getYear();
-                if (startDateStr == null || startDateStr.isEmpty()) {
-                    startDateStr = today.withDayOfMonth(1).toString(); // Đầu tháng này
-                }
-                if (endDateStr == null || endDateStr.isEmpty()) {
-                    endDateStr = today.toString(); // Hôm nay
-                }
+        // Xử lý logic thời gian
+        if (selectedYearStr != null && !selectedYearStr.isEmpty()) {
+            yearForChart = Integer.parseInt(selectedYearStr);
+            if (startDateStr == null || !startDateStr.startsWith(selectedYearStr)) {
+                startDateStr = yearForChart + "-01-01";
+                endDateStr = yearForChart + "-12-31";
             }
-
-            // Mặc định kiểu thống kê
-            if (reportTarget == null || reportTarget.isEmpty()) {
-                reportTarget = "time";
-            }
-
-            ReportDAO rDao = new ReportDAO();
-
-            // 3. LẤY DỮ LIỆU BIỂU ĐỒ (Luôn lấy đủ 12 tháng theo năm đã xác định)
-            java.util.Map<Integer, Double> monthlyMap = rDao.getRevenueByYear(yearForChart);
-            String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-            for (int i = 1; i <= 12; i++) {
-                request.setAttribute("data" + monthNames[i-1], monthlyMap.getOrDefault(i, 0.0));
-            }
-
-            // 4. LẤY DỮ LIỆU BẢNG (Giữ nguyên logic Theo sản phẩm & Theo hóa đơn)
-            BigDecimal totalRevenue = BigDecimal.ZERO;
-
-            if ("product".equals(reportTarget)) {
-                // Thống kê theo sản phẩm (Giữ nguyên phần của Nhung KaKa)
-                List<ProductRevenue> productList = rDao.getProductRevenue(startDateStr, endDateStr);
-                request.setAttribute("productRevenueList", productList);
-                if (productList != null) {
-                    for (ProductRevenue p : productList) {
-                        totalRevenue = totalRevenue.add(p.getTotalRevenue());
-                    }
-                }
-            } else {
-                // Thống kê theo hóa đơn
-                List<RevenueReport> list = rDao.getRevenueData(startDateStr, endDateStr);
-                request.setAttribute("revenueList", list);
-                if (list != null) {
-                    for (RevenueReport item : list) {
-                        totalRevenue = totalRevenue.add(item.getTotalAmount());
-                    }
-                }
-            }
-            if ("product".equals(reportTarget)) {
-                List<ProductRevenue> productList = rDao.getProductRevenue(startDateStr, endDateStr);
-                request.setAttribute("productRevenueList", productList);
-
-                // LẤY THÊM TOP 10 CHO BIỂU ĐỒ TRÒN
-                List<ProductRevenue> top10List = rDao.getTop10Products(startDateStr, endDateStr);
-                request.setAttribute("top10Products", top10List);
-
-                if (productList != null) {
-                    for (ProductRevenue p : productList) totalRevenue = totalRevenue.add(p.getTotalRevenue());
-                }
-            }
-
-            // 5. ĐẨY DỮ LIỆU SANG JSP
-            request.setAttribute("selectedYear", yearForChart);
-            request.setAttribute("currentYear", yearForChart);
-            request.setAttribute("startDate", startDateStr);
-            request.setAttribute("endDate", endDateStr);
-            request.setAttribute("reportTarget", reportTarget);
-            request.setAttribute("totalRevenue", totalRevenue);
-
-            request.getRequestDispatcher("/report/revenue-report.jsp").forward(request, response);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        } else {
+            yearForChart = today.getYear();
+            if (startDateStr == null || startDateStr.isEmpty()) startDateStr = today.withDayOfMonth(1).toString();
+            if (endDateStr == null || endDateStr.isEmpty()) endDateStr = today.toString();
         }
+
+        if (reportTarget == null || reportTarget.isEmpty()) reportTarget = "time";
+
+        ReportDAO rDao = new ReportDAO();
+
+        // 1. Dữ liệu biểu đồ cột (12 tháng)
+        java.util.Map<Integer, Double> monthlyMap = rDao.getRevenueByYear(yearForChart);
+        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        for (int i = 1; i <= 12; i++) {
+            request.setAttribute("data" + monthNames[i-1], monthlyMap.getOrDefault(i, 0.0));
+        }
+
+        // 2. LẤY DỮ LIỆU BẢNG VÀ TÍNH TỔNG (CHỈ TÍNH 1 LẦN)
+        BigDecimal totalRevenue = BigDecimal.ZERO;
+
+        if ("product".equals(reportTarget)) {
+            // Lấy danh sách đầy đủ cho Bảng
+            List<ProductRevenue> productList = rDao.getProductRevenue(startDateStr, endDateStr);
+            request.setAttribute("productRevenueList", productList);
+            
+            // Lấy Top 10 cho Biểu đồ tròn (Cái này để vẽ Chart)
+            List<ProductRevenue> top10List = rDao.getTop10Products(startDateStr, endDateStr);
+            request.setAttribute("top10Products", top10List);
+
+            if (productList != null) {
+                for (ProductRevenue p : productList) {
+                    totalRevenue = totalRevenue.add(p.getTotalRevenue());
+                }
+            }
+        } else {
+            // Thống kê theo hóa đơn
+            List<RevenueReport> list = rDao.getRevenueData(startDateStr, endDateStr);
+            request.setAttribute("revenueList", list);
+            if (list != null) {
+                for (RevenueReport item : list) {
+                    totalRevenue = totalRevenue.add(item.getTotalAmount());
+                }
+            }
+        }
+
+        // 3. Đẩy dữ liệu sang JSP
+        request.setAttribute("selectedYear", yearForChart);
+        request.setAttribute("startDate", startDateStr);
+        request.setAttribute("endDate", endDateStr);
+        request.setAttribute("reportTarget", reportTarget);
+        request.setAttribute("totalRevenue", totalRevenue);
+
+        request.getRequestDispatcher("/report/revenue-report.jsp").forward(request, response);
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
+}
+
 
     private void showExpiry(HttpServletRequest request, HttpServletResponse response) 
         throws ServletException, IOException {
