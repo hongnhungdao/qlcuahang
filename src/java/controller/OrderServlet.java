@@ -66,24 +66,27 @@ public class OrderServlet extends HttpServlet {
         
         if ("addPromo".equals(action)) {
             savePromotion(request, response);
-        } else {
+        }
+        else if ("updatePromo".equals(action)) {
+            updatePromotion(request, response);
+        }
+        else {
             saveOrder(request, response);
         }
+        
     }
 
     // ================== QUẢN LÝ KHUYẾN MÃI (PROMOTION) ==================
 
     private void showPromotionPage(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
+        // Lấy các tham số từ form tìm kiếm/lọc
+        String searchName = request.getParameter("searchName");
         String startDateStr = request.getParameter("startDate");
         String endDateStr = request.getParameter("endDate");
 
-        List<Promotion> list;
-        if (startDateStr != null && !startDateStr.isEmpty() && endDateStr != null && !endDateStr.isEmpty()) {
-            list = promotionDAO.getPromotionsByDate(startDateStr, endDateStr);
-        } else {
-            list = promotionDAO.getAllPromotions();
-        }
+        // Gọi 1 hàm duy nhất trong DAO, truyền cả 3 tham số vào để nó tự động lọc
+        List<Promotion> list = promotionDAO.searchPromotions(searchName, startDateStr, endDateStr);
 
         request.setAttribute("promoList", list);
         request.getRequestDispatcher("/employee/promotion.jsp").forward(request, response);
@@ -92,19 +95,22 @@ public class OrderServlet extends HttpServlet {
     private void savePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             request.setCharacterEncoding("UTF-8");
+            
+            // 1. Lấy tài khoản đang đăng nhập
+            Employee emp = (Employee) request.getSession().getAttribute("account");
+            
+            // 2. CHẶN QUYỀN: Nếu chưa đăng nhập hoặc không phải ADMIN thì đuổi ra
+            // Lưu ý: Nếu trong class Employee của bạn hàm lấy quyền tên khác (ví dụ: getChucVu()), hãy sửa lại getRole() cho khớp nhé.
+            if (emp == null || !"ADMIN".equals(emp.getRole())) {
+                response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
+                return; // Dừng ngay, không cho chạy code thêm vào DB ở dưới
+            }
+            
             String name = request.getParameter("promoName");
             String level = request.getParameter("targetLevel");
             Date start = Date.valueOf(request.getParameter("startDate"));
             Date end = Date.valueOf(request.getParameter("endDate"));
             String gift = request.getParameter("giftDescription");
-            
-            Employee emp = (Employee) request.getSession().getAttribute("account");
-            
-            // Đã thêm: Kiểm tra session để lấy đúng MaNV, tránh lỗi khóa ngoại trong MySQL
-            if (emp == null) {
-                response.sendRedirect(request.getContextPath() + "/auth/login.jsp");
-                return;
-            }
             
             Promotion p = new Promotion();
             p.setPromoName(name);
@@ -113,7 +119,7 @@ public class OrderServlet extends HttpServlet {
             p.setEndDate(end);
             p.setGiftDescription(gift);
             
-            // Đã sửa: Lưu EmployeeId (MaNV) thay vì lưu Tên (NguoiTao)
+            // Lưu EmployeeId (MaNV)
             p.setEmployeeId(emp.getEmployeeId());
 
             promotionDAO.addPromotion(p);
@@ -125,6 +131,13 @@ public class OrderServlet extends HttpServlet {
     }
 
     private void deletePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // 1. CHẶN QUYỀN: Kiểm tra ngay trước khi cho phép xóa
+        Employee emp = (Employee) request.getSession().getAttribute("account");
+        if (emp == null || !"ADMIN".equals(emp.getRole())) {
+            response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
+            return; // Dừng ngay, không chạy lệnh xóa
+        }
+
         try {
             int id = Integer.parseInt(request.getParameter("id"));
             promotionDAO.deletePromotion(id);
@@ -132,6 +145,47 @@ public class OrderServlet extends HttpServlet {
             e.printStackTrace();
         }
         response.sendRedirect("orders?action=promotions");
+    }
+    
+    private void updatePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // CHẶN QUYỀN: Chỉ Admin mới được phép sửa
+        Employee emp = (Employee) request.getSession().getAttribute("account");
+        if (emp == null || !"Admin".equals(emp.getRole())) {
+            response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
+            return;
+        }
+
+        try {
+            request.setCharacterEncoding("UTF-8");
+            
+            // Lấy dữ liệu từ form
+            int id = Integer.parseInt(request.getParameter("promoId"));
+            String name = request.getParameter("promoName");
+            String level = request.getParameter("targetLevel");
+            Date start = Date.valueOf(request.getParameter("startDate"));
+            Date end = Date.valueOf(request.getParameter("endDate"));
+            String gift = request.getParameter("giftDescription");
+            boolean active = "1".equals(request.getParameter("active")); // 1 là đang chạy, 0 là dừng
+
+            // Gán vào Object
+            Promotion p = new Promotion();
+            p.setPromoId(id);
+            p.setPromoName(name);
+            p.setTargetLevel(level);
+            p.setStartDate(start);
+            p.setEndDate(end);
+            p.setGiftDescription(gift);
+            p.setActive(active);
+            p.setEmployeeId(emp.getEmployeeId()); // Cập nhật người sửa cuối cùng
+
+            // Gọi DAO để update (Bạn cần đảm bảo trong PromotionDAO có hàm updatePromotion này nhé)
+            promotionDAO.updatePromotion(p);
+            
+            response.sendRedirect("orders?action=promotions");
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendRedirect("orders?action=promotions&error=1");
+        }
     }
 
     private void getCustomerInfoAndPromo(HttpServletRequest request, HttpServletResponse response) throws IOException {

@@ -54,6 +54,7 @@ public class Promotion {
     public void setEndDate(Date endDate) {
         this.endDate = endDate;
     }
+    
 
     public String getGiftDescription() {
         return giftDescription;

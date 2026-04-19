@@ -160,4 +160,94 @@ public class PromotionDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
+    /**
+     * Cập nhật thông tin chương trình khuyến mại
+     * @param p Đối tượng Promotion chứa dữ liệu mới
+     * @return true nếu cập nhật thành công, false nếu thất bại
+     */
+    public boolean updatePromotion(Promotion p) {
+        String sql = "UPDATE KhuyenMai SET TenChuongTrinh = ?, HangThanhVien = ?, NgayBatDau = ?, "
+                   + "NgayKetThuc = ?, MoTaQuaTang = ?, TrangThai = ?, MaNV = ? "
+                   + "WHERE MaKhuyenMai = ?";
+        
+        // Gọi DB.getConnection() trực tiếp trong khối try-with-resources
+        try (java.sql.Connection conn = DB.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            
+            ps.setString(1, p.getPromoName());
+            ps.setString(2, p.getTargetLevel());
+            ps.setDate(3, p.getStartDate()); 
+            ps.setDate(4, p.getEndDate());
+            ps.setString(5, p.getGiftDescription());
+            ps.setInt(6, p.isActive() ? 1 : 0); 
+            ps.setString(7, p.getEmployeeId());
+            ps.setInt(8, p.getPromoId());
+
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+
+        } catch (java.sql.SQLException e) {
+            System.out.println("Lỗi SQL khi cập nhật khuyến mại: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Lỗi hệ thống khi cập nhật khuyến mại: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+    /**
+     * Tìm kiếm và lọc khuyến mại kết hợp (Theo tên và/hoặc Theo ngày)
+     */
+    public List<Promotion> searchPromotions(String searchName, String startDate, String endDate) {
+        List<Promotion> list = new java.util.ArrayList<>();
+        
+        // Dùng StringBuilder để cộng chuỗi SQL tùy theo điều kiện nhập vào
+        StringBuilder sql = new StringBuilder("SELECT * FROM KhuyenMai WHERE 1=1 ");
+        
+        // Nếu có nhập tên để tìm kiếm
+        if (searchName != null && !searchName.trim().isEmpty()) {
+            sql.append(" AND TenChuongTrinh LIKE ? ");
+        }
+        // Nếu có chọn ngày để lọc
+        if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
+            sql.append(" AND NgayBatDau >= ? AND NgayKetThuc <= ? ");
+        }
+        
+        // Sắp xếp ưu tiên hiển thị cái mới nhất lên đầu
+        sql.append(" ORDER BY MaKhuyenMai DESC");
+
+        try (java.sql.Connection conn = DB.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            
+            int paramIndex = 1; // Biến đếm vị trí tham số dấu hỏi (?)
+            
+            if (searchName != null && !searchName.trim().isEmpty()) {
+                // Thêm dấu % vào 2 đầu để tìm kiếm gần đúng (chứa từ khóa)
+                ps.setString(paramIndex++, "%" + searchName.trim() + "%");
+            }
+            if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
+                ps.setDate(paramIndex++, java.sql.Date.valueOf(startDate));
+                ps.setDate(paramIndex++, java.sql.Date.valueOf(endDate));
+            }
+            
+            java.sql.ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Promotion p = new Promotion();
+                p.setPromoId(rs.getInt("MaKhuyenMai"));
+                p.setPromoName(rs.getString("TenChuongTrinh"));
+                p.setTargetLevel(rs.getString("HangThanhVien"));
+                p.setStartDate(rs.getDate("NgayBatDau"));
+                p.setEndDate(rs.getDate("NgayKetThuc"));
+                p.setGiftDescription(rs.getString("MoTaQuaTang"));
+                p.setActive(rs.getInt("TrangThai") == 1);
+                p.setEmployeeId(rs.getString("MaNV"));
+                
+                list.add(p);
+            }
+        } catch (Exception e) {
+            System.out.println("Lỗi khi tìm kiếm khuyến mại: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return list;
+    }
 }
