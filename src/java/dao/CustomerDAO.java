@@ -38,109 +38,59 @@ public class CustomerDAO {
     }
 
     // 2. TỰ ĐỘNG CẬP NHẬT HẠNG (Sử dụng BigDecimal)
-//    public void autoCheckAndUpdateRank(String maKH, BigDecimal amount) {
-//        if ("KH000".equals(maKH)) return; 
-//
-//        int currentYear = LocalDate.now().getYear();
-//        String sqlSelect = "SELECT DiemXepHang, NamCapNhat FROM khachhang WHERE MaKH = ?";
-//        String sqlUpdate = "UPDATE khachhang SET TongChiTieu = TongChiTieu + ?, "
-//                         + "DiemXepHang = ?, HangThanhVien = ?, NamCapNhat = ? WHERE MaKH = ?";
-//
-//        try (Connection conn = DB.getConnection();
-//             PreparedStatement psSel = conn.prepareStatement(sqlSelect)) {
-//            
-//            psSel.setString(1, maKH);
-//            ResultSet rs = psSel.executeQuery();
-//            
-//            if (rs.next()) {
-//                BigDecimal currentYearPoints = rs.getBigDecimal("DiemXepHang");
-//                int lastUpdateYear = rs.getInt("NamCapNhat");
-//
-//                // Nếu sang năm mới, reset điểm năm về 0
-//                if (currentYear > lastUpdateYear) {
-//                    currentYearPoints = BigDecimal.ZERO;
-//                }
-//
-//                // Điểm mới = Điểm cũ + Số tiền vừa mua
-//                BigDecimal newYearPoints = currentYearPoints.add(amount);
-//                
-//                // Logic tính hạng dùng BigDecimal.compareTo
-//                // Vàng (>= 7.000.000), Bạc (>= 4.000.000), Đồng (< 4.000.000)
-//                String newRank = "Đồng";
-//                if (newYearPoints.compareTo(new BigDecimal("7000000")) >= 0) {
-//                    newRank = "Vàng";
-//                } else if (newYearPoints.compareTo(new BigDecimal("4000000")) >= 0) {
-//                    newRank = "Bạc";
-//                }
-//
-//                try (PreparedStatement psUp = conn.prepareStatement(sqlUpdate)) {
-//                    psUp.setBigDecimal(1, amount);       
-//                    psUp.setBigDecimal(2, newYearPoints); 
-//                    psUp.setString(3, newRank);
-//                    psUp.setInt(4, currentYear);
-//                    psUp.setString(5, maKH);
-//                    psUp.executeUpdate();
-//                }
-//            }
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//    }
-    
-    // SỬA ĐỔI: Thêm tham số Connection conn để dùng chung Transaction từ OrderDAO
-public void autoCheckAndUpdateRank(Connection conn, String maKH, BigDecimal amount) {
-    // 1. Kiểm tra nếu là Khách lẻ (KH000) thì không tích điểm, thoát hàm ngay
-    if (maKH == null || "KH000".equals(maKH)) return; 
+    public void autoCheckAndUpdateRank(Connection conn, String maKH, BigDecimal amount) {
+        // 1. Kiểm tra nếu là Khách lẻ (KH000) thì không tích điểm, thoát hàm ngay
+        if (maKH == null || "KH000".equals(maKH)) return; 
 
-    int currentYear = LocalDate.now().getYear();
-    String sqlSelect = "SELECT DiemXepHang, NamCapNhat FROM khachhang WHERE MaKH = ?";
-    String sqlUpdate = "UPDATE khachhang SET TongChiTieu = TongChiTieu + ?, "
-                     + "DiemXepHang = ?, HangThanhVien = ?, NamCapNhat = ? WHERE MaKH = ?";
+        int currentYear = LocalDate.now().getYear();
+        String sqlSelect = "SELECT DiemXepHang, NamCapNhat FROM khachhang WHERE MaKH = ?";
+        String sqlUpdate = "UPDATE khachhang SET TongChiTieu = TongChiTieu + ?, "
+                         + "DiemXepHang = ?, HangThanhVien = ?, NamCapNhat = ? WHERE MaKH = ?";
 
-    // KHÔNG dùng try-with-resources cho Connection ở đây vì Connection do bên ngoài truyền vào
-    try {
-        // A. Lấy dữ liệu điểm hiện tại của khách hàng
-        try (PreparedStatement psSel = conn.prepareStatement(sqlSelect)) {
-            psSel.setString(1, maKH);
-            try (ResultSet rs = psSel.executeQuery()) {
-                if (rs.next()) {
-                    BigDecimal currentYearPoints = rs.getBigDecimal("DiemXepHang");
-                    if (currentYearPoints == null) currentYearPoints = BigDecimal.ZERO;
-                    
-                    int lastUpdateYear = rs.getInt("NamCapNhat");
+        // KHÔNG dùng try-with-resources cho Connection ở đây vì Connection do bên ngoài truyền vào
+        try {
+            // A. Lấy dữ liệu điểm hiện tại của khách hàng
+            try (PreparedStatement psSel = conn.prepareStatement(sqlSelect)) {
+                psSel.setString(1, maKH);
+                try (ResultSet rs = psSel.executeQuery()) {
+                    if (rs.next()) {
+                        BigDecimal currentYearPoints = rs.getBigDecimal("DiemXepHang");
+                        if (currentYearPoints == null) currentYearPoints = BigDecimal.ZERO;
 
-                    // B. Nếu sang năm mới, reset điểm xếp hạng về 0 (nhưng Tổng chi tiêu vẫn giữ nguyên)
-                    if (currentYear > lastUpdateYear) {
-                        currentYearPoints = BigDecimal.ZERO;
-                    }
+                        int lastUpdateYear = rs.getInt("NamCapNhat");
 
-                    // C. Tính toán điểm mới và hạng mới
-                    BigDecimal newYearPoints = currentYearPoints.add(amount);
-                    
-                    String newRank = "Đồng";
-                    if (newYearPoints.compareTo(new BigDecimal("7000000")) >= 0) {
-                        newRank = "Vàng";
-                    } else if (newYearPoints.compareTo(new BigDecimal("4000000")) >= 0) {
-                        newRank = "Bạc";
-                    }
+                        // B. Nếu sang năm mới, reset điểm xếp hạng về 0 (nhưng Tổng chi tiêu vẫn giữ nguyên)
+                        if (currentYear > lastUpdateYear) {
+                            currentYearPoints = BigDecimal.ZERO;
+                        }
 
-                    // D. Thực hiện cập nhật vào Database
-                    try (PreparedStatement psUp = conn.prepareStatement(sqlUpdate)) {
-                        psUp.setBigDecimal(1, amount);       // Cộng thêm vào TongChiTieu
-                        psUp.setBigDecimal(2, newYearPoints); // Cập nhật DiemXepHang mới
-                        psUp.setString(3, newRank);           // Cập nhật hạng mới
-                        psUp.setInt(4, currentYear);          // Cập nhật năm vừa tích điểm
-                        psUp.setString(5, maKH);
-                        psUp.executeUpdate();
+                        // C. Tính toán điểm mới và hạng mới
+                        BigDecimal newYearPoints = currentYearPoints.add(amount);
+
+                        String newRank = "Đồng";
+                        if (newYearPoints.compareTo(new BigDecimal("7000000")) >= 0) {
+                            newRank = "Vàng";
+                        } else if (newYearPoints.compareTo(new BigDecimal("4000000")) >= 0) {
+                            newRank = "Bạc";
+                        }
+
+                        // D. Thực hiện cập nhật vào Database
+                        try (PreparedStatement psUp = conn.prepareStatement(sqlUpdate)) {
+                            psUp.setBigDecimal(1, amount);       // Cộng thêm vào TongChiTieu
+                            psUp.setBigDecimal(2, newYearPoints); // Cập nhật DiemXepHang mới
+                            psUp.setString(3, newRank);           // Cập nhật hạng mới
+                            psUp.setInt(4, currentYear);          // Cập nhật năm vừa tích điểm
+                            psUp.setString(5, maKH);
+                            psUp.executeUpdate();
+                        }
                     }
                 }
             }
+        } catch (Exception e) {
+            System.err.println("Lỗi tại autoCheckAndUpdateRank: " + e.getMessage());
+            e.printStackTrace();
         }
-    } catch (Exception e) {
-        System.err.println("Lỗi tại autoCheckAndUpdateRank: " + e.getMessage());
-        e.printStackTrace();
     }
-}
     
 
     // 3. Tự động sinh mã KH (Giữ nguyên logic String)
@@ -285,5 +235,44 @@ public void autoCheckAndUpdateRank(Connection conn, String maKH, BigDecimal amou
         } finally {
             try { if (conn != null) conn.setAutoCommit(true); } catch (SQLException e) {}
         }
+    }
+    
+    // Tìm kiếm khách hàng theo SĐT hoặc Họ tên
+    public List<Customer> searchCustomer(String keyword) {
+        List<Customer> list = new ArrayList<>();
+        // Tìm kiếm gần đúng theo tên hoặc chính xác theo số điện thoại
+        String sql = "SELECT * FROM khachhang WHERE (HoTen LIKE ? OR SoDienThoai = ?) AND MaKH != 'KH000' ORDER BY MaKH ASC";
+        try (Connection conn = DB.getConnection(); 
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + keyword + "%");
+            ps.setString(2, keyword);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Customer c = new Customer();
+                    c.setCustomerId(rs.getString("MaKH"));
+                    c.setFullName(rs.getString("HoTen"));
+                    c.setPhone(rs.getString("SoDienThoai"));
+                    c.setTotalPurchase(rs.getBigDecimal("TongChiTieu"));
+                    c.setYearlyPoints(rs.getBigDecimal("DiemXepHang"));
+                    c.setRank(rs.getString("HangThanhVien"));
+                    list.add(c);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+    
+    public boolean isPhoneExists(String phone) {
+        String sql = "SELECT 1 FROM khachhang WHERE SoDienThoai = ?";
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, phone);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next(); // Trả về true nếu tìm thấy bản ghi
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return false;
     }
 }
