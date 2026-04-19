@@ -17,6 +17,7 @@
             <file>file:/D:/KLTN/QLCUAHANG/web/import/list-import-stock.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/import/provider-management.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ConsultationServlet.java</file>
+            <file>file:/D:/KLTN/QLCUAHANG/web/admin/register.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/OrderServlet.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ReportServlet.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/RevenueReport.java</file>
@@ -25,6 +26,7 @@
             <file>file:/D:/KLTN/QLCUAHANG/web/employee/customer-list.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/Promotion.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/employee/promotion.jsp</file>
+            <file>file:/D:/KLTN/QLCUAHANG/web/admin/admin-product.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/employee/order-history.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/employee/order.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/Import.java</file>
@@ -35,6 +37,7 @@
             <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ProviderServlet.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/dao/BatchDAO.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/ai/employee-ai-chat.jsp</file>
+            <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/ProductServlet.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/report/expired-report.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/import/view-import-detail.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/Category.java</file>
@@ -42,6 +45,7 @@
             <file>file:/D:/KLTN/QLCUAHANG/web/common/header.jspf</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/controller/AuthServlet.java</file>
             <file>file:/D:/KLTN/QLCUAHANG/web/employee/print-invoice.jsp</file>
+            <file>file:/D:/KLTN/QLCUAHANG/web/admin/product-detail.jsp</file>
             <file>file:/D:/KLTN/QLCUAHANG/src/java/model/OrderDetail.java</file>
         </group>
     </open-files>
