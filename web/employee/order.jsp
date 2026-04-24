@@ -117,12 +117,11 @@
                         </div>
 
                         <div id="promoBox" class="mb-3 d-none">
-                            <div class="alert promo-alert d-flex align-items-center m-0">
-                                <i class="bi bi-gift-fill text-danger fs-3 me-3"></i>
-                                <div>
-                                    <small class="fw-bold text-success d-block">CHƯƠNG TRÌNH ƯU ĐÃI:</small>
-                                    <span id="promoGiftText" class="fw-bold text-dark small"></span>
-                                </div>
+                            <div class="alert promo-alert m-0">
+                                <div class="fw-bold text-success mb-2"><i class="bi bi-gift-fill text-danger me-2"></i>CHỌN ƯU ĐÃI ĐỦ ĐIỀU KIỆN:</div>
+                                <select id="promoSelect" class="form-select border-success fw-bold" onchange="selectGift()">
+                                    <option value="">-- Chọn chương trình (nếu có) --</option>
+                                </select>
                             </div>
                             <input type="hidden" name="promoGiftInput" id="promoGiftInput">
                         </div>
@@ -141,7 +140,7 @@
 
                         <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded shadow-sm">
                             <span class="fw-bold">TỔNG CỘNG:</span>
-                            <span class="total-label" id="spTotal">0 VNĐ</span>
+                            <span class="total-label text-end" id="spTotal">0 VNĐ</span>
                         </div>
 
                         <input type="hidden" name="invoiceId" id="invoiceId">
@@ -162,10 +161,9 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-
-
 <script>
     let cart = [];
+    let currentPromos = []; // MỚI: Biến lưu danh sách KM lấy từ Server
 
     $(document).ready(function() {
         $('#selProduct').select2();
@@ -209,46 +207,47 @@
         document.getElementById('txtQty').value = 1;
     }
 
-function renderCart() {
-    let html = '';
-    let total = 0;
-    const formatter = new Intl.NumberFormat('vi-VN');
+    function renderCart() {
+        let html = '';
+        let subtotal = 0; // Tính tổng tiền gốc
+        const formatter = new Intl.NumberFormat('vi-VN');
 
-    cart.forEach((item, idx) => {
-        total += item.totalPrice;
+        cart.forEach((item, idx) => {
+            subtotal += item.totalPrice;
 
-        html += `
-            <tr>
-                <td>
-                    <div class="fw-bold">\${item.productName}</div>
-                    <span class="unit-badge">\${item.unit}</span>
-                </td>
-                <td class="text-center">
-                    <input type="number" class="form-control form-control-sm text-center mx-auto" 
-                           style="width: 60px" value="\${item.quantity}" 
-                           oninput="updateQty(\${idx}, this.value)">
-                </td>
-                <td class="text-end">\${formatter.format(item.price)}</td>
-                <td class="text-end fw-bold text-primary">\${formatter.format(item.totalPrice)}</td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-sm text-danger" onclick="remove(\${idx})">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                </td>
-            </tr>`;
-    });
+            html += `
+                <tr>
+                    <td>
+                        <div class="fw-bold">\${item.productName}</div>
+                        <span class="unit-badge">\${item.unit}</span>
+                    </td>
+                    <td class="text-center">
+                        <input type="number" class="form-control form-control-sm text-center mx-auto" 
+                            style="width: 60px" value="\${item.quantity}" 
+                            onfocus="this.select()"
+                            onkeydown="if(event.key === 'Enter') { this.blur(); }"
+                            onchange="updateQty(\${idx}, this.value)">
+                    </td>
+                    <td class="text-end">\${formatter.format(item.price)}</td>
+                    <td class="text-end fw-bold text-primary">\${formatter.format(item.totalPrice)}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm text-danger" onclick="remove(\${idx})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        });
 
-    if (cart.length === 0) {
-        html = '<tr><td colspan="5" class="text-center py-4 text-muted">Giỏ hàng trống</td></tr>';
+        if (cart.length === 0) {
+            html = '<tr><td colspan="5" class="text-center py-4 text-muted">Giỏ hàng trống</td></tr>';
+        }
+
+        $('#tblCart tbody').html(html);
+        $('#cartData').val(JSON.stringify(cart)); // Cập nhật giỏ hàng gửi lên
+        
+        // MỚI: Mỗi khi giỏ hàng thay đổi (thêm/xóa/sửa lượng), kiểm tra lại ĐK Khuyến mãi
+        checkPromoConditions(subtotal); 
     }
-
-    $('#tblCart tbody').html(html);
-    $('#spTotal').text(formatter.format(total) + " VNĐ");
-    $('#totalAmount').val(total);
-    $('#cartData').val(JSON.stringify(cart)); // Đây là dữ liệu gửi về Servlet
-}
-
-
 
     function remove(idx) { cart.splice(idx, 1); renderCart(); }
 
@@ -260,6 +259,7 @@ function renderCart() {
         renderCart();
     }
 
+    // MỚI: Gọi AJAX lấy thông tin khách và danh sách KM
     function findCustomerName() {
         const phone = $("#customerPhone").val().trim();
         if (phone.length === 10) {
@@ -268,23 +268,91 @@ function renderCart() {
                 function(data) {
                     if (data && data.custName) {
                         $("#customerName").val(data.custName);
-                        if (data.gift) {
-                            $("#promoGiftText").text(data.gift);
-                            $("#promoBox").removeClass("d-none");
-                            $("#promoGiftInput").val(data.gift);
-                        } else {
-                            $("#promoBox").addClass("d-none");
-                            $("#promoGiftInput").val("");
-                        }
+                        currentPromos = data.promos || []; // Hứng danh sách
+                        checkPromoConditions(); // Lọc dựa trên tổng tiền giỏ hàng
                     }
                 }, "json");
         } else {
-            $("#promoBox").addClass("d-none");
+            currentPromos = []; // Xóa danh sách nếu chưa đủ số ĐT
+            checkPromoConditions();
         }
     }
 
+    // MỚI: Hàm kiểm tra xem đơn hàng đủ điều kiện KM nào
+    function checkPromoConditions(currentSubtotal) {
+        if (typeof currentSubtotal === 'undefined') {
+            currentSubtotal = 0;
+            cart.forEach(item => currentSubtotal += item.totalPrice);
+        }
+        
+        let select = $("#promoSelect");
+        let currentSelected = select.val(); // Lưu lại lựa chọn hiện tại
+        
+        select.html('<option value="">-- Chọn ưu đãi --</option>');
+        let found = false;
+        let stillValid = false;
+
+        currentPromos.forEach(p => {
+            // So sánh tổng tiền đơn với điều kiện của chương trình
+            if (currentSubtotal >= p.minAmount) {
+                let option = document.createElement('option');
+                option.value = p.giftDescription;
+                option.setAttribute('data-percent', p.discountPercent);
+                option.text = p.promoName + " (" + p.giftDescription + ")";
+                select.append(option);
+                found = true;
+                if (p.giftDescription === currentSelected) stillValid = true;
+            }
+        });
+
+        if (found) {
+            $("#promoBox").removeClass("d-none");
+            // Khôi phục lựa chọn cũ nếu nó vẫn đủ điều kiện
+            if (stillValid) select.val(currentSelected); 
+            else select.val('');
+        } else {
+            $("#promoBox").addClass("d-none");
+            select.val('');
+        }
+        
+        selectGift(currentSubtotal); // Tiến hành áp dụng giảm giá & cập nhật UI
+    }
+
+    // MỚI: Hàm xử lý khi chọn KM
+    function selectGift(currentSubtotal) {
+        if (typeof currentSubtotal === 'undefined') {
+            currentSubtotal = 0;
+            cart.forEach(item => currentSubtotal += item.totalPrice);
+        }
+        
+        let selectedOption = $("#promoSelect option:selected");
+        let gift = selectedOption.val();
+        let percent = parseInt(selectedOption.attr("data-percent")) || 0;
+        
+        // 1. Lưu Quà tặng
+        $("#promoGiftInput").val(gift || "");
+        
+        // 2. Tính tiền Giảm giá (%)
+        let finalTotal = currentSubtotal;
+        if (percent > 0) {
+            finalTotal = currentSubtotal - (currentSubtotal * percent / 100);
+        }
+        
+        // 3. Hiển thị UI
+        const formatter = new Intl.NumberFormat('vi-VN');
+        let displayHtml = formatter.format(finalTotal) + " VNĐ";
+        if (percent > 0) {
+            displayHtml += `<br><small class="text-success" style="font-size: 1.1rem; font-weight: 600;">(Đã giảm \${percent}%)</small>`;
+        }
+
+        $('#spTotal').html(displayHtml);
+        $('#totalAmount').val(finalTotal); // Gửi tổng tiền cuối cùng về DB
+        
+        toggleQR(); // Cập nhật lại mã VietQR với số tiền đã giảm
+    }
+
     function toggleQR() {
-        const total = $('#totalAmount').val();
+        const total = $('#totalAmount').val(); // Hàm này giờ lấy số tiền ĐÃ GIẢM
         if ($('#paymentMethod').val() === "Transfer" && total > 0) {
             $('#qrArea').removeClass('d-none');
             $('#imgQR').attr('src', `https://img.vietqr.io/image/MB-080120043636-compact2.png?amount=\${total}&addInfo=TT_HoaDon`);
@@ -301,7 +369,6 @@ function renderCart() {
         return confirm("Xác nhận in hóa đơn?");
     }
 </script>
-
 
 </body>
 </html>

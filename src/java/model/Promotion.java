@@ -1,6 +1,8 @@
 package model;
 
+import java.math.BigDecimal;
 import java.sql.Date;
+
 
 public class Promotion {
     private int promoId;           // MaKhuyenMai
@@ -12,7 +14,9 @@ public class Promotion {
     private boolean active;        // TrangThai
     private String employeeId;     // MaNV (Khóa ngoại)
     private String employeeName;   // HoTen (Lấy từ bảng nhanvien để hiển thị)
-
+    private BigDecimal minAmount;   // SoTienToiThieu
+    private int discountPercent;    // PhanTramGiam
+    
     public Promotion() {}
 
     public int getPromoId() {
@@ -87,4 +91,21 @@ public class Promotion {
     public void setEmployeeName(String employeeName) {
         this.employeeName = employeeName;
     }
+
+    public BigDecimal getMinAmount() {
+        return minAmount;
+    }
+
+    public void setMinAmount(BigDecimal minAmount) {
+        this.minAmount = minAmount;
+    }
+
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+    
 }

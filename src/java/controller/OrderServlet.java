@@ -27,11 +27,6 @@ public class OrderServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
-        // Đã đưa lệnh xử lý UTF-8 lên ĐẦU TIÊN để sửa lỗi Log đỏ của GlassFish
-        request.setCharacterEncoding("UTF-8");
-        response.setCharacterEncoding("UTF-8");
-
         String action = request.getParameter("action");
         if (action == null) action = "view";
 
@@ -104,10 +99,10 @@ public class OrderServlet extends HttpServlet {
             // 1. Lấy tài khoản đang đăng nhập
             Employee emp = (Employee) request.getSession().getAttribute("account");
             
-            // Đã đổi thành equalsIgnoreCase để không phân biệt Admin hay ADMIN
-            if (emp == null || !"ADMIN".equalsIgnoreCase(emp.getRole())) {
+            // 2. CHẶN QUYỀN: Nếu chưa đăng nhập hoặc không phải ADMIN thì đuổi ra
+            if (emp == null || !"Admin".equals(emp.getRole())) {
                 response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
-                return; 
+                return; // Dừng ngay, không cho chạy code thêm vào DB ở dưới
             }
             
             String name = request.getParameter("promoName");
@@ -116,12 +111,21 @@ public class OrderServlet extends HttpServlet {
             Date end = Date.valueOf(request.getParameter("endDate"));
             String gift = request.getParameter("giftDescription");
             
+            // LẤY THÊM 2 CỘT ĐIỀU KIỆN MỚI
+            String minAmountStr = request.getParameter("minAmount");
+            String discountPercentStr = request.getParameter("discountPercent");
+            
+            BigDecimal minAmount = (minAmountStr != null && !minAmountStr.trim().isEmpty()) ? new BigDecimal(minAmountStr) : BigDecimal.ZERO;
+            int discountPercent = (discountPercentStr != null && !discountPercentStr.trim().isEmpty()) ? Integer.parseInt(discountPercentStr) : 0;
+            
             Promotion p = new Promotion();
             p.setPromoName(name);
             p.setTargetLevel(level);
             p.setStartDate(start);
             p.setEndDate(end);
             p.setGiftDescription(gift);
+            p.setMinAmount(minAmount); // Cập nhật mới
+            p.setDiscountPercent(discountPercent); // Cập nhật mới
             
             // Lưu EmployeeId (MaNV)
             p.setEmployeeId(emp.getEmployeeId());
@@ -135,11 +139,11 @@ public class OrderServlet extends HttpServlet {
     }
 
     private void deletePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        // Đã đổi thành equalsIgnoreCase
+        // 1. CHẶN QUYỀN: Kiểm tra ngay trước khi cho phép xóa
         Employee emp = (Employee) request.getSession().getAttribute("account");
-        if (emp == null || !"ADMIN".equalsIgnoreCase(emp.getRole())) {
+        if (emp == null || !"Admin".equals(emp.getRole())) {
             response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
-            return; 
+            return; // Dừng ngay, không chạy lệnh xóa
         }
 
         try {
@@ -152,14 +156,16 @@ public class OrderServlet extends HttpServlet {
     }
     
     private void updatePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        // Đã đổi thành equalsIgnoreCase để sửa lỗi ấn Lưu nhưng không chạy
+        // CHẶN QUYỀN: Chỉ Admin mới được phép sửa
         Employee emp = (Employee) request.getSession().getAttribute("account");
-        if (emp == null || !"ADMIN".equalsIgnoreCase(emp.getRole())) {
+        if (emp == null || !"Admin".equals(emp.getRole())) { // Chỉnh lại in hoa cho đồng bộ với phía trên
             response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
             return;
         }
 
         try {
+            request.setCharacterEncoding("UTF-8");
+            
             // Lấy dữ liệu từ form
             int id = Integer.parseInt(request.getParameter("promoId"));
             String name = request.getParameter("promoName");
@@ -168,6 +174,13 @@ public class OrderServlet extends HttpServlet {
             Date end = Date.valueOf(request.getParameter("endDate"));
             String gift = request.getParameter("giftDescription");
             boolean active = "1".equals(request.getParameter("active")); // 1 là đang chạy, 0 là dừng
+
+            // LẤY THÊM 2 CỘT ĐIỀU KIỆN MỚI
+            String minAmountStr = request.getParameter("minAmount");
+            String discountPercentStr = request.getParameter("discountPercent");
+            
+            BigDecimal minAmount = (minAmountStr != null && !minAmountStr.trim().isEmpty()) ? new BigDecimal(minAmountStr) : BigDecimal.ZERO;
+            int discountPercent = (discountPercentStr != null && !discountPercentStr.trim().isEmpty()) ? Integer.parseInt(discountPercentStr) : 0;
 
             // Gán vào Object
             Promotion p = new Promotion();
@@ -178,6 +191,8 @@ public class OrderServlet extends HttpServlet {
             p.setEndDate(end);
             p.setGiftDescription(gift);
             p.setActive(active);
+            p.setMinAmount(minAmount); // Cập nhật mới
+            p.setDiscountPercent(discountPercent); // Cập nhật mới
             p.setEmployeeId(emp.getEmployeeId()); // Cập nhật người sửa cuối cùng
 
             // Gọi DAO để update
@@ -191,17 +206,22 @@ public class OrderServlet extends HttpServlet {
     }
 
     private void getCustomerInfoAndPromo(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        request.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
         String phone = request.getParameter("phone");
         String name = customerDAO.getCustomerNameByPhone(phone); 
         String level = customerDAO.getMemberLevelByPhone(phone);
         
-        String gift = (level != null) ? promotionDAO.getGiftByMemberLevel(level) : "";
+        // CẬP NHẬT: Trả về danh sách Khuyến mãi thay vì chỉ 1 chuỗi
+        // Nếu level null (khách chưa đăng ký), hệ thống vẫn lấy các chương trình dành cho "Tất cả"
+        List<Promotion> promos = promotionDAO.getAvailablePromotions(level != null ? level : "Tất cả");
 
-        java.util.Map<String, String> data = new java.util.HashMap<>();
+        // Đổi thành Map<String, Object> để chứa danh sách object thay vì chỉ string
+        java.util.Map<String, Object> data = new java.util.HashMap<>();
         data.put("custName", name != null ? name : "");
-        data.put("gift", gift != null ? gift : "");
+        data.put("rank", level != null ? level : "");
+        data.put("promos", promos); 
 
         response.getWriter().write(new Gson().toJson(data));
     }

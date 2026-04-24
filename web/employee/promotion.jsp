@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -21,6 +22,8 @@
         .badge-bac { background-color: #adb5bd !important; color: #fff !important; }
         .badge-dong { background-color: #cd7f32 !important; color: #fff !important; }
         
+        .badge-tatca { background-color: #198754 !important; color: #fff !important; }
+        
         .table thead { background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; }
         .table th { font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
         .promo-name { color: #2c3e50; font-weight: 600; }
@@ -38,7 +41,7 @@
                     <h3 class="fw-bold text-primary mb-1">
                         QUẢN LÝ KHUYẾN MẠI
                     </h3>
-                    <p class="text-muted small mb-0">Thiết lập quà tặng ưu đãi theo hạng thành viên</p>
+                    <p class="text-muted small mb-0">Thiết lập quà tặng và ưu đãi giảm giá</p>
                 </div>
                 <c:if test="${sessionScope.account.role == 'Admin'}">
                     <button class="btn btn-success shadow-sm px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#addPromoModal">
@@ -98,7 +101,8 @@
                             <th>Tên chương trình</th>
                             <th>Hạng áp dụng</th>
                             <th>Thời gian hiệu lực</th>
-                            <th>Quà tặng ưu đãi</th>
+                            <th>Đơn tối thiểu</th>
+                            <th>Ưu đãi (Quà/Giảm giá)</th>
                             <th>Người tạo</th>
                             <c:if test="${sessionScope.account.role == 'Admin'}">
                                 <th class="text-center">Thao tác</th>
@@ -119,16 +123,31 @@
                                     <c:choose>
                                         <c:when test="${p.targetLevel == 'Vàng'}"><span class="badge rounded-pill badge-vang">Vàng</span></c:when>
                                         <c:when test="${p.targetLevel == 'Bạc'}"><span class="badge rounded-pill badge-bac">Bạc</span></c:when>
+                                        <c:when test="${p.targetLevel == 'Tất cả'}"><span class="badge rounded-pill badge-tatca">Tất cả</span></c:when>
                                         <c:otherwise><span class="badge rounded-pill badge-dong">Đồng</span></c:otherwise>
                                     </c:choose>
                                 </td>
                                 <td>
-                                    <div class="small"><span class="text-secondary">Từ:</span> ${p.startDate}</div>
-                                    <div class="small"><span class="text-secondary">Đến:</span> ${p.endDate}</div>
+                                    <div class="small"><span class="text-secondary">Từ:</span> <fmt:formatDate value="${p.startDate}" pattern="dd/MM/yyyy"/></div>
+                                    <div class="small"><span class="text-secondary">Đến:</span> <fmt:formatDate value="${p.endDate}" pattern="dd/MM/yyyy"/></div>
                                 </td>
                                 
                                 <td>
-                                    <span class="text-dark">${p.giftDescription}</span>
+                                    <c:choose>
+                                        <c:when test="${p.minAmount > 0}">
+                                            <span class="fw-bold text-danger"><fmt:formatNumber value="${p.minAmount}" pattern="#,###"/> đ</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge bg-light text-secondary border">Không yêu cầu</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+                                
+                                <td>
+                                    <div class="text-dark fw-bold">${p.giftDescription}</div>
+                                    <c:if test="${p.discountPercent > 0}">
+                                        <span class="badge bg-danger mt-1"><i class="bi bi-tag-fill me-1"></i>Giảm ${p.discountPercent}%</span>
+                                    </c:if>
                                 </td>
                                 
                                 <td>${p.employeeName}</td>
@@ -142,6 +161,8 @@
                                                 data-start="${p.startDate}"
                                                 data-end="${p.endDate}"
                                                 data-gift="${p.giftDescription}"
+                                                data-min="${p.minAmount}"
+                                                data-discount="${p.discountPercent}"
                                                 data-active="${p.active ? '1' : '0'}"
                                                 title="Sửa">
                                             <i class="bi bi-pencil-square"></i>
@@ -155,7 +176,7 @@
                         </c:forEach>                        
                         <c:if test="${empty promoList}">
                             <tr>
-                                <td colspan="${sessionScope.account.role == 'Admin' ? 7 : 6}" class="text-center py-5">
+                                <td colspan="${sessionScope.account.role == 'Admin' ? 8 : 7}" class="text-center py-5">
                                     <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
                                     <p class="text-muted mt-3">Không tìm thấy chương trình khuyến mại nào.</p>
                                 </td>
@@ -184,14 +205,32 @@
                                 <label class="form-label fw-bold small">Tên chương trình</label>
                                 <input type="text" name="promoName" class="form-control" placeholder="Ví dụ: Tri ân khách hàng Vàng 2024" required>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">Hạng áp dụng</label>
-                                <select name="targetLevel" class="form-select">
-                                    <option value="Đồng">Hạng Đồng</option>
-                                    <option value="Bạc">Hạng Bạc</option>
-                                    <option value="Vàng">Hạng Vàng</option>                               
-                                </select>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">Hạng áp dụng</label>
+                                    <select name="targetLevel" class="form-select">
+                                        <option value="Tất cả">Tất cả các hạng</option>
+                                        <option value="Đồng">Hạng Đồng</option>
+                                        <option value="Bạc">Hạng Bạc</option>
+                                        <option value="Vàng">Hạng Vàng</option>
+                                    </select>
+                                </div>
                             </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">Đơn tối thiểu (VNĐ)</label>
+                                    <input type="number" name="minAmount" class="form-control text-danger fw-bold" value="0" min="0" required>
+                                    <div class="form-text" style="font-size: 0.75rem;">Nhập 0 nếu tặng theo hạng.</div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">Phần trăm giảm (%)</label>
+                                    <input type="number" name="discountPercent" class="form-control text-success fw-bold" value="0" min="0" max="100" required>
+                                    <div class="form-text" style="font-size: 0.75rem;">Nhập 0 nếu chỉ tặng quà.</div>
+                                </div>
+                            </div>
+
                             <div class="row mb-3">
                                 <div class="col-6">
                                     <label class="small fw-bold mb-1">Ngày bắt đầu</label>
@@ -203,9 +242,9 @@
                                 </div>
                             </div>
                             <div class="mb-0">
-                                <label class="form-label fw-bold small">Quà tặng ưu đãi</label>
-                                <textarea name="giftDescription" class="form-control" rows="3" placeholder="Mô tả quà tặng hoặc voucher..." required></textarea>
-                                <div class="form-text mt-2 text-danger"><i class="bi bi-info-circle me-1"></i>Nội dung này sẽ hiển thị khi bán hàng.</div>
+                                <label class="form-label fw-bold small">Tên quà tặng/Mô tả</label>
+                                <textarea name="giftDescription" class="form-control" rows="2" placeholder="Ví dụ: 1 bịch giấy ăn..." required></textarea>
+                                <div class="form-text mt-1 text-danger"><i class="bi bi-info-circle me-1"></i>Nội dung này sẽ hiển thị lên hóa đơn khách hàng.</div>
                             </div>
                         </div>
                         <div class="modal-footer bg-light border-0">
@@ -224,7 +263,7 @@
                         <input type="hidden" name="action" value="updatePromo">
                         <div class="modal-header bg-primary text-white py-3">
                             <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Cập Nhật Khuyến Mại</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body p-4">
                             <div class="mb-3">
@@ -239,6 +278,7 @@
                                 <div class="col-6">
                                     <label class="form-label fw-bold small">Hạng áp dụng</label>
                                     <select name="targetLevel" id="editTargetLevel" class="form-select">
+                                        <option value="Tất cả">Tất cả các hạng</option>
                                         <option value="Đồng">Hạng Đồng</option>
                                         <option value="Bạc">Hạng Bạc</option>
                                         <option value="Vàng">Hạng Vàng</option>
@@ -252,6 +292,18 @@
                                     </select>
                                 </div>
                             </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">Đơn tối thiểu (VNĐ)</label>
+                                    <input type="number" name="minAmount" id="editMinAmount" class="form-control text-danger fw-bold" min="0" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">Phần trăm giảm (%)</label>
+                                    <input type="number" name="discountPercent" id="editDiscountPercent" class="form-control text-success fw-bold" min="0" max="100" required>
+                                </div>
+                            </div>
+
                             <div class="row mb-3">
                                 <div class="col-6">
                                     <label class="small fw-bold mb-1">Ngày bắt đầu</label>
@@ -263,8 +315,8 @@
                                 </div>
                             </div>
                             <div class="mb-0">
-                                <label class="form-label fw-bold small">Quà tặng ưu đãi</label>
-                                <textarea name="giftDescription" id="editGift" class="form-control" rows="3" required></textarea>
+                                <label class="form-label fw-bold small">Tên quà tặng / Mô tả</label>
+                                <textarea name="giftDescription" id="editGift" class="form-control" rows="2" required></textarea>
                             </div>
                         </div>
                         <div class="modal-footer bg-light border-0">
@@ -295,6 +347,11 @@
                     document.getElementById('editStartDate').value = this.getAttribute('data-start');
                     document.getElementById('editEndDate').value = this.getAttribute('data-end');
                     document.getElementById('editGift').value = this.getAttribute('data-gift');
+                    
+                    // Gán 2 trường mới
+                    document.getElementById('editMinAmount').value = this.getAttribute('data-min');
+                    document.getElementById('editDiscountPercent').value = this.getAttribute('data-discount');
+                    
                     document.getElementById('editActive').value = this.getAttribute('data-active');
                     
                     // Hiển thị Modal Sửa

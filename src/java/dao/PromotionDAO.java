@@ -4,14 +4,15 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import model.Promotion;
+import java.math.BigDecimal;
 
 public class PromotionDAO {
-    
-    // 1. Lấy danh sách tất cả khuyến mãi (Có JOIN tên nhân viên)
+
+    // 1. Lấy danh sách tất cả khuyến mãi (Đã fix lỗi Collation)
     public List<Promotion> getAllPromotions() {
         List<Promotion> list = new ArrayList<>();
-        String sql = "SELECT km.*, nv.HoTen FROM khuyenmai km "
-                   + "LEFT JOIN nhanvien nv ON km.MaNV = nv.MaNV "
+        String sql = "SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
+                   + "LEFT JOIN nhanvien nv ON CAST(km.MaNV AS CHAR) = CAST(nv.MaNV AS CHAR) "
                    + "ORDER BY km.MaKhuyenMai DESC";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -27,7 +28,11 @@ public class PromotionDAO {
                 p.setActive(rs.getBoolean("TrangThai"));
                 p.setEmployeeId(rs.getString("MaNV"));
                 
-                String tenNV = rs.getString("HoTen");
+                p.setMinAmount(rs.getBigDecimal("SoTienToiThieu"));
+                p.setDiscountPercent(rs.getInt("PhanTramGiam"));
+                
+                // Lấy tên nhân viên
+                String tenNV = rs.getString("TenNhanVien");
                 p.setEmployeeName(tenNV != null ? tenNV : "Admin/Không rõ"); 
                 
                 list.add(p);
@@ -36,9 +41,9 @@ public class PromotionDAO {
         return list;
     }
 
-    // 2. Thêm khuyến mãi mới (Lưu MaNV)
+    // 2. Thêm khuyến mãi mới
     public void addPromotion(Promotion p) {
-        String sql = "INSERT INTO khuyenmai (TenChuongTrinh, HangThanhVien, NgayBatDau, NgayKetThuc, MoTaQuaTang, MaNV) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO khuyenmai (TenChuongTrinh, HangThanhVien, NgayBatDau, NgayKetThuc, MoTaQuaTang, MaNV, SoTienToiThieu, PhanTramGiam) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, p.getPromoName());
@@ -47,6 +52,8 @@ public class PromotionDAO {
             ps.setDate(4, p.getEndDate());
             ps.setString(5, p.getGiftDescription());
             ps.setString(6, p.getEmployeeId()); 
+            ps.setBigDecimal(7, p.getMinAmount());
+            ps.setInt(8, p.getDiscountPercent());
             ps.executeUpdate();
         } catch (Exception e) { e.printStackTrace(); }
     }
@@ -61,31 +68,36 @@ public class PromotionDAO {
         } catch (Exception e) { e.printStackTrace(); }
     }
 
-    // 4. Tìm quà tặng dựa trên hạng khách hàng và ngày hiện tại
-    public String getGiftByMemberLevel(String memberLevel) {
-        String gift = "";
-        String sql = "SELECT MoTaQuaTang FROM khuyenmai "
+    // 4. LẤY DANH SÁCH KM KHẢ THI
+    public List<Promotion> getAvailablePromotions(String memberLevel) {
+        List<Promotion> list = new ArrayList<>();
+        String sql = "SELECT * FROM khuyenmai "
                    + "WHERE TrangThai = 1 "
-                   + "AND TRIM(HangThanhVien) = TRIM(?) "
-                   + "AND CURDATE() BETWEEN NgayBatDau AND NgayKetThuc LIMIT 1";
+                   + "AND (TRIM(HangThanhVien) = TRIM(?) OR HangThanhVien = N'Tất cả') "
+                   + "AND CURDATE() BETWEEN NgayBatDau AND NgayKetThuc";
 
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-
             ps.setString(1, memberLevel); 
             ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                gift = rs.getString("MoTaQuaTang");
+            while (rs.next()) {
+                Promotion p = new Promotion();
+                p.setPromoId(rs.getInt("MaKhuyenMai"));
+                p.setPromoName(rs.getString("TenChuongTrinh"));
+                p.setGiftDescription(rs.getString("MoTaQuaTang"));
+                p.setMinAmount(rs.getBigDecimal("SoTienToiThieu"));
+                p.setDiscountPercent(rs.getInt("PhanTramGiam"));
+                list.add(p);
             }
         } catch (Exception e) { e.printStackTrace(); }
-        return gift;
+        return list;
     }
 
-    // 5. Tìm chương trình khuyến mãi (Có JOIN tên nhân viên)
+    // 5. Tìm kiếm khuyến mãi (Đã fix lỗi Collation)
     public List<Promotion> searchPromotions(String name, String level) {
         List<Promotion> list = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT km.*, nv.HoTen FROM khuyenmai km "
-                                            + "LEFT JOIN nhanvien nv ON km.MaNV = nv.MaNV WHERE 1=1 ");
+        StringBuilder sql = new StringBuilder("SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
+                                            + "LEFT JOIN nhanvien nv ON CAST(km.MaNV AS CHAR) = CAST(nv.MaNV AS CHAR) WHERE 1=1 ");
 
         if (name != null && !name.isEmpty()) {
             sql.append("AND km.TenChuongTrinh LIKE ? ");
@@ -117,21 +129,22 @@ public class PromotionDAO {
                 p.setGiftDescription(rs.getString("MoTaQuaTang"));
                 p.setEmployeeId(rs.getString("MaNV"));
                 p.setActive(rs.getBoolean("TrangThai"));
+                p.setMinAmount(rs.getBigDecimal("SoTienToiThieu"));
+                p.setDiscountPercent(rs.getInt("PhanTramGiam"));
                 
-                String tenNV = rs.getString("HoTen");
+                String tenNV = rs.getString("TenNhanVien");
                 p.setEmployeeName(tenNV != null ? tenNV : "Admin/Không rõ");
-                
                 list.add(p);
             }
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
 
-    // 6. Lọc khuyến mãi theo ngày (Có JOIN tên nhân viên)
+    // 6. Lọc khuyến mãi theo ngày (Đã fix lỗi Collation)
     public List<Promotion> getPromotionsByDate(String startDate, String endDate) {
         List<Promotion> list = new ArrayList<>();
-        String sql = "SELECT km.*, nv.HoTen FROM khuyenmai km "
-                   + "LEFT JOIN nhanvien nv ON km.MaNV = nv.MaNV "
+        String sql = "SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
+                   + "LEFT JOIN nhanvien nv ON CAST(km.MaNV AS CHAR) = CAST(nv.MaNV AS CHAR) "
                    + "WHERE km.NgayBatDau >= ? AND km.NgayKetThuc <= ? ORDER BY km.NgayBatDau DESC";
 
         try (Connection conn = DB.getConnection();
@@ -151,8 +164,10 @@ public class PromotionDAO {
                 p.setGiftDescription(rs.getString("MoTaQuaTang"));
                 p.setEmployeeId(rs.getString("MaNV"));
                 p.setActive(rs.getBoolean("TrangThai")); 
+                p.setMinAmount(rs.getBigDecimal("SoTienToiThieu"));
+                p.setDiscountPercent(rs.getInt("PhanTramGiam"));
                 
-                String tenNV = rs.getString("HoTen");
+                String tenNV = rs.getString("TenNhanVien");
                 p.setEmployeeName(tenNV != null ? tenNV : "Admin/Không rõ");
                 
                 list.add(p);
@@ -160,19 +175,15 @@ public class PromotionDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
-    /**
-     * Cập nhật thông tin chương trình khuyến mại
-     * @param p Đối tượng Promotion chứa dữ liệu mới
-     * @return true nếu cập nhật thành công, false nếu thất bại
-     */
+
+    // 7. Cập nhật
     public boolean updatePromotion(Promotion p) {
-        String sql = "UPDATE KhuyenMai SET TenChuongTrinh = ?, HangThanhVien = ?, NgayBatDau = ?, "
-                   + "NgayKetThuc = ?, MoTaQuaTang = ?, TrangThai = ?, MaNV = ? "
+        String sql = "UPDATE khuyenmai SET TenChuongTrinh = ?, HangThanhVien = ?, NgayBatDau = ?, "
+                   + "NgayKetThuc = ?, MoTaQuaTang = ?, TrangThai = ?, MaNV = ?, SoTienToiThieu = ?, PhanTramGiam = ? "
                    + "WHERE MaKhuyenMai = ?";
         
-        // Gọi DB.getConnection() trực tiếp trong khối try-with-resources
-        try (java.sql.Connection conn = DB.getConnection();
-             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             
             ps.setString(1, p.getPromoName());
             ps.setString(2, p.getTargetLevel());
@@ -181,48 +192,39 @@ public class PromotionDAO {
             ps.setString(5, p.getGiftDescription());
             ps.setInt(6, p.isActive() ? 1 : 0); 
             ps.setString(7, p.getEmployeeId());
-            ps.setInt(8, p.getPromoId());
+            ps.setBigDecimal(8, p.getMinAmount());
+            ps.setInt(9, p.getDiscountPercent());
+            ps.setInt(10, p.getPromoId());
 
             int rowsAffected = ps.executeUpdate();
             return rowsAffected > 0;
 
-        } catch (java.sql.SQLException e) {
-            System.out.println("Lỗi SQL khi cập nhật khuyến mại: " + e.getMessage());
-            e.printStackTrace();
-        } catch (Exception e) {
-            System.out.println("Lỗi hệ thống khi cập nhật khuyến mại: " + e.getMessage());
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return false;
     }
-    /**
-     * Tìm kiếm và lọc khuyến mại kết hợp (Theo tên và/hoặc Theo ngày)
-     */
-    public List<Promotion> searchPromotions(String searchName, String startDate, String endDate) {
-        List<Promotion> list = new java.util.ArrayList<>();
-        
-        // Dùng StringBuilder để cộng chuỗi SQL tùy theo điều kiện nhập vào
-        StringBuilder sql = new StringBuilder("SELECT * FROM KhuyenMai WHERE 1=1 ");
-        
-        // Nếu có nhập tên để tìm kiếm
-        if (searchName != null && !searchName.trim().isEmpty()) {
-            sql.append(" AND TenChuongTrinh LIKE ? ");
-        }
-        // Nếu có chọn ngày để lọc
-        if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
-            sql.append(" AND NgayBatDau >= ? AND NgayKetThuc <= ? ");
-        }
-        
-        // Sắp xếp ưu tiên hiển thị cái mới nhất lên đầu
-        sql.append(" ORDER BY MaKhuyenMai DESC");
 
-        try (java.sql.Connection conn = DB.getConnection();
-             java.sql.PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+    // 8. Tìm kiếm kết hợp (Hàm được gọi ở Form Quản Lý - Đã fix lỗi Collation)
+    public List<Promotion> searchPromotions(String searchName, String startDate, String endDate) {
+        List<Promotion> list = new ArrayList<>();
+        
+        StringBuilder sql = new StringBuilder("SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
+                                            + "LEFT JOIN nhanvien nv ON CAST(km.MaNV AS CHAR) = CAST(nv.MaNV AS CHAR) WHERE 1=1 ");
+        
+        if (searchName != null && !searchName.trim().isEmpty()) {
+            sql.append(" AND km.TenChuongTrinh LIKE ? ");
+        }
+        if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
+            sql.append(" AND km.NgayBatDau >= ? AND km.NgayKetThuc <= ? ");
+        }
+        sql.append(" ORDER BY km.MaKhuyenMai DESC");
+
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
             
-            int paramIndex = 1; // Biến đếm vị trí tham số dấu hỏi (?)
-            
+            int paramIndex = 1;
             if (searchName != null && !searchName.trim().isEmpty()) {
-                // Thêm dấu % vào 2 đầu để tìm kiếm gần đúng (chứa từ khóa)
                 ps.setString(paramIndex++, "%" + searchName.trim() + "%");
             }
             if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
@@ -230,7 +232,7 @@ public class PromotionDAO {
                 ps.setDate(paramIndex++, java.sql.Date.valueOf(endDate));
             }
             
-            java.sql.ResultSet rs = ps.executeQuery();
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Promotion p = new Promotion();
                 p.setPromoId(rs.getInt("MaKhuyenMai"));
@@ -241,11 +243,15 @@ public class PromotionDAO {
                 p.setGiftDescription(rs.getString("MoTaQuaTang"));
                 p.setActive(rs.getInt("TrangThai") == 1);
                 p.setEmployeeId(rs.getString("MaNV"));
+                p.setMinAmount(rs.getBigDecimal("SoTienToiThieu"));
+                p.setDiscountPercent(rs.getInt("PhanTramGiam"));
+                
+                String tenNV = rs.getString("TenNhanVien");
+                p.setEmployeeName(tenNV != null ? tenNV : "Admin/Không rõ");
                 
                 list.add(p);
             }
         } catch (Exception e) {
-            System.out.println("Lỗi khi tìm kiếm khuyến mại: " + e.getMessage());
             e.printStackTrace();
         }
         return list;
