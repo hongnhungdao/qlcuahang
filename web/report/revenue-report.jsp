@@ -286,39 +286,49 @@
             const data = [<c:forEach var="p" items="${top10Products}">${p.totalRevenue},</c:forEach>];
 
             new Chart(ctx, {
-                type: 'pie',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: data,
-                        backgroundColor: [
-                            '#198754', '#ffc107', '#0dcaf0', '#6f42c1', '#fd7e14',
-                            '#20c997', '#0d6efd', '#6610f2', '#d63384', '#dc3545'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'right' },
-                        title: { 
-                            display: true, 
-                            text: 'Top 10 sản phẩm đóng góp doanh thu cao nhất',
-                            font: { size: 16 }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let value = context.parsed;
-                                    return ' ' + context.label + ': ' + value.toLocaleString('vi-VN') + ' ₫';
-                                }
-                            }
-                        }
-                    }
+    type: 'pie',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: data,
+            backgroundColor: [
+                '#DE5234', // Đỏ cam (giống màu "Xe máy")
+                '#36B1F9', // Xanh dương sáng (giống màu "Xe đạp")
+                '#FBC13A', // Vàng (giống màu "Đi bộ")
+                '#08C463', // Xanh lá (giống màu "Phương tiện khác")
+                '#9B59B6', // Tím đậm
+                '#F39C12', // Cam sáng
+                '#1ABC9C', // Xanh ngọc lục bảo
+                '#E84393', // Hồng đậm
+                '#34495E', // Xanh Navy
+                '#D35400'  // Cam cháy
+            ],
+            hoverOffset: 20, 
+            borderWidth: 2,
+            borderColor: '#ffffff' 
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    font: { size: 12 }
                 }
-            });
+            },
+            title: { 
+                display: true, 
+                text: 'Top 10 sản phẩm đóng góp doanh thu cao nhất',
+                font: { size: 18, weight: 'bold' },
+                color: '#333',
+                padding: { bottom: 20 }
+            }
+        }
+    }
+});
         } else {
             // --- LOGIC CŨ: VẼ BIỂU ĐỒ CỘT DOANH THU (Giữ nguyên) ---
             const dataRevenue = [${dataJan}, ${dataFeb}, ${dataMar}, ${dataApr}, ${dataMay}, ${dataJun}, 

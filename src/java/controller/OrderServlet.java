@@ -27,6 +27,11 @@ public class OrderServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        
+        // Đã đưa lệnh xử lý UTF-8 lên ĐẦU TIÊN để sửa lỗi Log đỏ của GlassFish
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+
         String action = request.getParameter("action");
         if (action == null) action = "view";
 
@@ -99,11 +104,10 @@ public class OrderServlet extends HttpServlet {
             // 1. Lấy tài khoản đang đăng nhập
             Employee emp = (Employee) request.getSession().getAttribute("account");
             
-            // 2. CHẶN QUYỀN: Nếu chưa đăng nhập hoặc không phải ADMIN thì đuổi ra
-            // Lưu ý: Nếu trong class Employee của bạn hàm lấy quyền tên khác (ví dụ: getChucVu()), hãy sửa lại getRole() cho khớp nhé.
-            if (emp == null || !"ADMIN".equals(emp.getRole())) {
+            // Đã đổi thành equalsIgnoreCase để không phân biệt Admin hay ADMIN
+            if (emp == null || !"ADMIN".equalsIgnoreCase(emp.getRole())) {
                 response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
-                return; // Dừng ngay, không cho chạy code thêm vào DB ở dưới
+                return; 
             }
             
             String name = request.getParameter("promoName");
@@ -131,11 +135,11 @@ public class OrderServlet extends HttpServlet {
     }
 
     private void deletePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        // 1. CHẶN QUYỀN: Kiểm tra ngay trước khi cho phép xóa
+        // Đã đổi thành equalsIgnoreCase
         Employee emp = (Employee) request.getSession().getAttribute("account");
-        if (emp == null || !"ADMIN".equals(emp.getRole())) {
+        if (emp == null || !"ADMIN".equalsIgnoreCase(emp.getRole())) {
             response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
-            return; // Dừng ngay, không chạy lệnh xóa
+            return; 
         }
 
         try {
@@ -148,16 +152,14 @@ public class OrderServlet extends HttpServlet {
     }
     
     private void updatePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        // CHẶN QUYỀN: Chỉ Admin mới được phép sửa
+        // Đã đổi thành equalsIgnoreCase để sửa lỗi ấn Lưu nhưng không chạy
         Employee emp = (Employee) request.getSession().getAttribute("account");
-        if (emp == null || !"Admin".equals(emp.getRole())) {
+        if (emp == null || !"ADMIN".equalsIgnoreCase(emp.getRole())) {
             response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
             return;
         }
 
         try {
-            request.setCharacterEncoding("UTF-8");
-            
             // Lấy dữ liệu từ form
             int id = Integer.parseInt(request.getParameter("promoId"));
             String name = request.getParameter("promoName");
@@ -178,7 +180,7 @@ public class OrderServlet extends HttpServlet {
             p.setActive(active);
             p.setEmployeeId(emp.getEmployeeId()); // Cập nhật người sửa cuối cùng
 
-            // Gọi DAO để update (Bạn cần đảm bảo trong PromotionDAO có hàm updatePromotion này nhé)
+            // Gọi DAO để update
             promotionDAO.updatePromotion(p);
             
             response.sendRedirect("orders?action=promotions");
@@ -189,7 +191,6 @@ public class OrderServlet extends HttpServlet {
     }
 
     private void getCustomerInfoAndPromo(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        request.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
         String phone = request.getParameter("phone");

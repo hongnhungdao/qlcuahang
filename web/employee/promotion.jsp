@@ -20,7 +20,6 @@
         .badge-vang { background-color: #ffc107 !important; color: #000 !important; }
         .badge-bac { background-color: #adb5bd !important; color: #fff !important; }
         .badge-dong { background-color: #cd7f32 !important; color: #fff !important; }
-        .badge-kimcuong { background-color: #0dcaf0 !important; color: #000 !important; }
         
         .table thead { background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; }
         .table th { font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
@@ -120,7 +119,6 @@
                                     <c:choose>
                                         <c:when test="${p.targetLevel == 'Vàng'}"><span class="badge rounded-pill badge-vang">Vàng</span></c:when>
                                         <c:when test="${p.targetLevel == 'Bạc'}"><span class="badge rounded-pill badge-bac">Bạc</span></c:when>
-                                        <c:when test="${p.targetLevel == 'Kim cương'}"><span class="badge rounded-pill badge-kimcuong">Kim cương</span></c:when>
                                         <c:otherwise><span class="badge rounded-pill badge-dong">Đồng</span></c:otherwise>
                                     </c:choose>
                                 </td>
@@ -191,8 +189,7 @@
                                 <select name="targetLevel" class="form-select">
                                     <option value="Đồng">Hạng Đồng</option>
                                     <option value="Bạc">Hạng Bạc</option>
-                                    <option value="Vàng">Hạng Vàng</option>
-                                    <option value="Kim cương">Hạng Kim cương</option>
+                                    <option value="Vàng">Hạng Vàng</option>                               
                                 </select>
                             </div>
                             <div class="row mb-3">
@@ -245,7 +242,6 @@
                                         <option value="Đồng">Hạng Đồng</option>
                                         <option value="Bạc">Hạng Bạc</option>
                                         <option value="Vàng">Hạng Vàng</option>
-                                        <option value="Kim cương">Hạng Kim cương</option>
                                     </select>
                                 </div>
                                 <div class="col-6">
