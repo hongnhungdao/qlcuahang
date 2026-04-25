@@ -205,7 +205,7 @@ public class PromotionDAO {
         return false;
     }
 
-    // 8. Tìm kiếm kết hợp (Hàm được gọi ở Form Quản Lý - Đã fix lỗi Collation)
+    // 8. Tìm kiếm kết hợp (Hàm được gọi ở Form Quản Lý - Đã fix tổng hợp)
     public List<Promotion> searchPromotions(String searchName, String startDate, String endDate) {
         List<Promotion> list = new ArrayList<>();
         
@@ -215,8 +215,10 @@ public class PromotionDAO {
         if (searchName != null && !searchName.trim().isEmpty()) {
             sql.append(" AND km.TenChuongTrinh LIKE ? ");
         }
+        
+        // ĐÃ SỬA: Logic lọc giao thời gian chuẩn xác
         if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
-            sql.append(" AND km.NgayBatDau >= ? AND km.NgayKetThuc <= ? ");
+            sql.append(" AND km.NgayBatDau <= ? AND km.NgayKetThuc >= ? ");
         }
         sql.append(" ORDER BY km.MaKhuyenMai DESC");
 
@@ -227,9 +229,11 @@ public class PromotionDAO {
             if (searchName != null && !searchName.trim().isEmpty()) {
                 ps.setString(paramIndex++, "%" + searchName.trim() + "%");
             }
+            
+            // ĐÃ SỬA: Truyền ngược endDate trước, startDate sau cho đúng công thức
             if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
-                ps.setDate(paramIndex++, java.sql.Date.valueOf(startDate));
                 ps.setDate(paramIndex++, java.sql.Date.valueOf(endDate));
+                ps.setDate(paramIndex++, java.sql.Date.valueOf(startDate));
             }
             
             ResultSet rs = ps.executeQuery();

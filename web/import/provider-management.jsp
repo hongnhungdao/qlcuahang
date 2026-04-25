@@ -144,7 +144,7 @@
                 <form action="ProviderServlet" method="get" class="input-group">
                     <input type="hidden" name="action" value="list">
                     <input type="text" name="search" class="form-control search-box ps-4" 
-                           placeholder="Tìm kiếm theo tên, mã hoặc số điện thoại..." value="${param.search}">
+                           placeholder="Tìm kiếm theo tên, mã..." value="${param.search}">
                     <button type="submit" class="btn btn-primary search-btn px-4">
                         <i class="fas fa-search me-1"></i> Tìm kiếm
                     </button>
