@@ -42,7 +42,9 @@
             <button class="btn btn-dark btn-sm fw-bold mb-3" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearForm()">
                 <i class="fa-solid fa-plus-circle me-1"></i> Thêm thuốc mới
             </button>
-            
+            <a href="product-manager?action=trash" class="btn btn-secondary float-end">
+                <i class="fas fa-trash-restore"></i> Thùng rác
+            </a>
             <table class="table table-hover text-center table-custom">
                 <thead class="table-dark-header">
                     <tr>

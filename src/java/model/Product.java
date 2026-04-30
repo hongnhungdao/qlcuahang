@@ -18,7 +18,8 @@ public class Product {
     private BigDecimal profitRate;  // TyLeLoiNhuan
     private int stockQuantity;      // SLTonKho
     private int daysLeft;           //SoNgayHanCon
-
+    private int status;            //TrangThai
+    
     public Product() {}
 
     // Constructor 12 thuộc tính
@@ -78,4 +79,11 @@ public class Product {
     public void setDaysLeft(int daysLeft) {
         this.daysLeft = daysLeft;
     }    
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
 }

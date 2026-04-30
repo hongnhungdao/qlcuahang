@@ -123,6 +123,7 @@ public class ProductServlet extends HttpServlet {
                         p.setImage(oldImage);
                     }
 
+
                     // 3. LƯU VÀO DATABASE
                     boolean ok;
                     if ("add".equals(action)) {
@@ -143,6 +144,23 @@ public class ProductServlet extends HttpServlet {
                     request.getSession().setAttribute("message", delOk ? "Đã xóa sản phẩm!" : "Lỗi khi xóa sản phẩm!");
                     request.getSession().setAttribute("msgType", delOk ? "success" : "warning");
                     response.sendRedirect(request.getContextPath() + "/product-manager?action=list");
+                    break;
+                
+                case "trash":
+                    // Lấy danh sách thuốc đã bị xóa (TrangThai = 0)
+                    List<Product> deletedList = dao.getDeletedProducts();
+                    request.setAttribute("productList", deletedList); 
+                    // Chuyển hướng tới giao diện Thùng Rác (bạn cần tạo file jsp này)
+                    request.getRequestDispatcher("/admin/admin-product-trash.jsp").forward(request, response);
+                    break;
+
+                case "restore":
+                    String idRestore = request.getParameter("id");
+                    boolean resOk = dao.restoreProduct(idRestore); // Gọi hàm Update TrangThai = 1
+                    request.getSession().setAttribute("message", resOk ? "Đã khôi phục thuốc thành công!" : "Lỗi khi khôi phục!");
+                    request.getSession().setAttribute("msgType", resOk ? "success" : "danger");
+                    // Khôi phục xong thì trả về trang thùng rác
+                    response.sendRedirect(request.getContextPath() + "/product-manager?action=trash");
                     break;
             }
         } catch (Exception e) {

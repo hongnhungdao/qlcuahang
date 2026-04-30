@@ -66,7 +66,6 @@
                 <div class="col-md-4 text-center p-3 border-end">
                     <img src="${pageContext.request.contextPath}/img/${p.image}" class="product-img-large" alt="${p.name}">
                 </div>
-
                 <div class="col-md-8 ps-md-5">
                     <h1 class="product-name-title">${p.name}</h1>
                     <p class="text-muted mb-2">
