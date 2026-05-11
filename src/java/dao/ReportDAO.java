@@ -31,10 +31,10 @@ public class ReportDAO {
             sql += " HAVING SoLuongHienThi <= 0 ";
         } else if ("saphet".equals(status)) {
             sql += " HAVING ((LOWER(t.DonViCoBan) = 'ml' OR t.DonViCoBan LIKE N'%ống%') AND SoLuongHienThi > 0 AND SoLuongHienThi <= 3) " +
-                   "    OR (NOT (LOWER(t.DonViCoBan) = 'ml' OR t.DonViCoBan LIKE N'%ống%') AND SoLuongHienThi > 0 AND SoLuongHienThi <= 10) ";
+                   "    OR (NOT (LOWER(t.DonViCoBan) = 'ml' OR t.DonViCoBan LIKE N'%ống%') AND SoLuongHienThi > 0 AND SoLuongHienThi <= 30) ";
         } else if ("ondinh".equals(status)) {
             sql += " HAVING ((LOWER(t.DonViCoBan) = 'ml' OR t.DonViCoBan LIKE N'%ống%') AND SoLuongHienThi > 3) " +
-                   "    OR (NOT (LOWER(t.DonViCoBan) = 'ml' OR t.DonViCoBan LIKE N'%ống%') AND SoLuongHienThi > 10) ";
+                   "    OR (NOT (LOWER(t.DonViCoBan) = 'ml' OR t.DonViCoBan LIKE N'%ống%') AND SoLuongHienThi > 30) ";
         }
         
         sql += " ORDER BY SoLuongHienThi ASC";
