@@ -122,9 +122,9 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="text-primary fw-bold mb-0 text-uppercase">
-                    <i class="fas fa-truck-moving me-2"></i>Quản lý Nhà Cung Cấp
+                    Quản lý Nhà Cung Cấp
                 </h2>
-                <small class="text-muted">Danh sách các đối tác cung ứng dược phẩm/hàng hóa</small>
+               
             </div>
             <button class="btn btn-success fw-bold px-4 shadow-sm" onclick="openAddModal()">
                 <i class="fas fa-plus-circle me-1"></i> Thêm Nhà Cung Cấp
@@ -144,7 +144,7 @@
                 <form action="ProviderServlet" method="get" class="input-group">
                     <input type="hidden" name="action" value="list">
                     <input type="text" name="search" class="form-control search-box ps-4" 
-                           placeholder="Tìm kiếm theo tên, mã hoặc số điện thoại..." value="${param.search}">
+                           placeholder="Tìm kiếm theo tên, mã..." value="${param.search}">
                     <button type="submit" class="btn btn-primary search-btn px-4">
                         <i class="fas fa-search me-1"></i> Tìm kiếm
                     </button>
@@ -234,18 +234,18 @@
                         <div class="col-md-12">
                             <label class="form-label fw-bold">Mã Nhà Cung Cấp</label>
                             <input type="text" name="id" id="fieldId" class="form-control" 
-                                   placeholder="Ví dụ: NCC001" required maxlength="20">
+                                   placeholder="Nhập mã nhà cung cấp..." required maxlength="20">
                         </div>
 
                         <div class="col-md-12">
                             <label class="form-label fw-bold">Tên Nhà Cung Cấp</label>
                             <input type="text" name="name" id="fieldName" class="form-control" 
-                                   placeholder="Nhập tên công ty/đại lý..." required>
+                                   placeholder="Nhập tên nhà cung cấp..." required>
                         </div>
 
                         <div class="col-md-12">
                             <label class="form-label fw-bold">Địa Chỉ</label>
-                            <textarea name="address" id="fieldAddress" class="form-control" rows="2" placeholder="Số nhà, đường, tỉnh/thành..."></textarea>
+                            <textarea name="address" id="fieldAddress" class="form-control" rows="2" placeholder="Nhập địa chỉ..."></textarea>
                         </div>
 
                         <div class="col-md-6">
@@ -294,8 +294,10 @@
             document.getElementById('formAction').value = "update";
             document.getElementById('btnSubmit').className = "btn btn-warning px-4 fw-bold";
             
-            document.getElementById('fieldId').value = id;
-            document.getElementById('fieldId').readOnly = true;
+            const idField = document.getElementById('fieldId');
+            idField.value = id;
+            idField.readOnly = true; // Khóa không cho sửa
+            idField.style.backgroundColor = "#e9ecef"; // Đổi màu nền xám nhẹ (giống giao diện Bootstrap readonly)
             document.getElementById('fieldName').value = name;
             document.getElementById('fieldAddress').value = address;
             document.getElementById('fieldPhone').value = phone;

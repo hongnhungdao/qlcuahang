@@ -15,8 +15,11 @@ public class Product {
     private String usage;           // CachDung
     private String ingredient;      // ThanhPhan
     private String image;           // HinhAnh
+    private BigDecimal profitRate;  // TyLeLoiNhuan
+    private int stockQuantity;      // SLTonKho
+    private int daysLeft;           //SoNgayHanCon
+    private int status;            //TrangThai
     
-
     public Product() {}
 
     // Constructor 12 thuộc tính
@@ -63,6 +66,24 @@ public class Product {
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
 
+    public BigDecimal getProfitRate() { return profitRate; }
+    public void setProfitRate(BigDecimal profitRate) { this.profitRate = profitRate; }
 
+    public int getStockQuantity() { return stockQuantity; }
+    public void setStockQuantity(int stockQuantity) { this.stockQuantity = stockQuantity; }
     
+    public int getDaysLeft() {
+        return daysLeft;
+    }
+
+    public void setDaysLeft(int daysLeft) {
+        this.daysLeft = daysLeft;
+    }    
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
 }

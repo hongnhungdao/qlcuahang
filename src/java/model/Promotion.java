@@ -1,6 +1,8 @@
 package model;
 
+import java.math.BigDecimal;
 import java.sql.Date;
+
 
 public class Promotion {
     private int promoId;           // MaKhuyenMai
@@ -9,9 +11,12 @@ public class Promotion {
     private Date startDate;        // NgayBatDau
     private Date endDate;          // NgayKetThuc
     private String giftDescription; // MoTaQuaTang
-    private boolean active;      // TrangThai
-    private String creator;        // NguoiTao
-
+    private boolean active;        // TrangThai
+    private String employeeId;     // MaNV (Khóa ngoại)
+    private String employeeName;   // HoTen (Lấy từ bảng nhanvien để hiển thị)
+    private BigDecimal minAmount;   // SoTienToiThieu
+    private int discountPercent;    // PhanTramGiam
+    
     public Promotion() {}
 
     public int getPromoId() {
@@ -53,6 +58,7 @@ public class Promotion {
     public void setEndDate(Date endDate) {
         this.endDate = endDate;
     }
+    
 
     public String getGiftDescription() {
         return giftDescription;
@@ -66,17 +72,40 @@ public class Promotion {
         return active;
     }
 
-    public void setActive(boolean Active) {
+    public void setActive(boolean active) {
         this.active = active;
     }
 
-    public String getCreator() {
-        return creator;
+    public String getEmployeeId() {
+        return employeeId;
     }
 
-    public void setCreator(String creator) {
-        this.creator = creator;
+    public void setEmployeeId(String employeeId) {
+        this.employeeId = employeeId;
     }
 
-   
+    public String getEmployeeName() {
+        return employeeName;
+    }
+
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
+
+    public BigDecimal getMinAmount() {
+        return minAmount;
+    }
+
+    public void setMinAmount(BigDecimal minAmount) {
+        this.minAmount = minAmount;
+    }
+
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+    
 }

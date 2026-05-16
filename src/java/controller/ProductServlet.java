@@ -13,7 +13,12 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Part; // Thêm import này
+import jakarta.servlet.http.Part;
+import model.Provider;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.io.InputStream;
 
 @WebServlet(name = "ProductServlet", urlPatterns = {"/product-manager"})
 @MultipartConfig(
@@ -46,7 +51,7 @@ public class ProductServlet extends HttpServlet {
                     }
                     
                     List<Category> listC = dao.getAllCategories();
-                    List<String> listS = dao.getAllSuppliers();
+                    List<Provider> listS = dao.getAllSuppliers();
                     List<String> listBaseUnits = dao.getBaseUnits();
                     List<String> listLargeUnits = dao.getLargeUnits();
                     
@@ -97,21 +102,27 @@ public class ProductServlet extends HttpServlet {
                     Part filePart = request.getPart("imageFile"); 
                     
                     if (filePart != null && filePart.getSize() > 0) {
-                        // Người dùng có chọn ảnh mới
-                        fileName = filePart.getSubmittedFileName();
+                        // Lấy tên file an toàn (đã bọc Paths.get để chống lỗi trên một số trình duyệt)
+                        fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
                         
                         // Đường dẫn lưu vào thư mục 'img' trong project
                         String uploadPath = getServletContext().getRealPath("/") + "img";
                         File uploadDir = new File(uploadPath);
                         if (!uploadDir.exists()) uploadDir.mkdir();
 
-                        // Lưu file vật lý
-                        filePart.write(uploadPath + File.separator + fileName);
+                        // --- ĐÃ SỬA LỖI TẠI ĐÂY ---
+                        // Dùng InputStream và Files.copy thay cho filePart.write() để tránh lỗi đường dẫn GlassFish
+                        try (InputStream fileContent = filePart.getInputStream()) {
+                            Files.copy(fileContent, Paths.get(uploadPath, fileName), StandardCopyOption.REPLACE_EXISTING);
+                        }
+                        // --------------------------
+
                         p.setImage(fileName); // Gán tên file mới cho Product
                     } else {
                         // Người dùng không chọn ảnh mới, dùng lại ảnh cũ
                         p.setImage(oldImage);
                     }
+
 
                     // 3. LƯU VÀO DATABASE
                     boolean ok;
@@ -133,6 +144,23 @@ public class ProductServlet extends HttpServlet {
                     request.getSession().setAttribute("message", delOk ? "Đã xóa sản phẩm!" : "Lỗi khi xóa sản phẩm!");
                     request.getSession().setAttribute("msgType", delOk ? "success" : "warning");
                     response.sendRedirect(request.getContextPath() + "/product-manager?action=list");
+                    break;
+                
+                case "trash":
+                    // Lấy danh sách thuốc đã bị xóa (TrangThai = 0)
+                    List<Product> deletedList = dao.getDeletedProducts();
+                    request.setAttribute("productList", deletedList); 
+                    // Chuyển hướng tới giao diện Thùng Rác (bạn cần tạo file jsp này)
+                    request.getRequestDispatcher("/admin/admin-product-trash.jsp").forward(request, response);
+                    break;
+
+                case "restore":
+                    String idRestore = request.getParameter("id");
+                    boolean resOk = dao.restoreProduct(idRestore); // Gọi hàm Update TrangThai = 1
+                    request.getSession().setAttribute("message", resOk ? "Đã khôi phục thuốc thành công!" : "Lỗi khi khôi phục!");
+                    request.getSession().setAttribute("msgType", resOk ? "success" : "danger");
+                    // Khôi phục xong thì trả về trang thùng rác
+                    response.sendRedirect(request.getContextPath() + "/product-manager?action=trash");
                     break;
             }
         } catch (Exception e) {

@@ -1,4 +1,4 @@
-<%@ page pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
@@ -23,19 +23,65 @@
     <%@include file="../common/header.jspf" %>
 
     <div class="container mt-4 mb-5">
+        
+        <c:if test="${not empty sessionScope.errorMessage}">
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                ${sessionScope.errorMessage}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <% session.removeAttribute("errorMessage"); %>
+        </c:if>
+
+        <c:if test="${not empty sessionScope.successMessage}">
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                ${sessionScope.successMessage}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <% session.removeAttribute("successMessage"); %>
+        </c:if>
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold text-primary">
-                <i class="bi ${isEditMode ? 'bi-pencil-square' : 'bi-trophy-fill'}"></i> 
+            <h3 class="fw-bold text-primary m-0">
                 ${isEditMode ? 'CẬP NHẬT THÔNG TIN KHÁCH HÀNG' : 'TRA CỨU HẠNG THÀNH VIÊN'}
             </h3>
-            
+
             <c:if test="${isEditMode}">
-                <button class="btn btn-success shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#modalEdit" onclick="clearForm('${nextCustomerId}')">
+                <button class="btn btn-success shadow-sm px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#modalEdit" onclick="clearForm('${nextCustomerId}')">
                     <i class="bi bi-person-plus-fill me-1"></i> Thêm khách hàng mới
                 </button>
             </c:if>
         </div>
 
+        <div class="row mb-5 justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <form action="${pageContext.request.contextPath}/admin/customers" method="get" 
+                      class="input-group shadow-sm border rounded-pill overflow-hidden bg-white">
+
+                    <input type="hidden" name="view" value="${isEditMode ? 'edit' : 'rank'}">
+
+                    <span class="input-group-text bg-white border-0 ps-4">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+
+                    <input type="text" name="txtSearch" class="form-control border-0 py-2 shadow-none" 
+                           placeholder="Tìm theo tên hoặc số điện thoại..." value="${txtSearch}">
+
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">
+                        Tìm kiếm
+                    </button>
+
+                    <c:if test="${not empty txtSearch}">
+                        <a href="${pageContext.request.contextPath}/admin/customers?view=${isEditMode ? 'edit' : 'rank'}" 
+                           class="btn btn-outline-secondary border-0 d-flex align-items-center px-3" 
+                           title="Xóa tìm kiếm">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </c:if>
+                </form>
+            </div>
+        </div>
+            
         <div class="table-responsive shadow-sm rounded-3 bg-white">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-primary text-uppercase small">
@@ -93,8 +139,17 @@
                         </tr>
                     </c:forEach>
                     <c:if test="${empty customers}">
-                        <tr><td colspan="5" class="text-center py-4 text-muted">Chưa có dữ liệu khách hàng</td></tr>
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted mb-3">
+                                    <i class="bi bi-person-exclamation fs-1"></i>
+                                    <h5 class="mt-2">Khách hàng chưa có trên hệ thống</h5>
+                                </div>
+ 
+                            </td>
+                        </tr>
                     </c:if>
+                        
                 </tbody>
             </table>
         </div>
@@ -119,14 +174,18 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
-                        <input type="text" name="phone" id="fPhone" class="form-control" placeholder="Nhập số điện thoại..." required pattern="[0-9]{10,11}">
+                        <input type="text" name="phone" id="fPhone" class="form-control" 
+                               placeholder="Nhập số điện thoại..." required pattern="[0-9]{10,11}"
+                               onkeyup="checkDuplicatePhone()"> <div id="phoneError" class="text-danger small mt-1" style="display:none;">
+                            Số điện thoại này đã tồn tại trên hệ thống!
+                        </div>
                         <div class="form-text">Nhập từ 10 chữ số.</div>
                     </div>
 
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary px-4">Lưu dữ liệu</button>
+                    <button type="submit" id="btnSaveCustomer" class="btn btn-primary px-4">Lưu dữ liệu</button>
                 </div>
             </form>
         </div>
@@ -153,11 +212,39 @@
             document.getElementById('fName').value = name;
             document.getElementById('fPhone').value = phone;
             document.getElementById('formAction').value = "update";
-            document.getElementById('addInfo').style.display = "none";
+            //document.getElementById('addInfo').style.display = "none";
             
             var myModal = new bootstrap.Modal(document.getElementById('modalEdit'));
             myModal.show();
         }
+        // kiểm tra số điện thoại
+function checkDuplicatePhone() {
+    const phone = document.getElementById('fPhone').value;
+    const errorDiv = document.getElementById('phoneError');
+    const submitBtn = document.getElementById('btnSaveCustomer'); // Tìm đúng ID nút
+    const action = document.getElementById('formAction').value;
+
+    if (action === 'add' && phone.length >= 10) {
+        fetch(`${pageContext.request.contextPath}/admin/customers?action=checkPhone&phone=${phone}`)
+            .then(response => response.text())
+            .then(isExists => {
+                if (isExists.trim() === "true") {
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerText = "⚠️ Số điện thoại này đã tồn tại!";
+                    submitBtn.disabled = true; // KHÓA NÚT
+                    submitBtn.classList.replace('btn-primary', 'btn-danger'); // Đổi màu cảnh báo
+                } else {
+                    errorDiv.style.display = 'none';
+                    submitBtn.disabled = false; // MỞ NÚT
+                    submitBtn.classList.replace('btn-danger', 'btn-primary');
+                }
+            });
+    } else {
+        errorDiv.style.display = 'none';
+        submitBtn.disabled = false;
+    }
+}
+        
     </script>
 </body>
 </html>

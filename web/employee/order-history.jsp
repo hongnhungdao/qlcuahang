@@ -12,7 +12,6 @@
     
     <style>
         :root { --primary-color: #33cccc; }
-        /* Khắc phục lỗi nhấp nháy: Không thay đổi padding khi hover */
         .clickable-id { cursor: pointer; color: #0d6efd; font-weight: bold; transition: 0.2s; display: inline-block; }
         .clickable-id:hover { color: #0a58ca; text-decoration: underline; }
         
@@ -93,6 +92,10 @@
                                             <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadDetail('${o.orderId}')">
                                                 <i class="bi bi-info-circle"></i> Chi tiết
                                             </button>
+                                            <a href="${pageContext.request.contextPath}/admin/orders?action=exportPDF&orderId=${o.orderId}" 
+                                               class="btn btn-sm btn-outline-danger" title="Tải PDF hóa đơn">
+                                                <i class="bi bi-file-earmark-pdf"></i> Xuất PDF
+                                            </a>                                                
                                         </div>
                                     </td>
                                 </tr>
@@ -118,17 +121,21 @@
                 </div>
                 <div class="modal-body p-4">
                     <div class="row mb-4 pb-3 border-bottom">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="info-label"><i class="bi bi-person"></i> Khách hàng</div>
                             <div class="info-value" id="mdTenKH">---</div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="info-label"><i class="bi bi-person-badge"></i> Nhân viên bán</div>
                             <div class="info-value" id="mdTenNV">---</div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="info-label"><i class="bi bi-gift"></i> Khuyến mãi</div>
-                            <div class="info-value text-success" id="mdQuaTang">Không có</div>
+                            <div class="info-value text-dark" id="mdQuaTang">Không có</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-label"><i class="bi bi-credit-card"></i> Thanh toán</div>
+                            <div class="info-value text-dark" id="mdPaymentMethod">Đang tải...</div>
                         </div>
                     </div>
 
@@ -166,12 +173,10 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Giữ nguyên khai báo biến toàn cục như code cũ của bạn
         const modalEl = document.getElementById('modalDetail');
         const bootstrapModal = new bootstrap.Modal(modalEl);
 
         function loadDetail(maHD) {
-            // 1. Hiển thị mã HD và trạng thái loading
             document.getElementById('mdMaHD').innerText = maHD;
             document.getElementById('mdBody').innerHTML = `
                 <tr>
@@ -181,7 +186,6 @@
                     </td>
                 </tr>`;
 
-            // 2. URL gọi đến Servlet (Đảm bảo action=detail và tham số orderId)
             const url = `${pageContext.request.contextPath}/admin/orders?action=detail&orderId=` + maHD;
 
             fetch(url)
@@ -190,7 +194,6 @@
                     return response.json();
                 })
                 .then(data => {
-                    // LOGIC: data nhận về là { "order": {...}, "details": [...] }
                     const order = data.order;
                     const details = data.details || [];
 
@@ -199,20 +202,26 @@
                         return;
                     }
 
-                    // 3. Đổ thông tin Header (Tên KH, NV, Quà tặng)
-                    if(document.getElementById('mdTenKH')) 
-                        document.getElementById('mdTenKH').innerText = order.customerName || "Khách vãng lai";
-                    if(document.getElementById('mdTenNV')) 
-                        document.getElementById('mdTenNV').innerText = order.employeeName || "Chưa xác định";
-                    if(document.getElementById('mdQuaTang')) 
-                        document.getElementById('mdQuaTang').innerText = order.promoGift || "Không có";
+                    // 1. Đổ thông tin Header
+                    document.getElementById('mdTenKH').innerText = order.customerName || "Khách vãng lai";
+                    document.getElementById('mdTenNV').innerText = order.employeeName || "Chưa xác định";
+                    document.getElementById('mdQuaTang').innerText = order.promoGift || "Không có";
 
-                    // 4. Đổ danh sách sản phẩm vào bảng
+                    // 2. Xử lý hiển thị Phương thức thanh toán (Tiền mặt/Chuyển khoản) - Đã sửa thành chữ đen
+                    const payMethod = order.paymentMethod || "Tiền mặt";
+                    let payHtml = '';
+                    if (payMethod === 'Chuyển khoản') {
+                        payHtml = `Chuyển khoản`;
+                    } else {
+                        payHtml = `Tiền mặt`;
+                    }
+                    document.getElementById('mdPaymentMethod').innerHTML = payHtml;
+
+                    // 3. Đổ danh sách sản phẩm
                     let html = '', total = 0;
                     details.forEach(item => {
                         const subTotal = item.totalPrice || 0;
                         total += subTotal;
-
                         html += `
                             <tr>
                                 <td class="fw-medium">\${item.productName}</td>
@@ -228,7 +237,6 @@
                     document.getElementById('mdBody').innerHTML = html;
                     document.getElementById('mdTotal').innerText = Math.round(total).toLocaleString('vi-VN');
 
-                    // 5. Hiển thị Modal bằng biến đã khai báo ở trên
                     bootstrapModal.show();
                 })
                 .catch(error => {
@@ -238,7 +246,5 @@
                 });
         }
     </script>
-
-
 </body>
 </html>

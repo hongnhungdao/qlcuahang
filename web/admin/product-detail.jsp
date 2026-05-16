@@ -66,7 +66,6 @@
                 <div class="col-md-4 text-center p-3 border-end">
                     <img src="${pageContext.request.contextPath}/img/${p.image}" class="product-img-large" alt="${p.name}">
                 </div>
-
                 <div class="col-md-8 ps-md-5">
                     <h1 class="product-name-title">${p.name}</h1>
                     <p class="text-muted mb-2">
@@ -84,7 +83,7 @@
                     <div class="info-content">${p.description}</div>
 
                     <div class="info-section-title"><i class="fa-solid fa-clipboard-list me-2"></i> Cách dùng & Liều dùng</div>
-                    <div class="info-content">${p.usage}</div>
+                    <div class="info-content" style="white-space: pre-line;">${p.usage}</div>
                     
                     <div class="mt-4 pt-3 border-top">
                         <a href="${pageContext.request.contextPath}/home" class="btn btn-outline-secondary btn-sm fw-bold">

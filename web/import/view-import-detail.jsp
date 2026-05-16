@@ -44,9 +44,6 @@
                 <li class="breadcrumb-item active">Chi tiết phiếu ${importMaster.id}</li>
             </ol>
         </nav>
-        <button onclick="window.print()" class="btn btn-sm btn-outline-primary shadow-sm">
-            <i class="fas fa-print me-1"></i> In hóa đơn
-        </button>
     </div>
 
     <div class="main-card">
@@ -67,12 +64,7 @@
                     <div class="info-value">${importMaster.supplierName}</div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="info-box">
-                    <div class="info-label">Người nhập</div>
-                    <div class="info-value">Quản trị viên</div>
-                </div>
-            </div>
+
             <div class="col-md-4">
                 <div class="info-box">
                     <div class="info-label">Tổng thanh toán</div>

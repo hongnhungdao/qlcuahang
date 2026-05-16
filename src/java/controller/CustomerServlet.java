@@ -15,10 +15,13 @@ public class CustomerServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
+        
+        request.setCharacterEncoding("UTF-8");
         CustomerDAO customerDAO = new CustomerDAO();
         String action = request.getParameter("action");
+        String keyword = request.getParameter("txtSearch");
 
-        // --- 1. XỬ LÝ AJAX LẤY TÊN KHÁCH HÀNG (Logic giữ nguyên) ---
+        // --- 1. XỬ LÝ AJAX LẤY TÊN KHÁCH HÀNG 
         if ("getNameByPhone".equals(action)) {
             String phone = request.getParameter("phone");
             String name = customerDAO.getCustomerNameByPhone(phone);
@@ -32,10 +35,10 @@ public class CustomerServlet extends HttpServlet {
             } else {
                 response.getWriter().write("");
             }
-            return; // Dừng tại đây, không chạy xuống phần forward JSP
+            return; 
         }
 
-        // --- 2. XỬ LÝ XÓA (Logic giữ nguyên) ---
+        // --- 2. XỬ LÝ XÓA (
         if ("delete".equals(action)) {
             String id = request.getParameter("id");
             if (id != null && !id.isEmpty()) {
@@ -44,18 +47,31 @@ public class CustomerServlet extends HttpServlet {
             // Quay lại view=edit để tiếp tục quản lý
             response.sendRedirect(request.getContextPath() + "/admin/customers?view=edit");
             return;
+        }if ("checkPhone".equals(action)) {
+            String phone = request.getParameter("phone");
+            boolean exists = customerDAO.isPhoneExists(phone);
+
+            response.setContentType("text/plain");
+            response.getWriter().write(String.valueOf(exists));
+            return; // Dừng xử lý tại đây
         }
 
-        // --- 3. CHUẨN BỊ DỮ LIỆU HIỂN THỊ (Logic giữ nguyên) ---
+        // --- 3. CHUẨN BỊ DỮ LIỆU HIỂN THỊ 
         String view = request.getParameter("view");
+        List<Customer> list;
         
-        // Anh hóa tên Attribute để dùng trong JSP
-        request.setAttribute("customers", customerDAO.getAll());
-        request.setAttribute("nextCustomerId", customerDAO.generateNewMaKH()); // Đổi ma -> Id
-        request.setAttribute("isEditMode", "edit".equals(view));
+        if (keyword != null && !keyword.trim().isEmpty()) {
+                list = customerDAO.searchCustomer(keyword.trim());
+                request.setAttribute("txtSearch", keyword); // Gửi lại để hiển thị trên ô input
+            } else {
+                list = customerDAO.getAll();
+            }
 
-        // Forward vào thư mục /employee/ theo đúng file gốc của bạn
-        request.getRequestDispatcher("/employee/customer-list.jsp").forward(request, response);
+            request.setAttribute("customers", list);
+            request.setAttribute("nextCustomerId", customerDAO.generateNewMaKH());
+            request.setAttribute("isEditMode", "edit".equals(view));
+
+            request.getRequestDispatcher("/employee/customer-list.jsp").forward(request, response);
     }
 
     @Override
@@ -65,15 +81,24 @@ public class CustomerServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         CustomerDAO customerDAO = new CustomerDAO();
         
-        // Lấy dữ liệu từ form (Sửa tên parameter cho khớp với JSP nếu bạn đã đổi bên JSP)
-        String customerId = request.getParameter("customerId"); // gốc là maKH
-        String fullName = request.getParameter("fullName");     // gốc là hoTen
-        String phone = request.getParameter("phone");           // gốc là sdt
+        // Lấy dữ liệu từ form 
+        String customerId = request.getParameter("customerId"); 
+        String fullName = request.getParameter("fullName");    
+        String phone = request.getParameter("phone");           
         String action = request.getParameter("action");
 
         if ("add".equals(action)) {
-            // Giữ nguyên logic gọi hàm insert
+            // 1. Kiểm tra xem số điện thoại đã tồn tại chưa
+            if (customerDAO.isPhoneExists(phone)) {
+                // 2. Nếu đã tồn tại, gửi thông báo lỗi và không lưu
+                request.getSession().setAttribute("errorMessage", "Số điện thoại " + phone + " đã tồn tại!");
+                response.sendRedirect(request.getContextPath() + "/admin/customers?view=edit");
+                return; // Dừng hàm tại đây, không chạy xuống lệnh insert bên dưới
+            }
+
+            // 3. Nếu chưa tồn tại thì mới tiến hành thêm mới
             customerDAO.insertCustomer(customerId, fullName, phone);
+            request.getSession().setAttribute("successMessage", "Thêm khách hàng thành công!");
         } else if ("update".equals(action)) {
             // Logic tạo Object Customer và gọi hàm update
             Customer c = new Customer();

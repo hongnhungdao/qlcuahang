@@ -69,6 +69,10 @@
             background-color: #e6f9f0;
             color: #1cc88a;
         }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
 
         @media print { .no-print { display: none !important; } }
     </style>
@@ -78,14 +82,8 @@
 
 <div class="page-header no-print">
     <div class="container d-flex justify-content-between align-items-center">
-        <div>
-            <h4 class="fw-bold text-gray-800 mb-0">LỊCH SỬ NHẬP KHO</h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small mb-0">
-                    <li class="breadcrumb-item"><a href="#">Kho hàng</a></li>
-                    <li class="breadcrumb-item active">Lịch sử nhập</li>
-                </ol>
-            </nav>
+        <div> <h4 class="fw-bold text-gray-800 mb-0">LỊCH SỬ NHẬP KHO</h4>
+            
         </div>
         <a href="ProviderServlet?action=prepareImport" class="btn btn-primary btn-sm fw-bold px-3">
             <i class="fas fa-plus me-1"></i> LẬP PHIẾU MỚI
@@ -129,7 +127,7 @@
                     <tr>
                         <th class="ps-4">Mã Phiếu</th>
                         <th>Nhà cung cấp</th>
-                        <th>Thời gian</th>
+                        <th>Ngày nhập</th>
                         <th class="text-end">Tổng tiền</th>
                         <th class="text-center no-print">Thao tác</th>
                     </tr>
@@ -140,9 +138,9 @@
                             <td class="ps-4"><span class="import-id">${p.id}</span></td>
                             <td>
                                 <div class="fw-bold text-dark">${p.supplierName}</div>
-                            </td>
+                                </td>
                             <td class="small">
-                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy HH:mm"/>
+                                <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy HH:mm:ss"/>
                             </td>
                             <td class="text-end fw-bold text-danger">
                                 <fmt:formatNumber value="${p.totalAmount}" type="number" /> ₫
@@ -151,6 +149,13 @@
                                 <a href="ProviderServlet?action=viewDetail&id=${p.id}" class="btn btn-sm btn-light border text-primary fw-bold">
                                     Chi tiết
                                 </a>
+                                <button type="button" class="btn btn-sm btn-outline-info fw-bold" onclick="printImport('${p.id}')">
+                                    <i class="fas fa-print me-1"></i> In phiếu
+                                </button>
+                                <a href="${pageContext.request.contextPath}/ProviderServlet?action=exportImportPDF&id=${p.id}" 
+                                    class="btn btn-sm btn-outline-danger fw-bold">
+                                     <i class="fas fa-file-pdf me-1"></i> Xuất PDF
+                                 </a> 
                             </td>
                         </tr>
                     </c:forEach>
@@ -168,7 +173,8 @@
    <%@include file="../common/footer.jspf" %>
 
 <script>
-    // Giữ nguyên logic tìm kiếm nhanh
+
+    // Logic tìm kiếm nhanh hiện tại của bạn
     document.getElementById('tableSearch').addEventListener('keyup', function() {
         let value = this.value.toLowerCase().trim();
         let rows = document.querySelectorAll('#importTable tbody tr');
@@ -176,6 +182,22 @@
             row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
         });
     });
+
+    // HÀM BỔ SUNG: Mở cửa sổ in phiếu
+    function printImport(id) {
+        // Sử dụng đường dẫn tương đối và kiểm tra kỹ tham số action
+        var url = 'ProviderServlet?action=printImportHTML&id=' + id;
+
+        // Mở cửa sổ mới
+        var printWindow = window.open(url, '_blank', 'width=900,height=800');
+
+        if (printWindow) {
+            printWindow.focus();
+        } else {
+            alert('Vui lòng cho phép trình duyệt mở pop-up để in phiếu!');
+        }
+    } 
 </script>
 </body>
 </html>
+            

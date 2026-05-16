@@ -11,11 +11,12 @@ public class Order {
     private String orderId;      // maHD
     private Timestamp orderDate; // ngayBan
     private String customerId;   // maKH
-    private String customerName; // hoTen (từ join table)
+    private String customerName; // hoTen 
     private BigDecimal totalAmount;  // tongTien
     private String promoGift;
     private String employeeId;
     private String employeeName;
+    private String paymentMethod;
 
     public String getEmployeeId() {
         return employeeId;
@@ -30,6 +31,13 @@ public class Order {
 
     public void setEmployeeName(String employeeName) {
         this.employeeName = employeeName;
+    }
+    public String getPaymentMethod() {
+    return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 
     public Order() {}
