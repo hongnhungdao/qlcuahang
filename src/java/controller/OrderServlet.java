@@ -80,7 +80,6 @@ public class OrderServlet extends HttpServlet {
 
     private void showPromotionPage(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
-        // Lấy các tham số từ form tìm kiếm/lọc
         String searchName = request.getParameter("searchName");
         String startDateStr = request.getParameter("startDate");
         String endDateStr = request.getParameter("endDate");
@@ -102,7 +101,7 @@ public class OrderServlet extends HttpServlet {
             // 2. CHẶN QUYỀN: Nếu chưa đăng nhập hoặc không phải ADMIN thì đuổi ra
             if (emp == null || !"Admin".equals(emp.getRole())) {
                 response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
-                return; // Dừng ngay, không cho chạy code thêm vào DB ở dưới
+                return; 
             }
             
             String name = request.getParameter("promoName");
@@ -110,8 +109,6 @@ public class OrderServlet extends HttpServlet {
             Date start = Date.valueOf(request.getParameter("startDate"));
             Date end = Date.valueOf(request.getParameter("endDate"));
             String gift = request.getParameter("giftDescription");
-            
-            // LẤY THÊM 2 CỘT ĐIỀU KIỆN MỚI
             String minAmountStr = request.getParameter("minAmount");
             String discountPercentStr = request.getParameter("discountPercent");
             
@@ -124,10 +121,9 @@ public class OrderServlet extends HttpServlet {
             p.setStartDate(start);
             p.setEndDate(end);
             p.setGiftDescription(gift);
-            p.setMinAmount(minAmount); // Cập nhật mới
-            p.setDiscountPercent(discountPercent); // Cập nhật mới
+            p.setMinAmount(minAmount); 
+            p.setDiscountPercent(discountPercent); 
             
-            // Lưu EmployeeId (MaNV)
             p.setEmployeeId(emp.getEmployeeId());
 
             promotionDAO.addPromotion(p);
@@ -143,7 +139,7 @@ public class OrderServlet extends HttpServlet {
         Employee emp = (Employee) request.getSession().getAttribute("account");
         if (emp == null || !"Admin".equals(emp.getRole())) {
             response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
-            return; // Dừng ngay, không chạy lệnh xóa
+            return; 
         }
 
         try {
@@ -158,7 +154,7 @@ public class OrderServlet extends HttpServlet {
     private void updatePromotion(HttpServletRequest request, HttpServletResponse response) throws IOException {
         // CHẶN QUYỀN: Chỉ Admin mới được phép sửa
         Employee emp = (Employee) request.getSession().getAttribute("account");
-        if (emp == null || !"Admin".equals(emp.getRole())) { // Chỉnh lại in hoa cho đồng bộ với phía trên
+        if (emp == null || !"Admin".equals(emp.getRole())) { 
             response.sendRedirect(request.getContextPath() + "/admin/orders?action=promotions");
             return;
         }
@@ -174,8 +170,6 @@ public class OrderServlet extends HttpServlet {
             Date end = Date.valueOf(request.getParameter("endDate"));
             String gift = request.getParameter("giftDescription");
             boolean active = "1".equals(request.getParameter("active")); // 1 là đang chạy, 0 là dừng
-
-            // LẤY THÊM 2 CỘT ĐIỀU KIỆN MỚI
             String minAmountStr = request.getParameter("minAmount");
             String discountPercentStr = request.getParameter("discountPercent");
             
@@ -191,11 +185,9 @@ public class OrderServlet extends HttpServlet {
             p.setEndDate(end);
             p.setGiftDescription(gift);
             p.setActive(active);
-            p.setMinAmount(minAmount); // Cập nhật mới
-            p.setDiscountPercent(discountPercent); // Cập nhật mới
-            p.setEmployeeId(emp.getEmployeeId()); // Cập nhật người sửa cuối cùng
-
-            // Gọi DAO để update
+            p.setMinAmount(minAmount); 
+            p.setDiscountPercent(discountPercent); 
+            p.setEmployeeId(emp.getEmployeeId()); 
             promotionDAO.updatePromotion(p);
             
             response.sendRedirect("orders?action=promotions");
@@ -216,8 +208,6 @@ public class OrderServlet extends HttpServlet {
         // CẬP NHẬT: Trả về danh sách Khuyến mãi thay vì chỉ 1 chuỗi
         // Nếu level null (khách chưa đăng ký), hệ thống vẫn lấy các chương trình dành cho "Tất cả"
         List<Promotion> promos = promotionDAO.getAvailablePromotions(level != null ? level : "Tất cả");
-
-        // Đổi thành Map<String, Object> để chứa danh sách object thay vì chỉ string
         java.util.Map<String, Object> data = new java.util.HashMap<>();
         data.put("custName", name != null ? name : "");
         data.put("rank", level != null ? level : "");
@@ -295,9 +285,8 @@ public class OrderServlet extends HttpServlet {
         
         String customerName = request.getParameter("customerName");
 
-        String paymentMethodRaw = request.getParameter("paymentMethod"); // Lấy "Cash" hoặc "Transfer"
+        String paymentMethodRaw = request.getParameter("paymentMethod"); 
     
-        // MỚI: Chuyển đổi giá trị sang tiếng Việt để lưu vào Database
         String paymentMethodVN = "Tiền mặt"; 
         if ("Transfer".equals(paymentMethodRaw)) {
             paymentMethodVN = "Chuyển khoản";
@@ -377,7 +366,6 @@ public class OrderServlet extends HttpServlet {
         com.itextpdf.text.Rectangle pageSize = new com.itextpdf.text.Rectangle(226, 800);
         com.itextpdf.text.Document document = new com.itextpdf.text.Document(pageSize, 10, 10, 10, 10);
         
-        // --- KHAI BÁO ĐƯỜNG KẺ NÉT ĐỨT TỰ ĐỘNG ---
         com.itextpdf.text.pdf.draw.DottedLineSeparator dottedline = new com.itextpdf.text.pdf.draw.DottedLineSeparator();
         dottedline.setLineWidth(1f);
         dottedline.setGap(2f);
@@ -394,7 +382,6 @@ public class OrderServlet extends HttpServlet {
                 // Ép dùng IDENTITY_H và EMBEDDED = true
                 bf = com.itextpdf.text.pdf.BaseFont.createFont(fontPath, com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
             } catch (Exception e) {
-                // Nếu vẫn lỗi đường dẫn, dùng font mặc định của hệ thống (Windows)
                 bf = com.itextpdf.text.pdf.BaseFont.createFont("C:\\Windows\\Fonts\\arial.ttf", com.itextpdf.text.pdf.BaseFont.IDENTITY_H, com.itextpdf.text.pdf.BaseFont.EMBEDDED);
             }
 
@@ -403,7 +390,7 @@ public class OrderServlet extends HttpServlet {
             com.itextpdf.text.Font fontNormal = new com.itextpdf.text.Font(bf, 8, com.itextpdf.text.Font.NORMAL);
             com.itextpdf.text.Font fontItalic = new com.itextpdf.text.Font(bf, 7, com.itextpdf.text.Font.ITALIC);
 
-            // --- VẼ NỘI DUNG (Sử dụng Paragraph có Leading để tránh dính chữ) ---
+            // --- VẼ NỘI DUNG 
             com.itextpdf.text.Paragraph pName = new com.itextpdf.text.Paragraph("NHÀ THUỐC VƯƠNG HƯƠNG", fontTitle);
             pName.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
             document.add(pName);
@@ -413,7 +400,6 @@ public class OrderServlet extends HttpServlet {
             pAddr.setLeading(10);
             document.add(pAddr);
 
-            //document.add(new com.itextpdf.text.Paragraph("\nHÓA ĐƠN BÁN LẺ", fontBold));
             com.itextpdf.text.Paragraph title = new com.itextpdf.text.Paragraph("\nHÓA ĐƠN BÁN LẺ", fontBold);
             title.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
             title.setSpacingAfter(5);

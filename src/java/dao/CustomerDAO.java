@@ -11,7 +11,6 @@ import dao.DB;
 
 public class CustomerDAO {
 
-    // 1. Lấy danh sách khách hàng (Ẩn khách lẻ KH000 và sắp xếp)
     public List<Customer> getAll() {
         List<Customer> list = new ArrayList<>();
         String sql = "SELECT * FROM khachhang WHERE MaKH != 'KH000' ORDER BY MaKH ASC";
@@ -37,9 +36,8 @@ public class CustomerDAO {
         return list;
     }
 
-    // 2. TỰ ĐỘNG CẬP NHẬT HẠNG (Sử dụng BigDecimal)
     public void autoCheckAndUpdateRank(Connection conn, String maKH, BigDecimal amount) {
-        // 1. Kiểm tra nếu là Khách lẻ (KH000) thì không tích điểm, thoát hàm ngay
+        // 1. Kiểm tra nếu là Khách lẻ (KH000) thì không tích điểm
         if (maKH == null || "KH000".equals(maKH)) return; 
 
         int currentYear = LocalDate.now().getYear();
@@ -47,7 +45,6 @@ public class CustomerDAO {
         String sqlUpdate = "UPDATE khachhang SET TongChiTieu = TongChiTieu + ?, "
                          + "DiemXepHang = ?, HangThanhVien = ?, NamCapNhat = ? WHERE MaKH = ?";
 
-        // KHÔNG dùng try-with-resources cho Connection ở đây vì Connection do bên ngoài truyền vào
         try {
             // A. Lấy dữ liệu điểm hiện tại của khách hàng
             try (PreparedStatement psSel = conn.prepareStatement(sqlSelect)) {
@@ -76,10 +73,10 @@ public class CustomerDAO {
 
                         // D. Thực hiện cập nhật vào Database
                         try (PreparedStatement psUp = conn.prepareStatement(sqlUpdate)) {
-                            psUp.setBigDecimal(1, amount);       // Cộng thêm vào TongChiTieu
-                            psUp.setBigDecimal(2, newYearPoints); // Cập nhật DiemXepHang mới
-                            psUp.setString(3, newRank);           // Cập nhật hạng mới
-                            psUp.setInt(4, currentYear);          // Cập nhật năm vừa tích điểm
+                            psUp.setBigDecimal(1, amount);       
+                            psUp.setBigDecimal(2, newYearPoints); 
+                            psUp.setString(3, newRank);           
+                            psUp.setInt(4, currentYear);          
                             psUp.setString(5, maKH);
                             psUp.executeUpdate();
                         }
@@ -93,7 +90,6 @@ public class CustomerDAO {
     }
     
 
-    // 3. Tự động sinh mã KH (Giữ nguyên logic String)
     public String generateNewMaKH() {
         String sql = "SELECT MaKH FROM khachhang WHERE MaKH LIKE 'KH%' AND MaKH != 'KH000' "
                    + "ORDER BY CAST(SUBSTRING(MaKH, 3) AS UNSIGNED) DESC LIMIT 1";
@@ -112,7 +108,6 @@ public class CustomerDAO {
         return "KH001"; 
     }
 
-    // 4. Tìm kiếm khách hàng qua SĐT
     public String getMaKHByPhone(String phone) {
         String sql = "SELECT MaKH FROM khachhang WHERE SoDienThoai = ?";
         try (Connection conn = DB.getConnection();
@@ -159,7 +154,6 @@ public class CustomerDAO {
         return level;
     }
 
-    // 5. Thêm/Sửa/Xóa (Cập nhật setBigDecimal cho các giá trị khởi tạo)
     public boolean insertCustomer(String customerId, String fullName, String phone) {
         String sql = "INSERT INTO khachhang (MaKH, HoTen, SoDienThoai, HangThanhVien, NamCapNhat, TongChiTieu, DiemXepHang) "
                    + "VALUES (?, ?, ?, 'Đồng', ?, 0, 0)";
@@ -169,7 +163,6 @@ public class CustomerDAO {
             ps.setString(2, fullName);
             ps.setString(3, phone);
             ps.setInt(4, LocalDate.now().getYear());
-            // Lưu ý: SQL trên dùng giá trị cứng 0 cho tiền, MySQL tự hiểu là 0.00
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); }
         return false;
@@ -187,7 +180,6 @@ public class CustomerDAO {
         return false;
     }
 
-    // Xóa an toàn: Chuyển dữ liệu tiền tệ (BigDecimal) về KH000 trước khi xóa
     public boolean delete(String id) {
         if (id == null || "KH000".equals(id)) return false;
 
@@ -211,7 +203,7 @@ public class CustomerDAO {
             }
 
             try (PreparedStatement ps = conn.prepareStatement(sqlAddMoney)) {
-                ps.setBigDecimal(1, moneyToMove); // Dùng setBigDecimal
+                ps.setBigDecimal(1, moneyToMove); 
                 ps.executeUpdate();
             }
 
@@ -237,10 +229,8 @@ public class CustomerDAO {
         }
     }
     
-    // Tìm kiếm khách hàng theo SĐT hoặc Họ tên
     public List<Customer> searchCustomer(String keyword) {
         List<Customer> list = new ArrayList<>();
-        // Tìm kiếm gần đúng theo tên hoặc chính xác theo số điện thoại
         String sql = "SELECT * FROM khachhang WHERE (HoTen LIKE ? OR SoDienThoai = ?) AND MaKH != 'KH000' ORDER BY MaKH ASC";
         try (Connection conn = DB.getConnection(); 
              PreparedStatement ps = conn.prepareStatement(sql)) {

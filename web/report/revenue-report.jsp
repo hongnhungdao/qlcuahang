@@ -23,19 +23,15 @@
             vertical-align: middle;
         }
         
-        /* Ẩn Header nhà thuốc trên web */
         #pdf-header-info { display: none; }
         
-        /* Class để ẩn các thành phần khi xuất PDF */
         .no-export { display: none !important; }
 
-        /* Chống cắt hàng khi sang trang PDF */
         table tr { 
             page-break-inside: avoid !important; 
             break-inside: avoid !important;
         }
 
-        /* Tối ưu hiển thị bảng */
         .table-responsive {
             page-break-before: auto !important;
         }
@@ -292,16 +288,16 @@
         datasets: [{
             data: data,
             backgroundColor: [
-                '#DE5234', // Đỏ cam (giống màu "Xe máy")
-                '#36B1F9', // Xanh dương sáng (giống màu "Xe đạp")
-                '#FBC13A', // Vàng (giống màu "Đi bộ")
-                '#08C463', // Xanh lá (giống màu "Phương tiện khác")
-                '#9B59B6', // Tím đậm
-                '#F39C12', // Cam sáng
-                '#1ABC9C', // Xanh ngọc lục bảo
-                '#E84393', // Hồng đậm
-                '#34495E', // Xanh Navy
-                '#D35400'  // Cam cháy
+                '#DE5234', 
+                '#36B1F9', 
+                '#FBC13A', 
+                '#08C463', 
+                '#9B59B6', 
+                '#F39C12', 
+                '#1ABC9C', 
+                '#E84393', 
+                '#34495E', 
+                '#D35400' 
             ],
             hoverOffset: 20, 
             borderWidth: 2,
@@ -330,7 +326,6 @@
     }
 });
         } else {
-            // --- LOGIC CŨ: VẼ BIỂU ĐỒ CỘT DOANH THU (Giữ nguyên) ---
             const dataRevenue = [${dataJan}, ${dataFeb}, ${dataMar}, ${dataApr}, ${dataMay}, ${dataJun}, 
                                  ${dataJul}, ${dataAug}, ${dataSep}, ${dataOct}, ${dataNov}, ${dataDec}];
 
@@ -387,7 +382,6 @@
         }
     });
 
-    // Hàm Toggle (Giữ nguyên logic của Nhung KaKa)
     function toggleChart() {
         const chartDiv = document.getElementById('chartContainer');
         const tableDiv = document.getElementById('tableContainer');

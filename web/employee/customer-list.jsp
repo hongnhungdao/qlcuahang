@@ -212,38 +212,37 @@
             document.getElementById('fName').value = name;
             document.getElementById('fPhone').value = phone;
             document.getElementById('formAction').value = "update";
-            //document.getElementById('addInfo').style.display = "none";
             
             var myModal = new bootstrap.Modal(document.getElementById('modalEdit'));
             myModal.show();
         }
         // kiểm tra số điện thoại
-function checkDuplicatePhone() {
-    const phone = document.getElementById('fPhone').value;
-    const errorDiv = document.getElementById('phoneError');
-    const submitBtn = document.getElementById('btnSaveCustomer'); // Tìm đúng ID nút
-    const action = document.getElementById('formAction').value;
+    function checkDuplicatePhone() {
+        const phone = document.getElementById('fPhone').value;
+        const errorDiv = document.getElementById('phoneError');
+        const submitBtn = document.getElementById('btnSaveCustomer'); // Tìm đúng ID nút
+        const action = document.getElementById('formAction').value;
 
-    if (action === 'add' && phone.length >= 10) {
-        fetch(`${pageContext.request.contextPath}/admin/customers?action=checkPhone&phone=${phone}`)
-            .then(response => response.text())
-            .then(isExists => {
-                if (isExists.trim() === "true") {
-                    errorDiv.style.display = 'block';
-                    errorDiv.innerText = "⚠️ Số điện thoại này đã tồn tại!";
-                    submitBtn.disabled = true; // KHÓA NÚT
-                    submitBtn.classList.replace('btn-primary', 'btn-danger'); // Đổi màu cảnh báo
-                } else {
-                    errorDiv.style.display = 'none';
-                    submitBtn.disabled = false; // MỞ NÚT
-                    submitBtn.classList.replace('btn-danger', 'btn-primary');
-                }
-            });
-    } else {
-        errorDiv.style.display = 'none';
-        submitBtn.disabled = false;
+        if (action === 'add' && phone.length >= 10) {
+            fetch(`${pageContext.request.contextPath}/admin/customers?action=checkPhone&phone=${phone}`)
+                .then(response => response.text())
+                .then(isExists => {
+                    if (isExists.trim() === "true") {
+                        errorDiv.style.display = 'block';
+                        errorDiv.innerText = "⚠️ Số điện thoại này đã tồn tại!";
+                        submitBtn.disabled = true; // KHÓA NÚT
+                        submitBtn.classList.replace('btn-primary', 'btn-danger'); // Đổi màu cảnh báo
+                    } else {
+                        errorDiv.style.display = 'none';
+                        submitBtn.disabled = false; // MỞ NÚT
+                        submitBtn.classList.replace('btn-danger', 'btn-primary');
+                    }
+                });
+        } else {
+            errorDiv.style.display = 'none';
+            submitBtn.disabled = false;
+        }
     }
-}
         
     </script>
 </body>

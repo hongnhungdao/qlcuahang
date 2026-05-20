@@ -57,7 +57,6 @@ public class ReportDAO {
         return list;
     }    
     
-    // --- CHỨC NĂNG 2: THỐNG KÊ THUỐC SẮP HẾT HẠN ---
    // --- CHỨC NĂNG 2: THỐNG KÊ THUỐC SẮP HẾT HẠN ---
     public List<ExpiredReport> getExpiredData(String filterStatus) {
         List<ExpiredReport> list = new ArrayList<>();
@@ -76,7 +75,6 @@ public class ReportDAO {
         } else if ("dahethan".equals(filterStatus)) {
             sql += " AND DATEDIFF(lt.HSD, CURDATE()) <= 0 ";
         } 
-        // Bỏ đi giới hạn 180 ngày ở mệnh đề else để trạng thái "Tất cả" hiện ĐẦY ĐỦ các lô tồn kho
 
         sql += " ORDER BY lt.HSD ASC";
 
@@ -193,39 +191,38 @@ public class ReportDAO {
     } catch (Exception e) { e.printStackTrace(); }
     return reportData;
   }  
-  
-// Sửa lại hàm này trong file ReportDAO.java
-public List<ProductRevenue> getTop10Products(String startDate, String endDate) {
-    List<ProductRevenue> list = new ArrayList<>();
-    
-    // XÓA "TOP 10" ở đầu và THÊM "LIMIT 10" ở cuối câu SQL
-    String sql = "SELECT t.MaThuoc, t.TenThuoc, SUM(ct.ThanhTien) as DoanhThu " +
-                 "FROM chitiethoadon ct " +
-                 "JOIN thuoc t ON ct.MaThuoc = t.MaThuoc " +
-                 "JOIN hoadon h ON ct.MaHD = h.MaHD " +
-                 "WHERE h.NgayBan BETWEEN ? AND ? " +
-                 "GROUP BY t.MaThuoc, t.TenThuoc " +
-                 "ORDER BY DoanhThu DESC LIMIT 10"; // Chuẩn MySQL là LIMIT ở đây
 
-    try (Connection conn = DB.getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql)) {
-        
-        // Nhớ cộng thêm giờ để lấy đủ dữ liệu trong ngày
-        ps.setString(1, startDate + " 00:00:00");
-        ps.setString(2, endDate + " 23:59:59");
-        
-        ResultSet rs = ps.executeQuery();
-        while (rs.next()) {
-            ProductRevenue p = new ProductRevenue();
-            p.setProductId(rs.getString("MaThuoc"));
-            p.setProductName(rs.getString("TenThuoc"));
-            p.setTotalRevenue(rs.getBigDecimal("DoanhThu"));
-            list.add(p);
+    public List<ProductRevenue> getTop10Products(String startDate, String endDate) {
+        List<ProductRevenue> list = new ArrayList<>();
+
+        // XÓA "TOP 10" ở đầu và THÊM "LIMIT 10" ở cuối câu SQL
+        String sql = "SELECT t.MaThuoc, t.TenThuoc, SUM(ct.ThanhTien) as DoanhThu " +
+                     "FROM chitiethoadon ct " +
+                     "JOIN thuoc t ON ct.MaThuoc = t.MaThuoc " +
+                     "JOIN hoadon h ON ct.MaHD = h.MaHD " +
+                     "WHERE h.NgayBan BETWEEN ? AND ? " +
+                     "GROUP BY t.MaThuoc, t.TenThuoc " +
+                     "ORDER BY DoanhThu DESC LIMIT 10"; // Chuẩn MySQL là LIMIT ở đây
+
+        try (Connection conn = DB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            // Nhớ cộng thêm giờ để lấy đủ dữ liệu trong ngày
+            ps.setString(1, startDate + " 00:00:00");
+            ps.setString(2, endDate + " 23:59:59");
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                ProductRevenue p = new ProductRevenue();
+                p.setProductId(rs.getString("MaThuoc"));
+                p.setProductName(rs.getString("TenThuoc"));
+                p.setTotalRevenue(rs.getBigDecimal("DoanhThu"));
+                list.add(p);
+            }
+        } catch (Exception e) { 
+            e.printStackTrace(); 
         }
-    } catch (Exception e) { 
-        e.printStackTrace(); 
+        return list;
     }
-    return list;
-}
-  
+
 }

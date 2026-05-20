@@ -15,10 +15,8 @@
 
         body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         
-        /* Header đơn giản giống Lịch sử đơn hàng */
         .page-header { background: #fff; padding: 25px 0; border-bottom: 1px solid #e3e6f0; margin-bottom: 30px; }
         
-        /* Thẻ thống kê tối giản */
         .stat-card-simple {
             background: white;
             border-radius: 10px;
@@ -31,7 +29,6 @@
         .stat-label { font-size: 0.7rem; font-weight: 700; color: var(--primary-color); text-transform: uppercase; margin-bottom: 5px; }
         .stat-value { font-size: 1.25rem; font-weight: 700; color: #5a5c69; }
 
-        /* Bộ lọc Filter Section */
         .filter-box {
             background: white;
             border-radius: 10px;
@@ -40,7 +37,6 @@
             border: 1px solid #e3e6f0;
         }
 
-        /* Giữ nguyên cấu trúc Bảng & Tìm kiếm nhanh */
         .table-card {
             background: white;
             border-radius: 10px;
@@ -183,7 +179,6 @@
         });
     });
 
-    // HÀM BỔ SUNG: Mở cửa sổ in phiếu
     function printImport(id) {
         // Sử dụng đường dẫn tương đối và kiểm tra kỹ tham số action
         var url = 'ProviderServlet?action=printImportHTML&id=' + id;

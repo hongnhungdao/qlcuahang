@@ -45,7 +45,6 @@
             width: 100% !important;
             table-layout: auto;
         }
-        /* Ép font cho PDF không lỗi dấu */
         #inventory-content { font-family: Arial, sans-serif !important; }
     </style>
 </head>

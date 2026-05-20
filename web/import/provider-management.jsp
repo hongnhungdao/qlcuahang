@@ -9,14 +9,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <style>
-    /* Tổng thể trang */
     body { 
         background-color: #f0f2f5; 
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
         color: #333;
     }
 
-    /* Container chính */
     .main-container { 
         margin-top: 30px; 
         margin-bottom: 50px; 
@@ -26,27 +24,24 @@
         box-shadow: 0 5px 25px rgba(0,0,0,0.08); 
     }
 
-    /* Cấu hình bảng để thẳng hàng tuyệt đối */
     .table-responsive {
         border-radius: 10px;
-        overflow: hidden; /* Bo góc cho bảng */
+        overflow: hidden; 
         border: 1px solid #dee2e6;
     }
 
     .table { 
-        table-layout: fixed; /* Cố định chiều rộng các cột */
+        table-layout: fixed; 
         width: 100%; 
         margin-bottom: 0;
         border-collapse: collapse;
     }
-
-    /* Hàng tiêu đề */
     .table thead tr { 
-        background-color: #CFE2FF !important; /* Màu xanh nhạt theo yêu cầu */
+        background-color: #CFE2FF !important; 
     }
 
     .table thead th { 
-        color: #084298; /* Chữ xanh đậm để nổi bật trên nền nhạt */
+        color: #084298; 
         padding: 15px 10px; 
         border-bottom: 2px solid #b6d4fe !important;
         border-right: 1px solid #dee2e6;
@@ -61,26 +56,23 @@
         border-right: none;
     }
 
-    /* Nội dung bảng */
     .table tbody td { 
         padding: 12px 10px; 
         vertical-align: middle; 
         border-right: 1px solid #dee2e6;
         border-bottom: 1px solid #dee2e6;
-        word-wrap: break-word; /* Chống tràn chữ khi tên NCC quá dài */
+        word-wrap: break-word; 
     }
 
     .table tbody td:last-child {
         border-right: none;
     }
 
-    /* Hiệu ứng dòng */
     .table-hover tbody tr:hover { 
         background-color: #f8faff; 
         transition: background-color 0.2s ease;
     }
 
-    /* Nút bấm và các thành phần khác */
     .btn-action { width: 32px; height: 32px; padding: 0; line-height: 32px; border-radius: 8px; }
     
     .search-box { 
@@ -103,7 +95,6 @@
         padding: 5px 10px;
     }
 
-    /* Modal tinh chỉnh */
     .modal-content { border-radius: 15px; border: none; overflow: hidden; }
     .modal-header { border-bottom: none; }
     .modal-footer { border-top: 1px solid #eee; background-color: #f8f9fa; }
@@ -297,7 +288,7 @@
             const idField = document.getElementById('fieldId');
             idField.value = id;
             idField.readOnly = true; // Khóa không cho sửa
-            idField.style.backgroundColor = "#e9ecef"; // Đổi màu nền xám nhẹ (giống giao diện Bootstrap readonly)
+            idField.style.backgroundColor = "#e9ecef"; 
             document.getElementById('fieldName').value = name;
             document.getElementById('fieldAddress').value = address;
             document.getElementById('fieldPhone').value = phone;

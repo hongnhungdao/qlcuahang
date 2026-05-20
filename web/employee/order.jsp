@@ -17,21 +17,18 @@
         .unit-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; background: #e7f1ff; color: #0d6efd; font-weight: 600; text-transform: uppercase; }
         .total-label { font-size: 1.8rem; color: #dc3545; font-weight: 800; }
         .promo-alert { border: 2px dashed #198754; background-color: #f0fff4; }
-        
-        /* Hạ thấp lớp hiển thị của cột thanh toán để menu Header hiện lên trên */
-    .sticky-top {
-        z-index: 1010 !important; /* Thấp hơn z-index của Navbar Bootstrap (thường là 1030) */
-    }
 
-    /* Đảm bảo Menu chính và các Dropdown luôn nằm trên cùng */
-    header, .navbar, .dropdown-menu {
-        z-index: 1050 !important;
-    }
+        .sticky-top {
+            z-index: 1010 !important; 
+        }
 
-    /* Fix lỗi ô Select2 thuốc cũng bị đè (nếu có) */
-    .select2-container {
-        z-index: 1040 !important;
-    }
+        header, .navbar, .dropdown-menu {
+            z-index: 1050 !important;
+        }
+
+        .select2-container {
+            z-index: 1040 !important;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -163,7 +160,7 @@
 
 <script>
     let cart = [];
-    let currentPromos = []; // MỚI: Biến lưu danh sách KM lấy từ Server
+    let currentPromos = []; 
 
     $(document).ready(function() {
         $('#selProduct').select2();
@@ -209,7 +206,7 @@
 
     function renderCart() {
         let html = '';
-        let subtotal = 0; // Tính tổng tiền gốc
+        let subtotal = 0;
         const formatter = new Intl.NumberFormat('vi-VN');
 
         cart.forEach((item, idx) => {
@@ -245,7 +242,7 @@
         $('#tblCart tbody').html(html);
         $('#cartData').val(JSON.stringify(cart)); // Cập nhật giỏ hàng gửi lên
         
-        // MỚI: Mỗi khi giỏ hàng thay đổi (thêm/xóa/sửa lượng), kiểm tra lại ĐK Khuyến mãi
+        // Mỗi khi giỏ hàng thay đổi (thêm/xóa/sửa lượng), kiểm tra lại ĐK Khuyến mãi
         checkPromoConditions(subtotal); 
     }
 
@@ -259,7 +256,6 @@
         renderCart();
     }
 
-    // MỚI: Gọi AJAX lấy thông tin khách và danh sách KM
     function findCustomerName() {
         const phone = $("#customerPhone").val().trim();
         if (phone.length === 10) {
@@ -268,17 +264,16 @@
                 function(data) {
                     if (data && data.custName) {
                         $("#customerName").val(data.custName);
-                        currentPromos = data.promos || []; // Hứng danh sách
-                        checkPromoConditions(); // Lọc dựa trên tổng tiền giỏ hàng
+                        currentPromos = data.promos || []; 
+                        checkPromoConditions(); 
                     }
                 }, "json");
         } else {
-            currentPromos = []; // Xóa danh sách nếu chưa đủ số ĐT
+            currentPromos = []; 
             checkPromoConditions();
         }
     }
 
-    // MỚI: Hàm kiểm tra xem đơn hàng đủ điều kiện KM nào
     function checkPromoConditions(currentSubtotal) {
         if (typeof currentSubtotal === 'undefined') {
             currentSubtotal = 0;
@@ -286,7 +281,7 @@
         }
         
         let select = $("#promoSelect");
-        let currentSelected = select.val(); // Lưu lại lựa chọn hiện tại
+        let currentSelected = select.val(); 
         
         select.html('<option value="">-- Chọn ưu đãi --</option>');
         let found = false;
@@ -318,7 +313,6 @@
         selectGift(currentSubtotal); // Tiến hành áp dụng giảm giá & cập nhật UI
     }
 
-    // MỚI: Hàm xử lý khi chọn KM
     function selectGift(currentSubtotal) {
         if (typeof currentSubtotal === 'undefined') {
             currentSubtotal = 0;
@@ -346,9 +340,9 @@
         }
 
         $('#spTotal').html(displayHtml);
-        $('#totalAmount').val(finalTotal); // Gửi tổng tiền cuối cùng về DB
+        $('#totalAmount').val(finalTotal); 
         
-        toggleQR(); // Cập nhật lại mã VietQR với số tiền đã giảm
+        toggleQR(); 
     }
 
     function toggleQR() {

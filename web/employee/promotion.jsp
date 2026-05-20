@@ -17,7 +17,7 @@
         .filter-section { background: white; border-radius: 12px; border: none; }
         .table-container { background: white; border-radius: 12px; border: none; overflow: hidden; }
         
-        /* Badge Colors chuẩn Tiếng Việt */
+     
         .badge-vang { background-color: #ffc107 !important; color: #000 !important; }
         .badge-bac { background-color: #adb5bd !important; color: #fff !important; }
         .badge-dong { background-color: #cd7f32 !important; color: #fff !important; }

@@ -33,28 +33,22 @@
         .badge-warning-custom { background-color: #fff9db !important; color: #f59f00 !important; border: 1px solid #ffe066; }
         .badge-info-custom { background-color: #e7f5ff !important; color: #1971c2 !important; border: 1px solid #a5d8ff; }
         
-        /* CSS ẨN CÁC THÀNH PHẦN KHI XUẤT PDF */
-        #pdf-header-info { display: none; } /* Mặc định ẩn trên web */
+        #pdf-header-info { display: none; } 
         
-        /* Lớp dùng để ẩn nhanh các nút khi xuất file */
         .no-export { display: none !important; }
     
-        /* Chống cắt hàng bảng khi qua trang PDF */
         table tr {
             page-break-inside: avoid !important;
             break-inside: avoid !important;
         }
 
-        /* Đảm bảo bảng hiển thị đủ chiều ngang trong A4 */
         table {
             width: 100% !important;
             table-layout: auto;
         }
 
-        /* Header ẩn trên web, chỉ dùng để clone vào PDF */
         #pdf-header-info { display: none; }
 
-        /* Lớp bổ trợ để ẩn nhanh các nút khi xuất */
         .no-export { display: none !important; }
     </style>
 </head>
@@ -203,7 +197,7 @@
 
         // 4. Cấu hình xuất file PDF
         const opt = {
-            margin: [15, 10, 15, 10], // Lề trên, trái, dưới, phải (mm)
+            margin: [15, 10, 15, 10], 
             filename: 'Bao_Cao_Thuoc_Sap_Het_Han_Vuong_Huong.pdf',
             image: { type: 'jpeg', quality: 0.98 },
             html2canvas: { 
@@ -212,15 +206,14 @@
                 logging: false,
                 letterRendering: true
             },
-            // Cấu hình quan trọng để chống cắt hàng
+            // Cấu hình chống cắt hàng
             pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
-        // 5. Chạy lệnh xuất từ bản sao (clonedElement) thay vì originalElement
+        // 5. Chạy lệnh xuất từ bản sao 
         html2pdf().set(opt).from(clonedElement).save().then(() => {
             console.log("Xuất báo cáo hết hạn thành công!");
-            // Không cần dọn dẹp giao diện thật vì chúng ta không hề động vào nó
         });
     }
     </script>

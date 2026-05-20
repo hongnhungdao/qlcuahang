@@ -26,8 +26,7 @@ public class EmployeeServlet extends HttpServlet {
             request.setAttribute("listE", list);
             request.getRequestDispatcher("admin/admin-employee.jsp").forward(request, response);
         } 
-        
-        // --- MỚI: 2. Xử lý Tìm kiếm nhân viên ---
+        // Tìm kiếm
         else if (action.equals("search")) {
             String txtSearch = request.getParameter("txtSearch"); // Lấy từ khóa từ thanh search
             List<Employee> list = dao.searchEmployee(txtSearch); // Gọi hàm search từ DAO
@@ -37,7 +36,7 @@ public class EmployeeServlet extends HttpServlet {
             request.getRequestDispatcher("admin/admin-employee.jsp").forward(request, response);
         }
 
-        // 3. Mở trang Đăng ký (Thêm mới)
+        // 3. Mở trang Đăng ký 
         else if (action.equals("add")) {
             String nextID = dao.getNextEmployeeID();
             request.setAttribute("nextID", nextID);
@@ -71,7 +70,6 @@ public class EmployeeServlet extends HttpServlet {
             String id = request.getParameter("id");
             dao.deleteEmployee(id);
             
-            // Nên dùng cách này để hiện thông báo xóa thành công
             request.setAttribute("mess", "Đã xóa nhân viên mã: " + id);
             List<Employee> list = dao.getAllEmployee();
             request.setAttribute("listE", list);
@@ -89,23 +87,17 @@ public class EmployeeServlet extends HttpServlet {
 
         // 7. Xử lý Cập nhật thông tin cơ bản
         else if (action.equals("update")) {        
-            // Lấy đúng name="employeeId" từ JSP
             String id = request.getParameter("employeeId"); 
             String name = request.getParameter("fullname");
             String phone = request.getParameter("phone");
             String user = request.getParameter("username"); 
             String role = request.getParameter("role");
 
-            // Kiểm tra log console để debug (nếu ra null là do sai tên input ở JSP)
             System.out.println("ID nhận được: " + id);
-
-            // Gọi DAO cập nhật vào CSDL
             dao.updateEmployee(id, name, phone, user, role);
 
-            // Gửi thông báo kèm mã ID
             request.setAttribute("mess", "Cập nhật thành công nhân viên mã: " + id);
             
-            // Load lại danh sách và forward về trang quản lý
             List<Employee> list = dao.getAllEmployee();
             request.setAttribute("listE", list);
             request.getRequestDispatcher("admin/admin-employee.jsp").forward(request, response);

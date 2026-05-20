@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 public class PromotionDAO {
 
-    // 1. Lấy danh sách tất cả khuyến mãi (Đã fix lỗi Collation)
+    // 1. Lấy danh sách tất cả khuyến mãi 
     public List<Promotion> getAllPromotions() {
         List<Promotion> list = new ArrayList<>();
         String sql = "SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
@@ -31,7 +31,6 @@ public class PromotionDAO {
                 p.setMinAmount(rs.getBigDecimal("SoTienToiThieu"));
                 p.setDiscountPercent(rs.getInt("PhanTramGiam"));
                 
-                // Lấy tên nhân viên
                 String tenNV = rs.getString("TenNhanVien");
                 p.setEmployeeName(tenNV != null ? tenNV : "Admin/Không rõ"); 
                 
@@ -93,7 +92,7 @@ public class PromotionDAO {
         return list;
     }
 
-    // 5. Tìm kiếm khuyến mãi (Đã fix lỗi Collation)
+    // 5. Tìm kiếm khuyến mãi 
     public List<Promotion> searchPromotions(String name, String level) {
         List<Promotion> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
@@ -140,7 +139,7 @@ public class PromotionDAO {
         return list;
     }
 
-    // 6. Lọc khuyến mãi theo ngày (Đã fix lỗi Collation)
+    // 6. Lọc khuyến mãi theo ngày 
     public List<Promotion> getPromotionsByDate(String startDate, String endDate) {
         List<Promotion> list = new ArrayList<>();
         String sql = "SELECT km.*, nv.HoTen AS TenNhanVien FROM khuyenmai km "
@@ -216,7 +215,6 @@ public class PromotionDAO {
             sql.append(" AND km.TenChuongTrinh LIKE ? ");
         }
         
-        // ĐÃ SỬA: Logic lọc giao thời gian chuẩn xác
         if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
             sql.append(" AND km.NgayBatDau <= ? AND km.NgayKetThuc >= ? ");
         }
@@ -230,7 +228,6 @@ public class PromotionDAO {
                 ps.setString(paramIndex++, "%" + searchName.trim() + "%");
             }
             
-            // ĐÃ SỬA: Truyền ngược endDate trước, startDate sau cho đúng công thức
             if (startDate != null && !startDate.trim().isEmpty() && endDate != null && !endDate.trim().isEmpty()) {
                 ps.setDate(paramIndex++, java.sql.Date.valueOf(endDate));
                 ps.setDate(paramIndex++, java.sql.Date.valueOf(startDate));

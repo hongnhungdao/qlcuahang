@@ -13,15 +13,14 @@
         .info-label { font-size: 0.85rem; color: #6c757d; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; display: block; }
         .product-option { display: none; } 
 
-        /* PHẦN XỬ LÝ Ô ĐƠN VỊ: Ẩn dấu mũi tên v nhưng giữ nguyên thẻ select */
         .no-arrow-select {
-            background-image: none !important; /* Xóa mũi tên Bootstrap */
+            background-image: none !important; 
             padding-right: 0.75rem !important;
-            appearance: none; /* Xóa mũi tên mặc định trình duyệt */
+            appearance: none;
             -webkit-appearance: none;
             -moz-appearance: none;
-            pointer-events: none; /* Khóa không cho người dùng bấm vào */
-            background-color: #f8f9fa !important; /* Màu xám nhẹ giống readonly */
+            pointer-events: none;
+            background-color: #f8f9fa !important; 
         }
     </style>
 </head>
@@ -220,12 +219,8 @@
             const importPrice = parseFloat(document.getElementById("importPrice").value) || 0;
             let profitPercent = parseFloat(opt.getAttribute("data-profit"));
             if (isNaN(profitPercent) || profitPercent <= 0) profitPercent = 15; 
-
-            // Tính giá bán ban đầu dựa trên % lợi nhuận
             let salePriceLarge = importPrice * (1 + profitPercent / 100);
 
-            // --- LOGIC MỚI: LÀM TRÒN LÊN HÀNG NGHÌN ---
-            // Chia 1000, làm tròn lên bằng Math.ceil, rồi nhân lại với 1000
             let roundedSalePrice = Math.ceil(salePriceLarge / 1000) * 1000;
 
             // Hiển thị giá đã làm tròn ra màn hình
@@ -254,7 +249,6 @@
         const selectedOpt = productSel.options[productSel.selectedIndex];
         const unitSel = document.getElementById("unitSelect");
         
-        /* GIỮ NGUYÊN CÁCH LẤY DỮ LIỆU CỦA BẠN */
         let unitText = unitSel.options[unitSel.selectedIndex].text;
 
         importItems.push({

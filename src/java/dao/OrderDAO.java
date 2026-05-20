@@ -87,7 +87,7 @@ public class OrderDAO {
             }
             CustomerDAO custDAO = new CustomerDAO();
             custDAO.autoCheckAndUpdateRank(conn, order.getCustomerId(), order.getTotalAmount());
-            conn.commit(); // Thành công
+            conn.commit(); 
             return true;
 
         } catch (Exception e) {
@@ -105,15 +105,15 @@ public class OrderDAO {
     }
 
     /**
-     * 2. LẤY THÔNG TIN HÓA ĐƠN (Đã fix lỗi dấu cách và ép kiểu tránh lỗi bảng mã Collation)
+     * 2. LẤY THÔNG TIN HÓA ĐƠN 
      */
     public Order getOrderById(String orderId) {
-        if (orderId != null) orderId = orderId.trim(); // Loại bỏ khoảng trắng ngầm
+        if (orderId != null) orderId = orderId.trim();
 
         String sql = "SELECT h.*, k.HoTen as TenKH, n.HoTen as TenNV " +
                      "FROM hoadon h " +
                      "LEFT JOIN khachhang k ON h.MaKH = k.MaKH " +
-                     "LEFT JOIN nhanvien n ON CAST(h.MaNV AS CHAR) = CAST(n.MaNV AS CHAR) " + // Trị dứt điểm lỗi lệch Collation
+                     "LEFT JOIN nhanvien n ON CAST(h.MaNV AS CHAR) = CAST(n.MaNV AS CHAR) " + 
                      "WHERE h.MaHD = ?";
         try (Connection conn = DB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -140,7 +140,7 @@ public class OrderDAO {
      * 3. LẤY CHI TIẾT CÁC MẶT HÀNG TRONG HÓA ĐƠN
      */
     public List<OrderDetail> getDetailsByOrderId(String orderId) {
-        if (orderId != null) orderId = orderId.trim(); // Loại bỏ khoảng trắng ngầm
+        if (orderId != null) orderId = orderId.trim(); 
         
         List<OrderDetail> list = new ArrayList<>();
         String sql = "SELECT ct.*, t.TenThuoc FROM chitiethoadon ct " +
@@ -166,12 +166,12 @@ public class OrderDAO {
     }
 
     /**
-     * 4. TRA CỨU LỊCH SỬ HÓA ĐƠN THEO KHOẢNG NGÀY (Sửa thành LEFT JOIN để không mất "Khách lẻ")
+     * 4. TRA CỨU LỊCH SỬ HÓA ĐƠN THEO KHOẢNG NGÀY 
      */
     public List<Order> getOrderHistory(String startDate, String endDate) {
         List<Order> list = new ArrayList<>();
         String sql = "SELECT h.*, k.HoTen FROM hoadon h " +
-                     "LEFT JOIN khachhang k ON h.MaKH = k.MaKH " + // Đổi thành LEFT JOIN
+                     "LEFT JOIN khachhang k ON h.MaKH = k.MaKH " + 
                      "WHERE h.NgayBan BETWEEN ? AND ? " +
                      "ORDER BY h.NgayBan DESC";
         try (Connection conn = DB.getConnection();
@@ -196,7 +196,7 @@ public class OrderDAO {
     }
 
     /**
-     * 5. SINH MÃ HÓA ĐƠN TỰ ĐỘNG (Dựa trên thời gian thực)
+     * 5. SINH MÃ HÓA ĐƠN TỰ ĐỘNG 
      */
     public String generateNewOrderId() {
         return "HD" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));

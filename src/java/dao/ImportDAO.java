@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 public class ImportDAO {
 
-    // 1. LẤY LỊCH SỬ NHẬP THEO NGÀY (Đã sửa LEFT JOIN và hàm DATE)
+    // 1. LẤY LỊCH SỬ NHẬP THEO NGÀY 
     public List<Import> getImportsByDate(String fromDate, String toDate) {
         List<Import> list = new ArrayList<>();
         String sql = "SELECT p.MaPN, p.NgayNhap, p.TongTien, n.TenNCC FROM phieunhap p " +
@@ -36,7 +36,7 @@ public class ImportDAO {
         return list;
     }
 
-    // 2. HIỂN THỊ CHI TIẾT PHIẾU NHẬP (Giữ nguyên code của bạn)
+    // 2. HIỂN THỊ CHI TIẾT PHIẾU NHẬP 
     public List<ImportDetail> getDetailsByImportId(String importId) {
         List<ImportDetail> list = new ArrayList<>();
         String sql = "SELECT ct.*, t.TenThuoc, l.NgaySX, l.HSD " +
@@ -66,7 +66,7 @@ public class ImportDAO {
         return list;
     }
 
-    // 3. HÀM LƯU PHIẾU NHẬP (Đã khớp 100% cấu trúc CSDL của bạn)
+    // 3. HÀM LƯU PHIẾU NHẬP 
     public boolean saveImport(String importId, String providerId, BigDecimal totalAmount, List<ImportDetail> details) {
         Connection conn = null;
         try {
@@ -140,7 +140,7 @@ public class ImportDAO {
         }
     } 
 
-    // 4. LẤY PHIẾU THEO ID (Giữ nguyên của bạn, thêm LEFT JOIN)
+    // 4. LẤY PHIẾU THEO ID
     public Import getImportById(String id) {
     String sql = "SELECT pn.*, ncc.TenNCC, ncc.DiaChi, ncc.SoDienThoai, ncc.Email " +
                  "FROM phieunhap pn " +
@@ -167,7 +167,7 @@ public class ImportDAO {
         return null;
     }
 
-    // 5. LẤY TOÀN BỘ DANH SÁCH (Đã sửa LEFT JOIN)
+    // 5. LẤY TOÀN BỘ DANH SÁCH 
     public List<Import> getAllImports() {
         List<Import> list = new ArrayList<>();
         String sql = "SELECT pn.MaPN, pn.NgayNhap, pn.TongTien, ncc.TenNCC " +
